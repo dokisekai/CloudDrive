@@ -26,14 +26,16 @@ Icon
 *.disabled
 *.log
 
-# Private data and local release artifacts
+# Credentials & Secrets
 .env
 .env.*
+*.key
+*.pem
+
+# Private data and local release artifacts
 !.env.example
 *.p12
 *.pfx
-*.pem
-*.key
 *.p8
 *.mobileprovision
 *.provisionprofile
