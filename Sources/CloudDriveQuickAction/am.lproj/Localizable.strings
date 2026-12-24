@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "የማመሳሰል ክዋኔው በጊዜ ምላሽ አልሰጠም። ዳግም ከመሞከርዎ በፊት CloudDriveን ይፈትሹ።";
+"Select one file in a CloudDrive mounted library." = "ከተያያዘ የCloudDrive ላይብረሪ አንድ ፋይል ይምረጡ።";
+"No selected file URL." = "Finder የተመረጠውን ፋይል URL አላቀረበም።";
+"No selected file representation." = "Finder የተመረጠውን ፋይል አላቀረበም።";
+"Finder did not provide the original file location." = "Finder የፋይሉን የመጀመሪያ አካባቢ አላቀረበም።";
+"The selected item is not in a CloudDrive library." = "የተመረጠው ንጥል በCloudDrive ላይብረሪ ውስጥ የለም።";
+"CloudDrive service unavailable." = "የCloudDrive አገልግሎት አይገኝም።";
+"Provider connection interrupted." = "ከፋይል አቅራቢው ጋር ያለው ግንኙነት ተቋርጧል።";
+"Provider connection closed." = "ከፋይል አቅራቢው ጋር ያለው ግንኙነት ተዘግቷል።";
+"Sync action did not return in time. Check CloudDrive before retrying." = "የማመሳሰል ተግባሩ በጊዜ ምላሽ አልሰጠም። ዳግም ከመሞከርዎ በፊት CloudDriveን ይፈትሹ።";
+"Toggle CloudDrive Sync" = "ከCloudDrive ማመሳሰል የማግለል ሁኔታን ቀይር";

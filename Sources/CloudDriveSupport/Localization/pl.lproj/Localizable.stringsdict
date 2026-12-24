@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d element</string>
+			<key>other</key>
+			<string>%d elementu</string>
+			<key>few</key>
+			<string>%d elementy</string>
+			<key>many</key>
+			<string>%d elementów</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d konflikt do rozwiązania</string>
+			<key>other</key>
+			<string>%d konfliktu do rozwiązania</string>
+			<key>few</key>
+			<string>%d konflikty do rozwiązania</string>
+			<key>many</key>
+			<string>%d konfliktów do rozwiązania</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d konflikt</string>
+			<key>other</key>
+			<string>%d konfliktu</string>
+			<key>few</key>
+			<string>%d konflikty</string>
+			<key>many</key>
+			<string>%d konfliktów</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Nie pokazano jeszcze %d konfliktu</string>
+			<key>other</key>
+			<string>Nie pokazano jeszcze %d konfliktu</string>
+			<key>few</key>
+			<string>Nie pokazano jeszcze %d konfliktów</string>
+			<key>many</key>
+			<string>Nie pokazano jeszcze %d konfliktów</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d sejf</string>
+			<key>other</key>
+			<string>%d sejfu</string>
+			<key>few</key>
+			<string>%d sejfy</string>
+			<key>many</key>
+			<string>%d sejfów</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Pokaż wbudowane reguły wykluczania (%d element)</string>
+			<key>other</key>
+			<string>Pokaż wbudowane reguły wykluczania (%d elementu)</string>
+			<key>few</key>
+			<string>Pokaż wbudowane reguły wykluczania (%d elementy)</string>
+			<key>many</key>
+			<string>Pokaż wbudowane reguły wykluczania (%d elementów)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Zostanie wyeksportowany %d wpis dziennika</string>
+			<key>other</key>
+			<string>Zostanie wyeksportowane %d wpisu dziennika</string>
+			<key>few</key>
+			<string>Zostaną wyeksportowane %d wpisy dziennika</string>
+			<key>many</key>
+			<string>Zostanie wyeksportowanych %d wpisów dziennika</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d wpis</string>
+			<key>other</key>
+			<string>%d wpisu</string>
+			<key>few</key>
+			<string>%d wpisy</string>
+			<key>many</key>
+			<string>%d wpisów</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d sejf</string>
+			<key>other</key>
+			<string>%d sejfu</string>
+			<key>few</key>
+			<string>%d sejfy</string>
+			<key>many</key>
+			<string>%d sejfów</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Synchronizowanie (%d zadanie)</string>
+			<key>other</key>
+			<string>Synchronizowanie (%d zadania)</string>
+			<key>few</key>
+			<string>Synchronizowanie (%d zadania)</string>
+			<key>many</key>
+			<string>Synchronizowanie (%d zadań)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d minuta</string>
+			<key>other</key>
+			<string>%d minuty</string>
+			<key>few</key>
+			<string>%d minuty</string>
+			<key>many</key>
+			<string>%d minut</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Synchronizowanie %d pliku</string>
+			<key>other</key>
+			<string>Synchronizowanie %d pliku</string>
+			<key>few</key>
+			<string>Synchronizowanie %d plików</string>
+			<key>many</key>
+			<string>Synchronizowanie %d plików</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

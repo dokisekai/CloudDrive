@@ -2,7 +2,7 @@
 //  FileProgressPublisher.swift
 //  CloudDriveSystem
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  macOS Finder 原生进度发布器与全局传输追踪器 (NSProgress.publish 桥接)
@@ -15,21 +15,25 @@ import CloudDriveSupport
 import CloudDriveSecurity
 
 /// 传输任务信息结构体
-public struct ActiveTransferInfo: Sendable, Identifiable {
-    public let id: String // fileId
+public struct ActiveTransferInfo: Sendable, Identifiable, Codable, Equatable {
+    public let id: String // 每次尝试唯一，旧调用默认使用 fileId
+    public let fileId: String
+    public let operationId: String?
+    public let stableId: String? // exact accepted Finder owner; older snapshots omit it
     public let vaultId: String?
     public let fileName: String
     public let totalBytes: Int64
     public var completedBytes: Int64
     public var speedBytesPerSec: Int64
-    public let kind: Progress.FileOperationKind
+    let isDownload: Bool
+    public var kind: Progress.FileOperationKind { isDownload ? .downloading : .uploading }
     public var isPaused: Bool
     public var startedAt: Date
     public var lastUpdatedAt: Date
     
     public var progressFraction: Double {
         guard totalBytes > 0 else { return 0.0 }
-        return min(max(Double(completedBytes) / Double(totalBytes), 0.0), 1.0)
+        return min(max(Double(completedBytes) / Double(totalBytes), 0.0), 0.99)
     }
 }
 
@@ -43,6 +47,9 @@ public final class FileProgressPublisher: @unchecked Sendable {
     
     private struct TransferState {
         let progress: Progress
+        var published: Bool
+        var aggregated: Bool
+        let onChange: (@Sendable () -> Void)?
         var info: ActiveTransferInfo
         var lastBytes: Int64
         var lastTime: Date
@@ -63,14 +70,20 @@ public final class FileProgressPublisher: @unchecked Sendable {
         vaultId: String? = nil,
         userVisibleURL: URL? = nil,
         totalBytes: Int64,
-        kind: Progress.FileOperationKind
+        kind: Progress.FileOperationKind,
+        sourceFileId: String? = nil,
+        operationId: String? = nil,
+        stableId: String? = nil,
+        publishNative: Bool = true,
+        onChange: (@Sendable () -> Void)? = nil
     ) -> Progress {
         lock.lock()
         defer { lock.unlock() }
         
         // 如果已存在旧的进度，先注销
         if let existing = transfers.removeValue(forKey: fileId) {
-            existing.progress.unpublish()
+            if existing.aggregated { FolderProgressAggregator.shared.fileDidFinish(fileId: fileId, succeeded: false) }
+            if existing.published { existing.progress.unpublish() }
         }
         
         let unitCount = totalBytes > 0 ? totalBytes : 100
@@ -81,11 +94,11 @@ public final class FileProgressPublisher: @unchecked Sendable {
         progress.isCancellable = true
         
         // 尝试解析用户在 ~/Library/CloudStorage 中的可见文件路径及挂载根目录
-        let (effectiveURL, mountRootURL) = resolveEffectiveURLs(
+        let (effectiveURL, mountRootURL) = publishNative ? resolveEffectiveURLs(
             relativePath: relativePath ?? fileName,
             vaultId: vaultId,
             userVisibleURL: userVisibleURL
-        )
+        ) : (nil, nil)
         if let effectiveURL = effectiveURL {
             progress.fileURL = effectiveURL
             progress.setUserInfoObject(effectiveURL, forKey: .fileURLKey)
@@ -106,7 +119,8 @@ public final class FileProgressPublisher: @unchecked Sendable {
         }
         
         // 关键调用：向 macOS 系统广播，Finder 会自动在其文件图标旁渲染动态饼图进度圈并在状态栏显示进度
-        progress.publish()
+        let published = publishNative && effectiveURL != nil
+        if published { progress.publish() }
         
         // 联动文件夹层级进度聚合器 (iCloud 体验)
         if let effectiveURL = effectiveURL, let mountRootURL = mountRootURL {
@@ -122,12 +136,15 @@ public final class FileProgressPublisher: @unchecked Sendable {
         let now = Date()
         let info = ActiveTransferInfo(
             id: fileId,
+            fileId: sourceFileId ?? fileId,
+            operationId: operationId,
+            stableId: stableId,
             vaultId: vaultId,
             fileName: fileName,
             totalBytes: totalBytes,
             completedBytes: 0,
             speedBytesPerSec: 0,
-            kind: kind,
+            isDownload: kind == .downloading,
             isPaused: false,
             startedAt: now,
             lastUpdatedAt: now
@@ -135,16 +152,52 @@ public final class FileProgressPublisher: @unchecked Sendable {
         
         transfers[fileId] = TransferState(
             progress: progress,
+            published: published,
+            aggregated: effectiveURL != nil && mountRootURL != nil,
+            onChange: onChange,
             info: info,
             lastBytes: 0,
             lastTime: now,
             lastNotifiedTime: now
         )
         
+        onChange?()
         postUpdateNotification()
         return progress
     }
     
+    /// Bind a still-live attempt to URLs returned by the exact File Provider domain.
+    /// Late resolution cannot resurrect a completed/cancelled attempt. Downloads
+    /// already have their own system-returned file Progress; aggregate only.
+    @discardableResult
+    public func bindNativeProgress(fileId: String, fileURL: URL, mountRootURL: URL,
+                                   publishFile: Bool) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard var state = transfers[fileId], !state.progress.isCancelled, !state.aggregated,
+              fileURL.isFileURL, mountRootURL.isFileURL else { return false }
+        let path = fileURL.standardizedFileURL.path.precomposedStringWithCanonicalMapping
+        let root = mountRootURL.standardizedFileURL.path.precomposedStringWithCanonicalMapping
+        guard root != "/", path.hasPrefix(root + "/") else { return false }
+        if publishFile && !state.published {
+            state.progress.fileURL = fileURL
+            state.progress.setUserInfoObject(fileURL, forKey: .fileURLKey)
+            // The independent background queue owns cancellation and retry.
+            // Do not expose a native pause/cancel button that just hides progress.
+            state.progress.isPausable = false
+            state.progress.isCancellable = false
+            state.progress.publish()
+            state.published = true
+        }
+        FolderProgressAggregator.shared.fileDidStart(fileId: fileId, fileURL: fileURL,
+            mountRootURL: mountRootURL, totalBytes: state.info.totalBytes, kind: state.info.kind)
+        state.aggregated = true
+        transfers[fileId] = state
+        FolderProgressAggregator.shared.fileDidUpdate(fileId: fileId,
+            completedBytes: state.progress.completedUnitCount, speedBytesPerSec: state.info.speedBytesPerSec)
+        return true
+    }
+
     /// 更新已传输字节数并计算瞬时速率及预估剩余时间
     public func updateProgress(fileId: String, completedBytes: Int64) {
         lock.lock()
@@ -153,7 +206,8 @@ public final class FileProgressPublisher: @unchecked Sendable {
         guard var state = transfers[fileId] else { return }
         
         let unitCount = state.info.totalBytes > 0 ? completedBytes : min(completedBytes, 100)
-        state.progress.completedUnitCount = unitCount
+        // 网络最后一个字节到达后还需版本校验和本地提交。
+        state.progress.completedUnitCount = max(0, min(unitCount, state.progress.totalUnitCount - 1))
         state.info.completedBytes = completedBytes
         
         let now = Date()
@@ -190,7 +244,7 @@ public final class FileProgressPublisher: @unchecked Sendable {
         // 联动文件夹层级进度聚合器
         FolderProgressAggregator.shared.fileDidUpdate(
             fileId: fileId,
-            completedBytes: completedBytes,
+            completedBytes: state.progress.completedUnitCount,
             speedBytesPerSec: state.info.speedBytesPerSec
         )
         
@@ -198,6 +252,7 @@ public final class FileProgressPublisher: @unchecked Sendable {
         if now.timeIntervalSince(state.lastNotifiedTime) >= 0.15 {
             state.lastNotifiedTime = now
             transfers[fileId] = state
+            state.onChange?()
             postUpdateNotification()
         }
     }
@@ -211,6 +266,7 @@ public final class FileProgressPublisher: @unchecked Sendable {
             state.info.isPaused = true
             state.info.speedBytesPerSec = 0
             transfers[fileId] = state
+            state.onChange?()
             postUpdateNotification()
         }
     }
@@ -224,24 +280,23 @@ public final class FileProgressPublisher: @unchecked Sendable {
             state.info.isPaused = false
             state.lastTime = Date()
             transfers[fileId] = state
+            state.onChange?()
             postUpdateNotification()
         }
     }
     
     /// 完成或取消传输，注销系统原生进度
-    public func finishProgress(fileId: String) {
+    public func finishProgress(fileId: String, succeeded: Bool = true) {
         lock.lock()
         defer { lock.unlock() }
         
-        // 联动文件夹层级进度聚合器
-        FolderProgressAggregator.shared.fileDidFinish(fileId: fileId)
-        
-        if let state = transfers.removeValue(forKey: fileId) {
-            state.progress.completedUnitCount = state.progress.totalUnitCount
-            state.progress.unpublish()
-        }
-        
-        postCompleteNotification(fileId: fileId)
+        guard let state = transfers.removeValue(forKey: fileId) else { return }
+        let succeeded = succeeded && !state.progress.isCancelled
+        if state.aggregated { FolderProgressAggregator.shared.fileDidFinish(fileId: fileId, succeeded: succeeded) }
+        if succeeded { state.progress.completedUnitCount = state.progress.totalUnitCount }
+        if state.published { state.progress.unpublish() }
+        state.onChange?()
+        if succeeded { postCompleteNotification(fileId: fileId) } else { postUpdateNotification() }
     }
     
     /// 取消指定 Vault 或全局的所有活跃传输并注销所有进度 (用于保险库锁定 / 卸载生命周期)
@@ -256,7 +311,7 @@ public final class FileProgressPublisher: @unchecked Sendable {
         lock.unlock()
         
         for fileId in targets {
-            finishProgress(fileId: fileId)
+            finishProgress(fileId: fileId, succeeded: false)
         }
     }
     
@@ -274,7 +329,7 @@ public final class FileProgressPublisher: @unchecked Sendable {
         let vaultId = transfers[fileId]?.info.vaultId
         lock.unlock()
         
-        finishProgress(fileId: fileId)
+        finishProgress(fileId: fileId, succeeded: false)
         
         DispatchQueue.main.async {
             NotificationCenter.default.post(
@@ -311,80 +366,13 @@ public final class FileProgressPublisher: @unchecked Sendable {
         return resolveEffectiveURLs(relativePath: fileName, vaultId: vaultId, userVisibleURL: nil).fileURL
     }
     
-    /// 解析保险库在 ~/Library/CloudStorage 中的真实挂载根目录
+    /// No synchronous API can turn a domain identifier into a Finder URL.
+    /// Use the OS-provided URL when available; otherwise omit the Finder link/progress
+    /// association rather than attach it to a different vault with a matching name.
     public func resolveMountRootURL(vaultId: String?) -> URL? {
-        let cloudStorage = CloudDrivePaths.cloudStorageDirectory
-        
-        // 1. 如果有特定 vaultId，尝试读取 VaultRegistry 得到 displayName
-        if let vaultId = vaultId, !vaultId.isEmpty {
-            if let vault = VaultRegistry.shared.loadVaultConfig(for: vaultId) {
-                let namedDir = cloudStorage.appendingPathComponent("CloudDrive-\(vault.name)")
-                if FileManager.default.fileExists(atPath: namedDir.path) {
-                    return namedDir
-                }
-            }
-            
-            let direct = cloudStorage.appendingPathComponent("CloudDrive-\(vaultId)")
-            if FileManager.default.fileExists(atPath: direct.path) {
-                return direct
-            }
-            
-            // 尝试去除 "vault_" 前缀及可能带有的末尾短哈希
-            var cleanName = vaultId
-            if cleanName.hasPrefix("vault_") {
-                cleanName = String(cleanName.dropFirst(6))
-            }
-            if let lastUnderscore = cleanName.lastIndex(of: "_") {
-                let candidateName = String(cleanName[..<lastUnderscore])
-                let dir = cloudStorage.appendingPathComponent("CloudDrive-\(candidateName)")
-                if FileManager.default.fileExists(atPath: dir.path) {
-                    return dir
-                }
-            }
-            let strippedDir = cloudStorage.appendingPathComponent("CloudDrive-\(cleanName)")
-            if FileManager.default.fileExists(atPath: strippedDir.path) {
-                return strippedDir
-            }
-        }
-        
-        // 2. 检查 ~/Library/CloudStorage 下所有 CloudDrive* 挂载目录
-        if let contents = try? FileManager.default.contentsOfDirectory(at: cloudStorage, includingPropertiesForKeys: nil) {
-            let cloudDirs = contents.filter { $0.lastPathComponent.hasPrefix("CloudDrive") }
-            
-            // 如果传入了 vaultId，看哪个目录名称包含 vaultId 的核心字段
-            if let vaultId = vaultId, !vaultId.isEmpty {
-                let key = vaultId.replacingOccurrences(of: "vault_", with: "")
-                for dir in cloudDirs {
-                    let dirName = dir.lastPathComponent
-                    if dirName.contains(key) || key.contains(dirName.replacingOccurrences(of: "CloudDrive-", with: "")) {
-                        return dir
-                    }
-                }
-            }
-            
-            // 如果仅有一个 CloudDrive 挂载目录，则直接使用它
-            if cloudDirs.count == 1, let single = cloudDirs.first {
-                return single
-            }
-        }
-        
-        // 3. 尝试探测默认挂载点
-        let defaultDir = cloudStorage.appendingPathComponent("CloudDrive")
-        if FileManager.default.fileExists(atPath: defaultDir.path) {
-            return defaultDir
-        }
-        
-        // 4. 若物理目录尚未刷出，但有明确的 vaultId，构建标准挂载路径
-        if let vaultId = vaultId, !vaultId.isEmpty {
-            if let vault = VaultRegistry.shared.loadVaultConfig(for: vaultId) {
-                return cloudStorage.appendingPathComponent("CloudDrive-\(vault.name)")
-            }
-            return cloudStorage.appendingPathComponent("CloudDrive-\(vaultId)")
-        }
-        
-        return nil
+        nil
     }
-    
+
     private func resolveMountRootFromUserVisibleURL(_ url: URL, relativePath: String) -> URL? {
         let cleanRel = relativePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         if !cleanRel.isEmpty {

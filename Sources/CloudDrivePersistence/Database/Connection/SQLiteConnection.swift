@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  SQLiteConnection.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  SQLite 原生安全连接包装 (支持惰性自动连接)
@@ -12,6 +12,7 @@ import CloudDriveSupport
 
 import Foundation
 import SQLite3
+import Darwin
 
 /// SQLite 原生安全连接管理类
 public final class SQLiteConnection: @unchecked Sendable {
@@ -69,17 +70,27 @@ public final class SQLiteConnection: @unchecked Sendable {
         try openInternal()
     }
     
-    private func openInternal() throws {
+    /// Opening even a read-only WAL connection may create or update -shm.
+    /// Diagnostics use this only on private copies, never on the source.
+    public func openExisting(readOnly: Bool) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard db == nil else { throw DatabaseError.connectionFailed(path: dbPath.path, code: SQLITE_MISUSE, message: "Already open") }
+        try openInternal(existingOnly: true, readOnly: readOnly)
+    }
+
+    private func openInternal(existingOnly: Bool = false, readOnly: Bool = false) throws {
         if db != nil { return }
         
         let dbDir = dbPath.deletingLastPathComponent()
-        if !FileManager.default.fileExists(atPath: dbDir.path) {
+        if !existingOnly && !FileManager.default.fileExists(atPath: dbDir.path) {
             try FileManager.default.createDirectory(at: dbDir, withIntermediateDirectories: true, attributes: nil)
         }
         
         let pathStr = dbPath.path
         var handle: OpaquePointer?
-        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
+        let flags = (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE)
+            | (existingOnly ? 0 : SQLITE_OPEN_CREATE) | SQLITE_OPEN_FULLMUTEX
         let result = sqlite3_open_v2(pathStr, &handle, flags, nil)
         
         guard result == SQLITE_OK, let validDb = handle else {
@@ -93,7 +104,8 @@ public final class SQLiteConnection: @unchecked Sendable {
             guard sqlite3_busy_timeout(validDb, 5_000) == SQLITE_OK else {
                 throw DatabaseError.connectionFailed(path: pathStr, code: sqlite3_errcode(validDb), message: "Cannot configure database timeout")
             }
-            for sql in ["PRAGMA journal_mode = WAL;", "PRAGMA synchronous = NORMAL;"] {
+            let settings = existingOnly ? [] : ["PRAGMA journal_mode = WAL;", "PRAGMA synchronous = NORMAL;", "PRAGMA wal_autocheckpoint = 500;"]
+            for sql in settings {
                 var error: UnsafeMutablePointer<CChar>?
                 let code = sqlite3_exec(validDb, sql, nil, nil, &error)
                 let message = error.map { String(cString: $0) } ?? String(cString: sqlite3_errmsg(validDb))
@@ -110,6 +122,76 @@ public final class SQLiteConnection: @unchecked Sendable {
     }
 
     private var transactionDepth = 0
+
+    /// Clone the main files and WALs without opening a SQLite handle on the
+    /// originals. SQLite rebuilds the transient WAL index in the private folder.
+    /// A changing source or an unavailable clone is never treated as an empty DB.
+    public static func withDiagnosticCopies<T>(of sources: [URL], _ action: ([URL]) throws -> T) throws -> T {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("CloudDrive-scan-\(UUID().uuidString)")
+        try fm.createDirectory(at: root, withIntermediateDirectories: false,
+                               attributes: CloudDrivePaths.secureDirectoryAttributes)
+        defer { try? fm.removeItem(at: root) }
+        func stamps() throws -> [String: [Int64]] {
+            var result: [String: [Int64]] = [:]
+            for file in sources {
+                for suffix in ["", "-wal", "-journal"] {
+                    let path = file.path + suffix
+                    var info = stat()
+                    if lstat(path, &info) != 0 {
+                        if errno == ENOENT && !suffix.isEmpty { continue }
+                        throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                    }
+                    guard (info.st_mode & S_IFMT) == S_IFREG, suffix != "-journal" else {
+                        throw VFSError.databaseError("Unsupported or recovering diagnostic source")
+                    }
+                    result[path] = [Int64(bitPattern: info.st_ino), info.st_size,
+                                    Int64(info.st_mtimespec.tv_sec), Int64(info.st_mtimespec.tv_nsec),
+                                    Int64(info.st_ctimespec.tv_sec), Int64(info.st_ctimespec.tv_nsec)]
+                }
+            }
+            return result
+        }
+        let before = try stamps()
+        var copies: [URL] = []
+        for (index, file) in sources.enumerated() {
+            let folder = root.appendingPathComponent(String(index))
+            try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+            let copy = folder.appendingPathComponent(file.lastPathComponent)
+            for suffix in ["", "-wal"] where before[file.path + suffix] != nil {
+                guard clonefile(file.path + suffix, copy.path + suffix, 0) == 0 else {
+                    throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+                }
+            }
+            copies.append(copy)
+        }
+        guard try stamps() == before else { throw VFSError.databaseError("Stores changed during scan. Retry.") }
+        return try action(copies)
+    }
+
+    /// SQLite copies a consistent snapshot including committed WAL frames.
+    public func backup(to destination: URL) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let db, transactionDepth == 0, transactionFailure == nil,
+              FileManager.default.fileExists(atPath: dbPath.path),
+              !FileManager.default.fileExists(atPath: destination.path) else {
+            throw DatabaseError.notOpened
+        }
+        var output: OpaquePointer?
+        let code = sqlite3_open_v2(destination.path, &output, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+        defer { if let output { sqlite3_close_v2(output) } }
+        guard code == SQLITE_OK, let output,
+              let copy = sqlite3_backup_init(output, "main", db, "main") else {
+            throw DatabaseError.connectionFailed(path: destination.path, code: code, message: "Cannot start SQLite backup")
+        }
+        let step = sqlite3_backup_step(copy, -1)
+        let finish = sqlite3_backup_finish(copy)
+        guard step == SQLITE_DONE, finish == SQLITE_OK else {
+            throw DatabaseError.stepFailed(sql: "sqlite3_backup", code: step == SQLITE_DONE ? finish : step,
+                                           message: String(cString: sqlite3_errmsg(output)))
+        }
+    }
 
     public func close() {
         lock.lock()
@@ -180,5 +262,19 @@ public final class SQLiteConnection: @unchecked Sendable {
             transactionDepth = originalDepth
             throw error
         }
+    }
+
+    // MARK: - 轻量 SQLite3 出口（隔离上层对 SQLite3 C 模块的直接依赖）
+
+    public static func changesCount(on handle: OpaquePointer) -> Int32 {
+        sqlite3_changes(handle)
+    }
+
+    public static func lastInsertRowId(on handle: OpaquePointer) -> Int64 {
+        sqlite3_last_insert_rowid(handle)
+    }
+
+    public static func lastErrorMessage(on handle: OpaquePointer) -> String {
+        String(cString: sqlite3_errmsg(handle))
     }
 }

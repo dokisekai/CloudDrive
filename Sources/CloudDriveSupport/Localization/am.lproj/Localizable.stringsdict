@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ንጥል</string>
+			<key>other</key>
+			<string>%d ንጥሎች</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ግጭት ለመፈታት እየጠበቀ ነው</string>
+			<key>other</key>
+			<string>%d ግጭቶች ለመፈታት እየጠበቁ ነው</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ግጭት</string>
+			<key>other</key>
+			<string>%d ግጭቶች</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>ተጨማሪ %d ግጭት አልታየም</string>
+			<key>other</key>
+			<string>ተጨማሪ %d ግጭቶች አልታዩም</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ቮልት</string>
+			<key>other</key>
+			<string>%d ቮልቶች</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>አብሮ የተካተተ የማግለል ዝርዝር አሳይ (%d ንጥል)</string>
+			<key>other</key>
+			<string>አብሮ የተካተተ የማግለል ዝርዝር አሳይ (%d ንጥሎች)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d የማስታወሻ መዝገብ ወደ ውጭ ይላካል</string>
+			<key>other</key>
+			<string>%d የማስታወሻ መዝገቦች ወደ ውጭ ይላካሉ</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d መዝገብ</string>
+			<key>other</key>
+			<string>%d መዝገቦች</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ቮልት</string>
+			<key>other</key>
+			<string>%d ቮልቶች</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>በማመሳሰል ላይ (%d ተግባር)</string>
+			<key>other</key>
+			<string>በማመሳሰል ላይ (%d ተግባራት)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ደቂቃ</string>
+			<key>other</key>
+			<string>%d ደቂቃዎች</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d ፋይል በማመሳሰል ላይ</string>
+			<key>other</key>
+			<string>%d ፋይሎች በማመሳሰል ላይ</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

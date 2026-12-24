@@ -1,0 +1,12 @@
+// Turkish contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Eşzamanlama işlemi zaman aşımına uğradı. Yeniden denemeden önce CloudDrive’ı kontrol edin.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive ile bağlanmış bir kitaplıktan tek bir dosya seçin.";
+"No selected file URL." = "Seçilen dosyanın URL’si alınamadı.";
+"No selected file representation." = "Seçilen dosyanın bilgileri alınamadı.";
+"Finder did not provide the original file location." = "Finder, dosyanın özgün konumunu bildirmedi.";
+"The selected item is not in a CloudDrive library." = "Seçilen öğe bir CloudDrive kitaplığında değil.";
+"CloudDrive service unavailable." = "CloudDrive hizmeti kullanılamıyor.";
+"Provider connection interrupted." = "Dosya sağlayıcısı ile bağlantı kesintiye uğradı.";
+"Provider connection closed." = "Dosya sağlayıcısı ile bağlantı kapatıldı.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Eşzamanlama eylemi zaman aşımına uğradı. Yeniden denemeden önce CloudDrive’ı kontrol edin.";
+"Toggle CloudDrive Sync" = "CloudDrive eşzamanlamasına dahil et/dışla";

@@ -1,0 +1,14 @@
+{
+  "locale": "pl",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted translation and glossary/style review; 1399 shared strings, 47 app/Finder/Quick Action entries, 12 CLDR plural families. Native human review and actual GUI release acceptance remain pending.",
+  "security_review": "Targeted review of irreversible local removal, no cloud-file deletion, unmount preserves config/cache while removal clears config/credentials/database/cache; password change uses new password and local Keychain; encrypted vault cannot mount directly; Show Completed Transfers reveals hidden transfer history rather than recovery. Actual GUI safety and RTL where applicable remain pending.",
+  "identical_strings_review": "Reviewed technical product names, protocol names, paths, identifiers, locale-invariant literals and idiomatic loanwords. No blanket untranslated template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12,
+  "upstream_native_delta_review": "Finder Ignore Sync and Resume Sync are separate actions; legacy Quick Action label now explicitly toggles sync exclusion (not entire CloudDrive sync). Native resources updated; real UI acceptance pending."
+}

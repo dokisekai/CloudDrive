@@ -2,7 +2,7 @@
 //  VFSError.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  虚拟文件系统领域错误定义

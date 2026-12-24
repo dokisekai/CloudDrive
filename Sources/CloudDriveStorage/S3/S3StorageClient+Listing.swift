@@ -9,62 +9,37 @@ extension S3StorageClient {
     
     public func exists(path: String) async throws -> Bool {
         let clean = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        if clean.isEmpty { return true } // 根目录在逻辑上始终存在
+        if clean.isEmpty { _ = try await listDirectory(path: "/"); return true }
         let key = resolveKey(path)
         if key.isEmpty { return true }
         
-        // 1. 尝试直接 HEAD 对象
-        do {
-            let (url, host) = try buildURL(key: key)
-            var req = URLRequest(url: url)
-            req.httpMethod = "HEAD"
-            signRequest(&req, host: host)
-            let (_, resp) = try await session.data(for: req)
-            if let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                return true
-            }
-        } catch {}
-        
-        // 2. 尝试作为目录检查 HEAD key/
-        do {
-            let (dirURL, host) = try buildURL(key: key + "/")
-            var req = URLRequest(url: dirURL)
-            req.httpMethod = "HEAD"
-            signRequest(&req, host: host)
-            let (_, resp) = try await session.data(for: req)
-            if let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                return true
-            }
-        } catch {}
-        
-        // 3. 检查是否有以此为前缀的子对象
-        let query = [
-            URLQueryItem(name: "list-type", value: "2"),
-            URLQueryItem(name: "prefix", value: key + "/"),
-            URLQueryItem(name: "max-keys", value: "1")
-        ]
-        let (listURL, host) = try buildURL(key: "", queryItems: query)
-        var req = URLRequest(url: listURL)
+        if try await remoteFileProbe(path: path) != nil { return true }
+        let query = [URLQueryItem(name: "list-type", value: "2"), URLQueryItem(name: "prefix", value: key + "/"), URLQueryItem(name: "delimiter", value: "/"), URLQueryItem(name: "max-keys", value: "1")]
+        let (url, host) = try buildURL(key: "", queryItems: query)
+        var req = URLRequest(url: url)
         req.httpMethod = "GET"
         signRequest(&req, host: host)
-        
-        if let (data, resp) = try? await session.data(for: req),
-           let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-            let xml = String(data: data, encoding: .utf8) ?? ""
-            return xml.contains("<Key>") || xml.contains("<CommonPrefixes>")
-        }
-        
-        return false
+        let (data, response) = try await boundedResponse(for: req)
+        guard let http = response as? HTTPURLResponse else { throw StorageError.networkError("Invalid S3 listing response") }
+        guard http.statusCode == 200 else { throw StorageError.serverError(statusCode: http.statusCode, message: "S3 listing rejected") }
+        let page = try parseS3Page(xmlData: data, prefix: key + "/")
+        return page.selfMarker || !page.resources.isEmpty || page.isTruncated
     }
-    
+
     public func listDirectory(path: String) async throws -> [StorageResource] {
         var prefix = resolveKey(path, isDirectory: true)
         if prefix == "/" { prefix = "" }
         
         var allResources: [StorageResource] = []
         var continuationToken: String? = nil
+        var seenTokens = Set<String>()
+        var seenPaths = Set<String>()
+        var pages = 0
         
         repeat {
+            try Task.checkCancellation()
+            pages += 1
+            guard pages <= 1000 else { throw StorageError.invalidOperation }
             var queryItems = [
                 URLQueryItem(name: "list-type", value: "2"),
                 URLQueryItem(name: "delimiter", value: "/")
@@ -81,7 +56,7 @@ extension S3StorageClient {
             req.httpMethod = "GET"
             signRequest(&req, host: host)
             
-            let (data, resp) = try await session.data(for: req)
+            let (data, resp) = try await boundedResponse(for: req)
             guard let http = resp as? HTTPURLResponse else {
                 throw StorageError.networkError("Invalid response")
             }
@@ -90,10 +65,16 @@ extension S3StorageClient {
                 throw StorageError.serverError(statusCode: http.statusCode, message: msg)
             }
             
-            let page = parseS3ListObjectsV2Page(xmlData: data, prefix: prefix)
-            allResources.append(contentsOf: page.resources)
+            let page = try parseS3Page(xmlData: data, prefix: prefix)
+            for resource in page.resources {
+                guard allResources.count < 100_000, seenPaths.insert(resource.path).inserted else { throw StorageError.serverError(statusCode: 502, message: "S3 ambiguous listing") }
+                allResources.append(resource)
+            }
             
-            if page.isTruncated, let next = page.nextContinuationToken, !next.isEmpty {
+            if page.isTruncated {
+                guard let next = page.nextContinuationToken, !next.isEmpty, seenTokens.insert(next).inserted else {
+                    throw StorageError.serverError(statusCode: 502, message: "S3 truncated listing missing unique continuation token")
+                }
                 continuationToken = next
             } else {
                 continuationToken = nil

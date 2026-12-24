@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "సమకాలీకరణ చర్యకు సమయానికి స్పందన రాలేదు. మళ్లీ ప్రయత్నించే ముందు CloudDriveను తనిఖీ చేయండి.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive మౌంట్ చేసిన లైబ్రరీలో ఒక ఫైల్‌ను ఎంచుకోండి.";
+"No selected file URL." = "ఎంచుకున్న ఫైల్ URLను Finder అందించలేదు.";
+"No selected file representation." = "ఎంచుకున్న ఫైల్‌ను Finder అందించలేదు.";
+"Finder did not provide the original file location." = "Finder అసలు ఫైల్ స్థానాన్ని అందించలేదు.";
+"The selected item is not in a CloudDrive library." = "ఎంచుకున్న అంశం CloudDrive లైబ్రరీలో లేదు.";
+"CloudDrive service unavailable." = "CloudDrive సేవ అందుబాటులో లేదు.";
+"Provider connection interrupted." = "ఫైల్ ప్రొవైడర్ కనెక్షన్‌కు అంతరాయం కలిగింది.";
+"Provider connection closed." = "ఫైల్ ప్రొవైడర్ కనెక్షన్ మూసివేయబడింది.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "సమకాలీకరణ చర్యకు సమయానికి స్పందన రాలేదు. మళ్లీ ప్రయత్నించే ముందు CloudDriveను తనిఖీ చేయండి.";
+"Toggle CloudDrive Sync" = "CloudDrive సమకాలీకరణ మినహాయింపు స్థితిని మార్చండి";

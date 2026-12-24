@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Operasi sinkronisasi tidak merespons tepat waktu. Periksa CloudDrive sebelum mencoba lagi.";
+"Select one file in a CloudDrive mounted library." = "Pilih satu file di pustaka yang dipasang melalui CloudDrive.";
+"No selected file URL." = "URL file yang dipilih tidak tersedia.";
+"No selected file representation." = "Representasi file yang dipilih tidak tersedia.";
+"Finder did not provide the original file location." = "Finder tidak memberikan lokasi file asli.";
+"The selected item is not in a CloudDrive library." = "Item yang dipilih tidak berada di pustaka CloudDrive.";
+"CloudDrive service unavailable." = "Layanan CloudDrive tidak tersedia.";
+"Provider connection interrupted." = "Koneksi ke penyedia terputus.";
+"Provider connection closed." = "Koneksi ke penyedia ditutup.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Tindakan sinkronisasi tidak merespons tepat waktu. Periksa CloudDrive sebelum mencoba lagi.";
+"Toggle CloudDrive Sync" = "Sertakan/Kecualikan Item dari Sinkronisasi CloudDrive";

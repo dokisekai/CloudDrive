@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Sinxronlash amali vaqtida javob bermadi. Qayta urinishdan oldin CloudDrive’ni tekshiring.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive’ning ulangan kutubxonasidan bitta faylni tanlang.";
+"No selected file URL." = "Tanlangan faylning URL manzili yo‘q.";
+"No selected file representation." = "Tanlangan faylning ifodasi mavjud emas.";
+"Finder did not provide the original file location." = "Finder faylning asl joylashuvini bermadi.";
+"The selected item is not in a CloudDrive library." = "Tanlangan obyekt CloudDrive kutubxonasida emas.";
+"CloudDrive service unavailable." = "CloudDrive xizmatidan hozir foydalanib bo‘lmaydi.";
+"Provider connection interrupted." = "Fayl ta’minotchisi bilan aloqa uzildi.";
+"Provider connection closed." = "Fayl ta’minotchisi bilan aloqa yopildi.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Sinxronlash amali vaqtida javob bermadi. Qayta urinishdan oldin CloudDrive’ni tekshiring.";
+"Toggle CloudDrive Sync" = "CloudDrive sinxronlashidan chiqarishni yoqish yoki o‘chirish";

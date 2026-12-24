@@ -13,8 +13,7 @@ extension WebDAVClient {
             throw WebDAVError.notConfigured
         }
         
-        let sourceURL = try buildURL(for: sourcePath)
-        let destinationURL = try buildURL(for: destinationPath)
+        let (sourceURL, destinationURL) = try mutationPair(from: sourcePath, to: destinationPath)
         
         var request = URLRequest(url: sourceURL)
         request.httpMethod = "COPY"

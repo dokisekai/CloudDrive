@@ -1,0 +1,20 @@
+/* DRAFT ONLY — română; necesită verificare contextuală și lingvistică finală. */
+"Keep Downloaded" = "Păstrează descărcat";
+"Stop Keeping Downloaded" = "Nu mai păstra descărcat";
+"Excluded from Sync" = "Exclus de la sincronizare";
+"Warning" = "Avertisment";
+"Waiting to Upload" = "În așteptarea încărcării";
+"Move in progress" = "Mutare în curs";
+"Wait for remote confirmation before making changes." = "Așteaptă confirmarea serverului înainte de a efectua modificări.";
+"Protected vault file" = "Fișier protejat al seifului";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Acest element face parte din structura seifului Cryptomator și nu poate fi șters din Finder.";
+"Close" = "Închide";
+"Use the Ignore Sync action" = "Folosește comanda „Exclude de la sincronizare”.";
+"Exclusion must not delete the remote file." = "Excluderea de la sincronizare nu trebuie să șteargă fișierul de la distanță.";
+"Permanently delete cloud files" = "Șterge definitiv fișierele din cloud";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive șterge definitiv aceste fișiere, fără a le muta în Coș. Fișierele șterse nu vor putea fi recuperate din Coș.";
+"Delete Permanently" = "Șterge definitiv";
+"Cancel" = "Anulează";
+"Ignore Sync" = "Exclude de la sincronizare";
+"Resume Sync" = "Reia sincronizarea";
+"quick_sync_toggle_unavailable" = "Momentan, nu se poate modifica setarea de excludere de la sincronizare pentru acest element. Verifică regulile globale de excludere și starea transferului sau folosește acțiunea „%1$@” ori „%2$@” din Finder.";

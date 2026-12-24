@@ -1,0 +1,20 @@
+// Icelandic contextual localization draft. Not release-approved.
+"Keep Downloaded" = "Geyma niðurhalað efni";
+"Stop Keeping Downloaded" = "Hætta að geyma niðurhalað efni";
+"Excluded from Sync" = "Undanskilið samstillingu";
+"Warning" = "Viðvörun";
+"Waiting to Upload" = "Bíður upphleðslu";
+"Move in progress" = "Flutningur í gangi";
+"Wait for remote confirmation before making changes." = "Bíddu þar til fjargeymslan hefur staðfest flutninginn áður en þú gerir breytingar.";
+"Protected vault file" = "Varin hvelfingarskrá";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Þetta atriði er hluti af uppbyggingu Cryptomator-hvelfingar og ekki er hægt að eyða því í Finder.";
+"Close" = "Loka";
+"Use the Ignore Sync action" = "Notaðu aðgerðina „Undanskilja samstillingu“.";
+"Exclusion must not delete the remote file." = "Þegar skrá er undanskilin samstillingu má ekki eyða henni úr fjargeymslu.";
+"Permanently delete cloud files" = "Eyða skrám varanlega úr skýinu";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive eyðir þessum skrám varanlega; þær fara ekki í rusl þaðan sem hægt er að endurheimta þær.";
+"Delete Permanently" = "Eyða varanlega";
+"Cancel" = "Hætta við";
+"Ignore Sync" = "Undanskilja samstillingu";
+"Resume Sync" = "Halda áfram samstillingu";
+"quick_sync_toggle_unavailable" = "Ekki er hægt að breyta undanþágu þessa atriðis frá samstillingu eins og er. Athugaðu almennar undanskilningarreglur og stöðu flutnings, eða notaðu aðgerðina „%1$@“ eða „%2$@“ í Finder.";

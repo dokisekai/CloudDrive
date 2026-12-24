@@ -1,178 +1,102 @@
 # CloudDrive
 
-> **Native macOS File Provider for Cryptomator + WebDAV — encrypted files appear directly in Finder and download only when opened. Free and open source.**  
-> **面向 Cryptomator + WebDAV 的原生 macOS File Provider — 加密文件直接在访达 (Finder) 中显示，仅在打开时按需流式下载。完全免费且开源。**  
-> 🔗 **项目开源地址 (GitHub)**: [https://github.com/dokisekai/CloudDrive](https://github.com/dokisekai/CloudDrive)
+[English](README.md) · [官网](https://clouddrive.aabg.net) · [版本下载](https://github.com/dokisekai/CloudDrive/releases) · [文档中心](docs/README.md)
 
-[English](README.md) | [简体中文](README_CN.md)
+**面向 Cryptomator 与通用网盘的原生 macOS File Provider。** 通过「访达」浏览、按需读取及管理加密库和非加密直连库，无需内核扩展或第三方 FUSE。
 
-基于 Apple 现代 File Provider 扩展架构（`NSFileProviderReplicatedExtension`）构建，无须内核扩展 (No KEXT) 或第三方 FUSE，让远端 WebDAV 与 Cryptomator 端到端零知识加密库以原生驱动器的方式无缝融入 macOS 访达生态。
+## v0.2.0：从 WebDAV 预览版到多协议 Finder 云盘
 
----
+**建议使用 v0.2.0（build 50）**；v0.1.1 为早期预览版，仅保留作历史参考。新版延续 Cryptomator 和原生 Finder 按需下载的设计，同时扩展存储后端、完善文件操作、同步可靠性和安装升级流程。
 
-## ⭐️ 当前可用状态与支持能力
+### 与 v0.1.1 的主要区别
 
-> [!NOTE]
-> **当前可用性说明**：
-> - **已验证并生产就绪**：**WebDAV** 协议存储接入、**Cryptomator 格式端到端加密保险库**、**原生 Finder 按需下载 (Hydration)**、**事务级双向同步机制**。
-> - **仅启用 WebDAV**：S3、SMB/CIFS、FTP、123 云盘及本地文件夹入口和连接均已停用。历史配置保留，但不会自动挂载。
+| 能力 | v0.1.1 | v0.2.0 |
+| --- | --- | --- |
+| 存储连接 | 以 WebDAV 为主 | WebDAV、S3 兼容、SMB2/3、FTP、显式 FTPS、NFSv3 六种标准协议；新增受资格限制的 Google Drive / Dropbox OAuth 驱动 |
+| 挂载方式 | 以 Cryptomator 加密库为主 | Cryptomator Format 7/8（新建 Format 8）与非加密直连库；按后端能力选择 |
+| 访达文件操作 | 原生占位文件与基础同步 | 完善文件和目录的创建、编辑、上传下载、复制、移动、重命名、批量和多层级删除 |
+| 本地文件状态 | 按需下载、移除下载 | 完善保留下载 / 取消保留、系统云端状态、传输进度及目录状态 |
+| 删除与恢复 | 早期删除恢复设计 | Finder 废纸篓、还原、正式删除；完善嵌套目录、混合文件选区和传输中删除的处理 |
+| 同步可靠性 | 早期事务同步 | 持久队列、操作顺序与身份校验、上传下载并发、失败退避重试及中断恢复 |
+| 数据保护与空间 | 早期缓存管理 | 统一加密库规则、远端核对、长文件名与目录处理；确认上传后回收冗余暂存 |
+| 应用体验 | 基础管理及菜单栏 | 加密库/直连库分类、网盘管理、传输进度、活动记录、设置与 82 种语言资源 |
+| 安装和升级 | 原始发布包未签名，仅 Intel | Apple Development 签名的 Universal 2 安装包，安装激活、升级预检、失败保护及旧版配置迁移 |
 
-### 核心特性
+### 现在可以做什么
 
-- 🛡️ **100% 完全兼容 Cryptomator 官方标准**：
-  - **双向无缝互通**：完美支持直接打开由 Cryptomator 官方桌面端（macOS/Windows/Linux）或移动端（iOS/Android）创建的既有保险库；在 CloudDrive 中创建的保险库亦可随时被 Cryptomator 官方应用解锁访问，两端完全兼容、任意无缝切换。
-  - **严格遵循官方密码学规范**：完整实现 Vault Format 7/8 规范（AES-256-GCM 认证数据加密、Scrypt 强抗暴力破解密钥派生、RFC 4648 Base32 文件名加密与长文件名转义、`d/` 顶层目录两级打散与 `dir.c9r` 真实路径映射）。
-  - **纯 Swift 现代架构**：直接基于官方推荐的 `cryptolib-swift` 原生库构建，无须 Java 虚拟机，告别内存泄露与高开销。
-- 🌐 **黄金搭档：Alist + Cryptomator + CloudDrive = 全网盘原生加密神器**：
-  - **聚合万盘**：搭配 [Alist](https://github.com/alist-org/alist) 可轻松将百度网盘、夸克网盘、阿里云盘、115网盘、OneDrive、Google Drive、PikPak、天翼云等数十种云盘聚合转换为标准 WebDAV。
-  - **零知识隐私加固**：在任意网盘上直接架设 Cryptomator 端到端零知识加密保险库，云盘服务商与第三方只能看到被加密打散的密文块，无法窥探任何真实文件名与文件内容。
-  - **极速按需加载**：动辄几 TB 的云端加密文件直接在访达中以原生目录呈现，双击即时流式加载，右键随时释放本地存储，告别臃肿且侵入性强的各网盘官方客户端。
-- ☁️ **原生按需下载 (Dataless Files)**：初始挂载仅拉取文件目录树元数据，不占用本地磁盘；双击或调用时流式即时物化，支持随时右键“移除下载内容”释放本地空间。解决 Cryptomator 官方在 macOS 上缺乏原生 File Provider 集成（[#1590](https://github.com/cryptomator/cryptomator/issues/1590)）的核心痛点。
-- 🔒 **坚固的数据安全与防冲突机制**：
-  - **不可变代次**：编辑先落盘至暂存代次，再入 SQLite WAL 事务，杜绝在途竞态；
-  - **条件写入**：上传携带 `If-Match` / `If-None-Match`，遇到云端版本竞争（HTTP 412）自动分叉副本，绝不静默覆盖；
-  - **软删除墓碑**：本地与远端删除支持安全墓碑机制与持久保护。
-- ⚡️ **沉浸式 macOS 原生体验**：纯 Swift & SwiftUI 编写，集成菜单栏快捷状态面板，支持离线编辑与联网自动回写。
+- **直接在 Finder 中管理文件**：打开和按需下载云端文件，复制粘贴、编辑、改名、移动、删除文件及嵌套文件夹；使用 Finder 的废纸篓与还原流程。
+- **兼容 Cryptomator 加密库**：打开其他 Cryptomator 客户端创建的 Format 7/8 保险库，或创建 Format 8；文件内容和名称按加密库格式保存，统一处理加密路径与目录标识。搭配具备合格存储能力的 WebDAV 聚合服务也可以使用。
+- **管理本地空间**：由 File Provider 管理已下载的文件；现在下载、移除下载、保留下载和取消保留下载提供按需访问与离线保留选择。菜单、云朵及进度指示由 macOS 和扩展的实际状态决定。
+- **非加密云盘直连**：将合格服务上的普通目录挂载到 Finder，无需先创建加密库；此模式不会加密远端内容或文件名。
+- **传输与恢复**：上传和下载共享可设置的最大并发配置，显示文件及目录传输进度、任务与活动；失败自动重试，持久化操作在断网或应用重启后可继续处理。实际并发取决于后端和文件操作的一致性要求。
+- **更安全的更新**：安装升级脚本校验签名身份、扩展、数据库、队列和未同步数据；验证不通过则停止更新。已验证的同身份升级保留 Finder 挂载域，无需用户自行重签。
 
----
+### 需要了解的限制
 
-## 快速上手与编译测试
+- 非 WebDAV 标准后端需要通过相应资格验证。Google Drive / Dropbox 受 OAuth 授权范围、服务限制和写入资格影响；OneDrive 暂不对外展示。
+- 建议同一时间只有一台设备写入。目前不能承诺所有服务的跨设备并发、事务原子性、断点续传、包文件或符号链接均适用。
+- 在云端同步完成之前，不建议修改正在移动的源目录，也不建议反复创建、删除同名副本。永久删除不保证可恢复。
+- 原始 v0.1.1 不可直接覆盖为 v0.2.0，应先备份并按下方迁移指南操作；开发签名未经公证，不保证在所有 Mac 上都可安装。
 
-详细配置说明、截图流程与疑难排查，请参阅 📖 **[完整使用指南 (docs/usage-guide_CN.md)](docs/usage-guide_CN.md)**。
+[完整发布说明](docs/releases/v0.2.0.md) · [变更记录](CHANGELOG.md) · [build 50 验收记录](docs/testing/v0.2.0-build50-validation.md)
 
-### 系统要求
-- **操作系统**：**macOS 15.0 (Sequoia) 或更高版本**（基于现代 File Provider 扩展架构构建）。
-- **硬件平台**：**Universal 通用架构**（原生支持 Apple Silicon M1/M2/M3/M4 与 Intel x86_64 Mac）。
-- **开发工具**：Xcode 16+（仅源码编译需要，使用预编译包无需安装）。
+本分支是公开源码发布快照；真实 OAuth 注册和官方签名材料不随源码公开。参见 [公开构建指南](docs/guides/public-source-build.md)。
 
-### 1. 安装与激活
+## 支持的存储与边界
 
-无论您是普通用户还是开发者，均**无需付费的 Apple 开发者账号**：
+| 协议 | 适用范围 |
+| --- | --- |
+| WebDAV | 标准直连，加密库及普通直连库 |
+| S3 兼容对象存储 | 后端须通过资格校验 |
+| SMB2/3 | 原生直连，需独立协作写入命名空间与资格校验 |
+| FTP / 显式 FTPS | 资格校验；明文 FTP 仅用于可信内网或安全隧道 |
+| NFSv3 | 资格校验；AUTH_SYS 仅用于可信网络或安全隧道 |
+| Dropbox / Google Drive | 已接入 OAuth 驱动，授权范围和实际写资格受供应商限制 |
+| OneDrive | 未通过实测前暂不展示 |
 
-#### 选项 A：使用预编译版本（免装 Xcode，推荐普通用户）
-> 官方 Release 预编译包已采用 **Universal 2 通用二进制**（内置 `arm64` 与 `x86_64` 原生架构，适配所有 Mac）。
+详见 [协议能力矩阵](docs/architecture/storage-matrix.md)、[驱动合同](docs/architecture/storage-driver-contract.md)。直连库本身**不加密**；不保证任意服务器、账号或所有并发情况均有生产写入能力。百度网盘原生直连已停用，建议使用标准协议服务。
 
-1. 从 Releases 下载 `CloudDrive-macOS-Release.zip` 解压并将 `CloudDrive.app` 移动至 `/Applications`；
-2. 运行解压包附带的本地激活脚本（清除隔离属性并自动绑定本机沙盒与 Finder 权限）：
-   ```bash
-   bash activate.sh
-   # 或者在克隆仓库中运行：./scripts/activate.sh
-   ```
+## 安装与升级
 
-#### 选项 B：从源码一键构建与安装（适合开发者，需 Xcode 16+）
-在仓库根目录执行（默认按本机架构编译，也可传入 `--universal` 编译通用版）：
-```bash
-./scripts/install.sh
-# 如需编译 Universal (arm64 + x86_64) 通用二进制：
-# ./scripts/install.sh --universal
-```
+支持 macOS 15.1+，Apple Silicon 及 Intel。预编译安装包使用有效 Apple Development 签名，未公证；无须 Xcode 或自行重签。正常启动许可由 macOS 决定。遇到签名无效、证书撤销或恶意软件提示应停止。
 
-**脚本自动完成的全套签名与部署流程：**
-1. **自动解析与打补丁**：拉取 Swift Package 依赖并自动检测应用 `cryptolib-swift` 依赖修补；
-2. **多组件编译**：同时构建主程序 `CloudDrive.app` 与核心系统扩展 `CloudDriveFileProvider.appex`；
-3. **自适应代码签名（由内而外严格签名）**：
-   - 自动检测钥匙串中的 `Apple Development` 个人/开发证书；
-   - 若未检测到证书，自动回退到 **Ad-hoc 本地自签名 (`-`)**；
-   - 自动将沙盒（App Sandbox）与应用共享组（App Group `group.net.aabg.CloudDrive`）的授权文件分别注入扩展与主程序；
-4. **系统级服务注册**：安装至 `/Applications/CloudDrive.app`，使用 `pluginkit` 注册扩展并重启系统的 `fileproviderd` 与 Finder，自动拉起主程序。
-
-> **若使用 Xcode 图形界面编译：**  
-> 打开 `CloudDrive.xcodeproj`，在 `CloudDrive` 和 `CloudDriveFileProvider` 的 **Signing & Capabilities** 中选择您的免费 Apple 个人团队（Personal Team），选择 `CloudDrive` Scheme 直接运行即可。
-
-### 2. 运行自动化测试
-
-在仓库根目录下运行全量自动化测试套件：
+完整解压 ZIP，在该目录打开终端。首次安装：
 
 ```bash
-./scripts/test.sh
+bash activate.sh
 ```
 
-测试覆盖了 WebDAV 驱动、加密解密、路径安全边界、WAL 事务提交以及同步状态机边界条件。
-
-### 3. 添加 WebDAV 保险库
-
-1. 打开 `/Applications/CloudDrive.app` 或点击顶部菜单栏图标；
-2. 点击 **“新建保险库”** (+号)；
-3. 选择 **“新建加密保险库”**（或“打开已有加密库”、“WebDAV 直连挂载”）；
-4. 填写 WebDAV 地址（如 Nextcloud / Alist / 群晖 WebDAV 服务）、用户名与密码；
-5. 设置保险库名称与加密主密码；
-6. 点击 **“创建并解锁”**，虚拟磁盘将立刻出现在 Finder 侧边栏的“位置”中。
-
-### 4. 一键卸载与数据/缓存彻底清理 (Reset & Uninstall)
-
-如需彻底卸载 CloudDrive 或清空所有本地缓存与配置以重置应用，可运行：
+后续同签名、兼容数据结构的安全升级，先等同步完成并备份本地唯一数据：
 
 ```bash
-./scripts/uninstall.sh
+bash activate.sh --upgrade
 ```
 
-**支持的常用选项：**
-- `./scripts/uninstall.sh --dry-run`：安全预览模式，仅列出将要清理的项目而不做实际删除；
-- `./scripts/uninstall.sh --keep-app`：**一键重置模式**，保留 `/Applications/CloudDrive.app`，仅清空所有本地缓存、挂载磁盘、数据库、配置文件与钥匙串密码；
-- `./scripts/uninstall.sh --dev`：同时清理本地 Xcode DerivedData 编译缓存与 build 产物；
-- `./scripts/uninstall.sh -y`：跳过交互确认，自动执行彻底清理。
+**不要拖放覆盖旧版。** 原始未签名 Intel v0.1.1 须单独迁移配置并重新授权，不保证旧系统域、下载和保留下载状态、未同步数据继承。参阅 [安装升级指南](docs/guides/upgrade-guide.zh-CN.md)、[使用指南](docs/guides/usage-guide.zh-CN.md) 与 [故障排查](docs/guides/distribution-troubleshooting.zh-CN.md)。
 
-**清理覆盖范围：**
-1. 终止所有运行中的主程序与 FileProvider 扩展进程；
-2. 注销 PlugInKit 系统扩展注册与 LaunchServices 关联；
-3. 清理 App Group (`group.net.aabg.CloudDrive`) 核心缓存、VFS 数据库、缩略图与回收站快照；
-4. 清理沙盒容器 (`~/Library/Containers`)、Application Scripts 与 Application Support；
-5. 重置 UserDefaults 偏好设置域与 HTTP/WebKit 存储；
-6. 从 macOS Keychain 安全抹除保存的保险库与存储凭据；
-7. 重置 TCC 隐私授权并重启 fileproviderd & Finder，彻底消除侧边栏幽灵磁盘。
+同步不能替代备份。升级前请备份尚未上传的唯一数据和保险库。
 
----
+## 开发与验证
+
+- 日常通过 Xcode 打开 CloudDrive.xcodeproj，直接 Run、加载扩展并做针对性访达测试。
+- 使用隔离合成库，只运行本次改动相关回归。例如 `bash scripts/test.sh --suite CreateAcceptance`。
+- 正式验收才执行全量计划 `bash scripts/test-reliability-gates.sh all`；真实访达界面、云端字节及密文核对独立于自动用例。
+- 正式打包需显式递增 build：`CLOUDDRIVE_PACKAGE_BUILD_NUMBER=<new-number> bash scripts/package.sh Release`；用户端无需重新签名。
+
+[开发与签名标准](docs/development/README.md) · [回归测试中心](docs/testing/README.md) · [架构中心](docs/architecture/README.md)
 
 ## 项目结构
 
-```text
-Sources/
-  CloudDrive/              SwiftUI 主程序与菜单栏交互
-  CloudDriveCore/          核心业务层与统一门面
-  CloudDriveFileProvider/  macOS File Provider 系统扩展 (Finder 挂载核心)
-  CloudDriveStorage/       存储驱动 (仅启用 WebDAV，保留历史类型兼容)
-  CloudDriveCrypto/        Cryptomator 兼容端到端加密驱动 (AES-GCM + Scrypt)
-  CloudDrivePersistence/   SQLite WAL 状态机与元数据持久化
-  CloudDriveCache/         两级缓存管理、不可变 Payload 暂存与租约驱逐
-  CloudDriveSync/          权威同步引擎、条件写入与冲突分叉调度
-  CloudDriveRecovery/      回收站存储与软删除墓碑生命周期管理
-  CloudDriveVFS/           虚拟文件系统路由 (直连映射与加密映射)
-  CloudDriveContracts/     领域协议接口、数据契约与常量定义
-  CloudDriveSupport/       日志系统、沙盒路径布局与全局设置
-Tests/
-  CloudDriveCoreTests/     核心同步内核与单元测试套件
-scripts/
-  activate.sh             预编译包本地激活与权限重签名 (免 Xcode)
-  install.sh              源码一键依赖处理、构建、签名与安装
-  uninstall.sh            一键彻底卸载、清理应用缓存、配置与钥匙串凭据
-  package.sh              Release 通用双架构分发包打包脚本
-  test.sh                 依赖准备与集成测试运行
-  patches/                第三方开源库必要适配补丁
-docs/
-  usage-guide.md          📖 使用指南 (English)
-  usage-guide_CN.md       📖 使用指南 (中文)
-  architecture.md         系统架构与模块拓扑
-  sync-specification.md   同步内核与状态机规范 (DDL/WAL/冲突分叉)
-  data-safety-review.md   数据安全审查与风险登记表
-  storage-matrix.md       多协议存储能力与限制矩阵
-  modularization-plan.md  分层模块化设计方案
-CloudDrive.xcodeproj/      Xcode 工程配置
-Package.swift              Swift Package 配置
-LICENSE                    MIT 许可证
-```
-
----
-
-## 技术规范文档
-
-- 📖 **[使用指南 (English)](docs/usage-guide.md)** | **[使用指南 (中文)](docs/usage-guide_CN.md)**
-- 📐 **[系统架构与模块拓扑](docs/architecture.md)**：File Provider 扩展架构与数据流流转。
-- ⚙️ **[同步内核与状态机规范](docs/sync-specification.md)**：代次管理、条件请求与冲突分叉机制。
-- 🛡️ **[数据安全审查与风险登记表](docs/data-safety-review.md)**：防丢防损与边界防护分析。
-- 📊 **[多协议存储能力与限制矩阵](docs/storage-matrix.md)**：各存储协议（WebDAV / S3 / SMB / FTP）能力与限制对比。
-
----
+| 路径 | 职责 |
+| --- | --- |
+| Sources/ | 应用、File Provider、加密、VFS、同步、持久化和网盘驱动 |
+| Native/ | SMB/NFS 原生桥与可复现补丁 |
+| Config/ | 构建及 OAuth 配置模板；本地凭据忽略入库 |
+| Tests/ | 隔离回归测试与验收夹具 |
+| scripts/ | 编译、测试、打包、激活、升级和迁移 |
+| docs/ | 使用、架构、开发、测试、发布与历史资料 |
+| website/ | 静态官网 |
 
 ## 许可证
 
-本项目遵循 [MIT 许可证](LICENSE)。
+组合应用采用 [AGPLv3](LICENSE)，原 MIT 版权声明保存在 [LICENSE-MIT.txt](LICENSE-MIT.txt)，既有历史版本的许可不变。见 [CryptoLib 许可](https://github.com/cryptomator/cryptolib-swift) 及 [公开构建指南](docs/guides/public-source-build.md)。

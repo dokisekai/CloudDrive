@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d элемент</string>
+			<key>other</key>
+			<string>%d элемента</string>
+			<key>few</key>
+			<string>%d элементы</string>
+			<key>many</key>
+			<string>%d элементаў</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d канфлікт чакае вырашэння</string>
+			<key>other</key>
+			<string>%d канфлікта чакае вырашэння</string>
+			<key>few</key>
+			<string>%d канфлікты чакаюць вырашэння</string>
+			<key>many</key>
+			<string>%d канфліктаў чакаюць вырашэння</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d канфлікт</string>
+			<key>other</key>
+			<string>%d канфлікта</string>
+			<key>few</key>
+			<string>%d канфлікты</string>
+			<key>many</key>
+			<string>%d канфліктаў</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Не паказаны яшчэ %d канфлікт</string>
+			<key>other</key>
+			<string>Не паказана яшчэ %d канфлікта</string>
+			<key>few</key>
+			<string>Не паказаны яшчэ %d канфлікты</string>
+			<key>many</key>
+			<string>Не паказана яшчэ %d канфліктаў</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d сховішча</string>
+			<key>other</key>
+			<string>%d сховішча</string>
+			<key>few</key>
+			<string>%d сховішчы</string>
+			<key>many</key>
+			<string>%d сховішчаў</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Паказаць убудаваны спіс выключэнняў (%d элемент)</string>
+			<key>other</key>
+			<string>Паказаць убудаваны спіс выключэнняў (%d элемента)</string>
+			<key>few</key>
+			<string>Паказаць убудаваны спіс выключэнняў (%d элементы)</string>
+			<key>many</key>
+			<string>Паказаць убудаваны спіс выключэнняў (%d элементаў)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Будзе экспартаваны %d запіс журнала</string>
+			<key>other</key>
+			<string>Будзе экспартавана %d запісу журнала</string>
+			<key>few</key>
+			<string>Будуць экспартаваны %d запісы журнала</string>
+			<key>many</key>
+			<string>Будзе экспартавана %d запісаў журнала</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d запіс</string>
+			<key>other</key>
+			<string>%d запісу</string>
+			<key>few</key>
+			<string>%d запісы</string>
+			<key>many</key>
+			<string>%d запісаў</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d сховішча</string>
+			<key>other</key>
+			<string>%d сховішча</string>
+			<key>few</key>
+			<string>%d сховішчы</string>
+			<key>many</key>
+			<string>%d сховішчаў</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Сінхранізацыя (%d заданне)</string>
+			<key>other</key>
+			<string>Сінхранізацыя (%d задання)</string>
+			<key>few</key>
+			<string>Сінхранізацыя (%d заданні)</string>
+			<key>many</key>
+			<string>Сінхранізацыя (%d заданняў)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d хвіліна</string>
+			<key>other</key>
+			<string>%d хвіліны</string>
+			<key>few</key>
+			<string>%d хвіліны</string>
+			<key>many</key>
+			<string>%d хвілін</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Сінхранізуецца %d файл</string>
+			<key>other</key>
+			<string>Сінхранізуецца %d файла</string>
+			<key>few</key>
+			<string>Сінхранізуюцца %d файлы</string>
+			<key>many</key>
+			<string>Сінхранізуецца %d файлаў</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

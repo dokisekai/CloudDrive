@@ -1,5 +1,24 @@
 import Foundation
 
+/// Legacy/UI 面向同步状态枚举（带 icon/description/isAvailableOffline 等 UI 属性）。
+///
+/// ⚠️ 命名映射注记（DEF-011）：本枚举与 `docs/sync-specification.md` §2.2 权威状态机存在命名偏差，
+/// 此处钉死映射关系，**不改枚举名以防 API 破坏**。引擎内部权威状态以 sync-spec §2.2 为准；
+/// 本枚举仅用于 UI/Contracts 层状态展示与序列化。
+///
+/// | SyncStatus (本枚举/legacy) | sync-spec §2.2 (权威) | 关系 |
+/// |---|---|---|
+/// | `.cloudOnly`              | `.cloudOnly`           | 一致 |
+/// | `.downloading`            | `.downloading`         | 一致 |
+/// | `.synced`                 | `.synced`              | 一致 |
+/// | `.conflict`               | `.conflict`            | 一致 |
+/// | `.pendingDelete`          | `.pendingDelete`       | 一致 |
+/// | `.uploading`              | `.sending`             | 近义（legacy=上传中，spec=网络传输中） |
+/// | `.pendingUpload`          | `.localCommitted`      | 近义（legacy=等待上传，spec=本地事务已确认待发送） |
+/// | `.localOnly`              | （无直接对应）          | legacy 独有：本地未上传，近似 staging/localCommitted 前态 |
+/// | `.error`                  | （无直接对应）          | legacy 独有：UI 错误聚合态 |
+/// | `.partialUpload`/`.partialDownload`/`.verifying`/`.locked`/`.pendingMove`/`.temporary` | （无直接对应） | legacy 独有 UI 细分态 |
+/// | （无）                    | `.staging`/`.localCommitted`/`.sending`/`.retryWait`/`.deleted`/`.evicted` | spec v2 权威态，本枚举未覆盖（引擎内由 sync_items.sync_status 列承载） |
 public enum SyncStatus: String, Codable, Sendable {
     case localOnly          // 仅在本地（未上传）
     case cloudOnly          // 仅在云端（未下载）
@@ -125,7 +144,3 @@ public enum SyncStatus: String, Codable, Sendable {
         }
     }
 }
-
-// MARK: - 网络状态
-
-/// 网络连接状态

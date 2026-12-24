@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Hindi tumugon sa itinakdang oras ang operasyon sa pag-sync. Suriin ang CloudDrive bago subukang muli.";
+"Select one file in a CloudDrive mounted library." = "Pumili ng isang file sa naka-mount na CloudDrive library.";
+"No selected file URL." = "Walang URL para sa napiling file.";
+"No selected file representation." = "Hindi makuha ang data ng napiling file.";
+"Finder did not provide the original file location." = "Hindi ibinigay ng Finder ang orihinal na lokasyon ng file.";
+"The selected item is not in a CloudDrive library." = "Wala sa CloudDrive library ang napiling item.";
+"CloudDrive service unavailable." = "Hindi available ang serbisyo ng CloudDrive.";
+"Provider connection interrupted." = "Naputol ang koneksyon sa provider.";
+"Provider connection closed." = "Isinara ang koneksyon sa provider.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Hindi tumugon sa itinakdang oras ang aksyon sa pag-sync. Suriin ang CloudDrive bago subukang muli.";
+"Toggle CloudDrive Sync" = "Isama o ibukod sa pag-sync ng CloudDrive";

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d वस्तु</string>
+			<key>other</key>
+			<string>%d वस्तु</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>समाधान गर्न बाँकी %d द्वन्द्व</string>
+			<key>other</key>
+			<string>समाधान गर्न बाँकी %d द्वन्द्व</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d द्वन्द्व</string>
+			<key>other</key>
+			<string>%d द्वन्द्व</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>नदेखाइएको थप %d द्वन्द्व</string>
+			<key>other</key>
+			<string>नदेखाइएका थप %d द्वन्द्व</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d सुरक्षित भण्डार</string>
+			<key>other</key>
+			<string>%d सुरक्षित भण्डार</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>भित्रै समावेश गरिएका अपवाद हेर्नुहोस् (%d वस्तु)</string>
+			<key>other</key>
+			<string>भित्रै समावेश गरिएका अपवाद हेर्नुहोस् (%d वस्तु)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d लग अभिलेख निर्यात हुनेछ</string>
+			<key>other</key>
+			<string>%d लग अभिलेख निर्यात हुनेछन्</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d अभिलेख</string>
+			<key>other</key>
+			<string>%d अभिलेख</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d सुरक्षित भण्डार</string>
+			<key>other</key>
+			<string>%d सुरक्षित भण्डार</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>सिङ्क हुँदैछ (%d कार्य)</string>
+			<key>other</key>
+			<string>सिङ्क हुँदैछ (%d कार्य)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d मिनेट</string>
+			<key>other</key>
+			<string>%d मिनेट</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d फाइल सिङ्क हुँदैछ</string>
+			<key>other</key>
+			<string>%d फाइल सिङ्क हुँदैछन्</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

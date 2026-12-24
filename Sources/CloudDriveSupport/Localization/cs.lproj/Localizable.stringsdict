@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d položka</string>
+			<key>other</key>
+			<string>%d položek</string>
+			<key>few</key>
+			<string>%d položky</string>
+			<key>many</key>
+			<string>%d položky</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d konflikt čeká na vyřešení</string>
+			<key>other</key>
+			<string>%d konfliktů čeká na vyřešení</string>
+			<key>few</key>
+			<string>%d konflikty čekají na vyřešení</string>
+			<key>many</key>
+			<string>Konflikty čekající na vyřešení: %d</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d konflikt</string>
+			<key>other</key>
+			<string>%d konfliktů</string>
+			<key>few</key>
+			<string>%d konflikty</string>
+			<key>many</key>
+			<string>%d konfliktu</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Další %d konflikt není zobrazen</string>
+			<key>other</key>
+			<string>Dalších %d konfliktů není zobrazeno</string>
+			<key>few</key>
+			<string>Další %d konflikty nejsou zobrazeny</string>
+			<key>many</key>
+			<string>Další nezobrazené konflikty: %d</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d trezor</string>
+			<key>other</key>
+			<string>%d trezorů</string>
+			<key>few</key>
+			<string>%d trezory</string>
+			<key>many</key>
+			<string>%d trezoru</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Zobrazit vestavěný seznam vyloučení (%d položka)</string>
+			<key>other</key>
+			<string>Zobrazit vestavěný seznam vyloučení (%d položek)</string>
+			<key>few</key>
+			<string>Zobrazit vestavěný seznam vyloučení (%d položky)</string>
+			<key>many</key>
+			<string>Zobrazit vestavěný seznam vyloučení (%d položky)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Bude exportován %d záznam protokolu</string>
+			<key>other</key>
+			<string>Bude exportováno %d záznamů protokolu</string>
+			<key>few</key>
+			<string>Budou exportovány %d záznamy protokolu</string>
+			<key>many</key>
+			<string>Počet záznamů protokolu k exportu: %d</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d záznam</string>
+			<key>other</key>
+			<string>%d záznamů</string>
+			<key>few</key>
+			<string>%d záznamy</string>
+			<key>many</key>
+			<string>%d záznamu</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d trezor</string>
+			<key>other</key>
+			<string>%d trezorů</string>
+			<key>few</key>
+			<string>%d trezory</string>
+			<key>many</key>
+			<string>%d trezoru</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Synchronizace (%d úloha)</string>
+			<key>other</key>
+			<string>Synchronizace (%d úloh)</string>
+			<key>few</key>
+			<string>Synchronizace (%d úlohy)</string>
+			<key>many</key>
+			<string>Synchronizace (%d úlohy)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d minuta</string>
+			<key>other</key>
+			<string>%d minut</string>
+			<key>few</key>
+			<string>%d minuty</string>
+			<key>many</key>
+			<string>%d minuty</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Synchronizuje se %d soubor</string>
+			<key>other</key>
+			<string>Synchronizuje se %d souborů</string>
+			<key>few</key>
+			<string>Synchronizují se %d soubory</string>
+			<key>many</key>
+			<string>Synchronizace souborů: %d</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

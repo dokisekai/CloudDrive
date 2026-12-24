@@ -2,7 +2,7 @@
 //  SMBStorageClient.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  SMB / CIFS / Windows 局域网共享存储客户端 (基于 macOS NetFS 原生内核挂载与 POSIX 文件系统)
@@ -16,15 +16,16 @@ import UniformTypeIdentifiers
 import CryptoKit
 
 /// SMB 协议存储客户端
-public class SMBStorageClient: StorageClient {
+public final class SMBStorageClient: MountedStorageClient {
     public let config: SMBStorageConfig
-    let fileManager = FileManager.default
     private var cachedMountPath: String?
-    
-    public init(config: SMBStorageConfig) {
+    private let mountLock = NSLock()
+
+    public init(config: SMBStorageConfig, managedWrites: Bool = false) {
         self.config = config
+        super.init(subpath: config.path, managedWrites: managedWrites)
     }
-    
+
     // MARK: - Mount Management
     
     private func isVolumeMatching(url: URL, host: String, share: String) -> Bool {
@@ -35,7 +36,12 @@ public class SMBStorageClient: StorageClient {
             if let remountHost = remountURL.host,
                remountHost.caseInsensitiveCompare(host) == .orderedSame {
                 let remountShare = remountURL.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                if remountShare.caseInsensitiveCompare(share) == .orderedSame {
+                // Fail closed on unknown account/port. Never reuse another user's same-named share.
+                if remountShare.caseInsensitiveCompare(share) == .orderedSame,
+                   (remountURL.port ?? 445) == config.port,
+                   !config.username.isEmpty,
+                   let user = remountURL.user,
+                   user.caseInsensitiveCompare(config.username) == .orderedSame {
                     return true
                 }
             }
@@ -57,8 +63,9 @@ public class SMBStorageClient: StorageClient {
     }
 
     /// 确保 SMB 共享已被挂载，并返回挂载点本地绝对路径
-    public func ensureMounted() throws -> String {
-        if let cached = cachedMountPath, fileManager.fileExists(atPath: cached) {
+    public override func ensureMounted() throws -> String {
+        mountLock.lock(); defer { mountLock.unlock() }
+        if let cached = cachedMountPath, isVolumeMatching(url: URL(fileURLWithPath: cached), host: config.host, share: config.share.trimmingCharacters(in: CharacterSet(charactersIn: "/"))) {
             return cached
         }
         
@@ -92,7 +99,7 @@ public class SMBStorageClient: StorageClient {
         // 0: 成功挂载
         if status == 0, let unmanagedArray = mountpoints {
             let array = unmanagedArray.takeRetainedValue() as? [String]
-            if let firstMount = array?.first, fileManager.fileExists(atPath: firstMount) {
+            if let firstMount = array?.first, isVolumeMatching(url: URL(fileURLWithPath: firstMount), host: config.host, share: cleanShare) {
                 self.cachedMountPath = firstMount
                 return firstMount
             }
@@ -104,25 +111,16 @@ public class SMBStorageClient: StorageClient {
                 self.cachedMountPath = matched
                 return matched
             }
-            let defaultVolumePath = "/Volumes/\(cleanShare)"
-            if fileManager.fileExists(atPath: defaultVolumePath) {
-                let volURL = URL(fileURLWithPath: defaultVolumePath)
-                if let remountHost = (try? volURL.resourceValues(forKeys: [.volumeURLForRemountingKey]))?.volumeURLForRemounting?.host {
-                    if remountHost.caseInsensitiveCompare(config.host) != .orderedSame {
-                        throw StorageError.networkError("卷名冲突：\(defaultVolumePath) 属于 \(remountHost)，非目标主机 \(config.host)")
-                    }
-                }
-                self.cachedMountPath = defaultVolumePath
-                return defaultVolumePath
-            }
+            // No fallback to /Volumes/<share>; a regular directory or another
+            // host/account's mount is not proof of the intended SMB connection.
         }
-        
+
         // 如果返回权限错误
         if status == 13 || status == 80 { // EACCES or auth failure
             throw StorageError.authenticationFailed
         }
         
-        throw StorageError.networkError("无法挂载 SMB 共享 [\(config.displayURL)], 错误码: \(status)")
+        throw StorageError.networkError("Unable to mount SMB share [\(config.displayURL)], error code: \(status)")
     }
     
     /// 将 VFS 逻辑路径映射为本地挂载点绝对 URL

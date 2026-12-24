@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "സിൻക് പ്രവർത്തനത്തിന് സമയത്തിനുള്ളിൽ പ്രതികരണം ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുന്നതിനുമുമ്പ് CloudDrive പരിശോധിക്കുക.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive മൗണ്ട് ചെയ്ത ലൈബ്രറിയിൽ ഒരു ഫയൽ തിരഞ്ഞെടുക്കുക.";
+"No selected file URL." = "തിരഞ്ഞെടുത്ത ഫയലിന്റെ URL Finder നൽകിയില്ല.";
+"No selected file representation." = "തിരഞ്ഞെടുത്ത ഫയൽ Finder നൽകിയില്ല.";
+"Finder did not provide the original file location." = "Finder യഥാർഥ ഫയൽ സ്ഥാനം നൽകിയില്ല.";
+"The selected item is not in a CloudDrive library." = "തിരഞ്ഞെടുത്ത ഇനം CloudDrive ലൈബ്രറിയിലല്ല.";
+"CloudDrive service unavailable." = "CloudDrive സേവനം ലഭ്യമല്ല.";
+"Provider connection interrupted." = "പ്രൊവൈഡർ കണക്ഷൻ മുടങ്ങി.";
+"Provider connection closed." = "പ്രൊവൈഡർ കണക്ഷൻ അടച്ചു.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "സിൻക് പ്രവർത്തനത്തിന് സമയത്തിനുള്ളിൽ പ്രതികരണം ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുന്നതിനുമുമ്പ് CloudDrive പരിശോധിക്കുക.";
+"Toggle CloudDrive Sync" = "CloudDrive സിൻക് ഒഴിവാക്കൽ ടോഗിൾ ചെയ്യുക";

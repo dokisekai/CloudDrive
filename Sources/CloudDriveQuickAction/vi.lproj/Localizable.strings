@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Thao tác đồng bộ hóa không phản hồi kịp thời. Kiểm tra CloudDrive trước khi thử lại.";
+"Select one file in a CloudDrive mounted library." = "Chọn một tệp trong thư viện đã gắn của CloudDrive.";
+"No selected file URL." = "Không có URL của tệp đã chọn.";
+"No selected file representation." = "Không thể lấy dữ liệu của tệp đã chọn.";
+"Finder did not provide the original file location." = "Finder không cung cấp vị trí gốc của tệp.";
+"The selected item is not in a CloudDrive library." = "Mục đã chọn không nằm trong thư viện CloudDrive.";
+"CloudDrive service unavailable." = "Dịch vụ CloudDrive không khả dụng.";
+"Provider connection interrupted." = "Kết nối với dịch vụ cung cấp tệp bị gián đoạn.";
+"Provider connection closed." = "Kết nối với dịch vụ cung cấp tệp đã đóng.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Tác vụ đồng bộ hóa không phản hồi kịp thời. Kiểm tra CloudDrive trước khi thử lại.";
+"Toggle CloudDrive Sync" = "Đổi trạng thái bỏ qua đồng bộ trong CloudDrive";

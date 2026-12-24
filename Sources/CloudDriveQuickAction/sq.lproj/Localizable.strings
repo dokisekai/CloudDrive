@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Veprimi i sinkronizimit nuk ktheu përgjigje në kohë. Kontrollo CloudDrive para se të provosh sërish.";
+"Select one file in a CloudDrive mounted library." = "Zgjidh një skedar në një bibliotekë të montuar me CloudDrive.";
+"No selected file URL." = "Finder nuk dha URL-në e skedarit të zgjedhur.";
+"No selected file representation." = "Finder nuk dha skedarin e zgjedhur.";
+"Finder did not provide the original file location." = "Finder nuk dha vendndodhjen origjinale të skedarit.";
+"The selected item is not in a CloudDrive library." = "Artikulli i zgjedhur nuk ndodhet në një bibliotekë CloudDrive.";
+"CloudDrive service unavailable." = "Shërbimi CloudDrive nuk është i disponueshëm.";
+"Provider connection interrupted." = "Lidhja me ofruesin e skedarëve u ndërpre.";
+"Provider connection closed." = "Lidhja me ofruesin e skedarëve u mbyll.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Veprimi i sinkronizimit nuk ktheu përgjigje në kohë. Kontrollo CloudDrive para se të provosh sërish.";
+"Toggle CloudDrive Sync" = "Ndrysho statusin e përjashtimit nga sinkronizimi me CloudDrive";

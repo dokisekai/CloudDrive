@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Synkronointitoiminto ei vastannut määräajassa. Tarkista CloudDrive ennen uutta yritystä.";
+"Select one file in a CloudDrive mounted library." = "Valitse yksi tiedosto CloudDriven liitetystä kirjastosta.";
+"No selected file URL." = "Finder ei ilmoittanut valitun tiedoston URL-osoitetta.";
+"No selected file representation." = "Finder ei toimittanut valittua tiedostoa.";
+"Finder did not provide the original file location." = "Finder ei ilmoittanut tiedoston alkuperäistä sijaintia.";
+"The selected item is not in a CloudDrive library." = "Valittu kohde ei ole CloudDrive-kirjastossa.";
+"CloudDrive service unavailable." = "CloudDrive-palvelu ei ole käytettävissä.";
+"Provider connection interrupted." = "Yhteys tiedostopalveluun katkesi.";
+"Provider connection closed." = "Yhteys tiedostopalveluun suljettiin.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Synkronointitoiminto ei vastannut määräajassa. Tarkista CloudDrive ennen uutta yritystä.";
+"Toggle CloudDrive Sync" = "Vaihda CloudDrive-synkronoinnin poissulkemistilaa";

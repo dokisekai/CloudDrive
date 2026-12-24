@@ -2,7 +2,7 @@
 //  BaiduPanModels.swift
 //  CloudDriveStorage
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  百度网盘开放平台响应模型
@@ -106,11 +106,15 @@ public struct BaiduPanFileItem: Decodable {
 
     /// 百度网盘不返回 HTTP ETag；用不变标识 fs_id + size + mtime 合成一个。
     /// **仅用于乐观并发检测，不可用于内容校验。**
+    /// 必须带引号，满足 StorageContentVerification.mutationETag 的强 ETag 格式校验，
+    /// 否则加密库中 move/copy/delete 会抛 412 "Mutation requires a strong remote revision"。
     func synthesizedETag() -> String {
         if isDirectory {
-            return "bp-dir-\(fs_id ?? 0)"
+            return "\"bp-dir-\(fs_id ?? 0)\""
         }
-        return "bp-\(fs_id ?? 0)-\(size ?? 0)-\(server_mtime ?? 0)"
+        // REQ001-A.2.10（AD-109 R-2A）：文件分支委托 struct，消除双套字符串构造逻辑（防格式漂移）。
+        // 目录特例 bp-dir- 保留本分支不入 struct（R-7A）。
+        return BaiduPanSyntheticETag(fsID: fs_id ?? 0, size: Int64(size ?? 0), serverMtime: Int64(server_mtime ?? 0)).stringValue
     }
 }
 
@@ -198,10 +202,11 @@ public struct BaiduPanUserInfoResponse: Decodable {
 }
 
 public struct BaiduPanQuotaResponse: Decodable {
-    let errno: Int?
-    let total: Int64?
-    let used: Int64?
-    let free: Int64?
+    // REQ001-A.2.7：字段 public 化——quotaInfo() 公开门面的消费方（Tests/app 层 UI）跨模块可读的必要配套（纯可见性放宽，零行为改动）
+    public let errno: Int?
+    public let total: Int64?
+    public let used: Int64?
+    public let free: Int64?
 }
 
 // MARK: - 上传检查点

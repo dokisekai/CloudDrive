@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Sünkroonimistoimingu vastus ei saabunud õigel ajal. Enne uuesti proovimist kontrolli CloudDrive’i.";
+"Select one file in a CloudDrive mounted library." = "Vali ühendatud CloudDrive’i teegis üks fail.";
+"No selected file URL." = "Valitud faili URL puudub.";
+"No selected file representation." = "Valitud faili andmeid ei saadud.";
+"Finder did not provide the original file location." = "Finder ei edastanud faili algset asukohta.";
+"The selected item is not in a CloudDrive library." = "Valitud üksus ei asu CloudDrive’i teegis.";
+"CloudDrive service unavailable." = "CloudDrive’i teenus pole saadaval.";
+"Provider connection interrupted." = "Ühendus failipakkujaga katkes.";
+"Provider connection closed." = "Ühendus failipakkujaga suleti.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Sünkroonimistoimingu vastus ei saabunud õigel ajal. Enne uuesti proovimist kontrolli CloudDrive’i.";
+"Toggle CloudDrive Sync" = "CloudDrive: muuda sünkroonimise erandit";

@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "සමමුහුර්ත ක්‍රියාව සඳහා නියමිත කාලය ඉක්මවා ඇත. නැවත උත්සාහ කිරීමට පෙර CloudDrive පරීක්ෂා කරන්න.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive මගින් මවුන්ට් කළ පුස්තකාලයකින් එක් ගොනුවක් තෝරන්න.";
+"No selected file URL." = "Finder තෝරාගත් ගොනුවේ URL ලබා දුන්නේ නැත.";
+"No selected file representation." = "Finder තෝරාගත් ගොනුව ලබා දුන්නේ නැත.";
+"Finder did not provide the original file location." = "Finder මුල් ගොනු ස්ථානය ලබා දුන්නේ නැත.";
+"The selected item is not in a CloudDrive library." = "තෝරාගත් අයිතමය CloudDrive පුස්තකාලයක නැත.";
+"CloudDrive service unavailable." = "CloudDrive සේවාව ලබා ගත නොහැක.";
+"Provider connection interrupted." = "ගොනු සැපයුම්කරු සමඟ සම්බන්ධතාව බිඳී ගියේය.";
+"Provider connection closed." = "ගොනු සැපයුම්කරු සමඟ සම්බන්ධතාව වසා ඇත.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "සමමුහුර්ත ක්‍රියාව සඳහා නියමිත කාලය ඉක්මවා ඇත. නැවත උත්සාහ කිරීමට පෙර CloudDrive පරීක්ෂා කරන්න.";
+"Toggle CloudDrive Sync" = "CloudDrive සමමුහුර්ත බැහැර කිරීමේ තත්ත්වය මාරු කරන්න";

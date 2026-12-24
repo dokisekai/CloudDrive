@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "同步操作未及时返回。请检查 CloudDrive 后再重试。";
+"Select one file in a CloudDrive mounted library." = "请在 CloudDrive 挂载库中选择一个文件。";
+"No selected file URL." = "未获取到所选文件的地址。";
+"No selected file representation." = "无法获取所选文件的数据。";
+"Finder did not provide the original file location." = "访达未提供原始文件位置。";
+"The selected item is not in a CloudDrive library." = "所选项目不在 CloudDrive 库中。";
+"CloudDrive service unavailable." = "CloudDrive 服务不可用。";
+"Provider connection interrupted." = "文件提供程序连接中断。";
+"Provider connection closed." = "文件提供程序连接已关闭。";
+"Sync action did not return in time. Check CloudDrive before retrying." = "同步操作未及时返回。请检查 CloudDrive 后再重试。";
+"Toggle CloudDrive Sync" = "切换 CloudDrive 同步排除状态";

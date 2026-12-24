@@ -2,7 +2,7 @@
 //  VFSOperationErrorPolicy.swift
 //  CloudDriveVFS
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  VFS 操作错误与离线重试判定策略
@@ -21,7 +21,6 @@ public enum VFSOperationErrorPolicy {
             default: return false
             }
         }
-        if case WebDAVError.serverError(let code) = error { return code == 429 || code >= 500 }
         return false
     }
 }

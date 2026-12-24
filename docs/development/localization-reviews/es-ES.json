@@ -1,0 +1,14 @@
+{
+  "locale": "es-ES",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted translation and glossary review, 1399 shared strings and upstream 64-key delta; regional wording reviewed. This is a private integration candidate, not a publication certification.",
+  "security_review": "Cross-language targeted review of permanent removal, local versus cloud data, unmount versus delete, credentials, database, cache, masterkey password change, retry and recovery. Explicit irreversible local state and preserved cloud files checked. Independent human native review and installed GUI acceptance remain pending.",
+  "identical_strings_review": "Draft QA reviewed legitimate identical brand names, protocol names, technical identifiers, paths and locale-invariant text; no blanket unchanged English catalog.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12,
+  "upstream_native_delta_review": "Finder Ignore Sync and Resume Sync are separate actions; legacy Quick Action label now explicitly toggles sync exclusion (not entire CloudDrive sync). Native resources updated; real UI acceptance pending."
+}

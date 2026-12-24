@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  DatabaseTable.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  数据库表名强类型枚举

@@ -27,15 +27,19 @@ public final class ItemAliasStore: @unchecked Sendable {
         pruneExpiredIfNeeded()
         
         let now = Date()
-        // 链式扁平化：如果 sourceId 已经指向了某个链，或 targetId 自身又指向了别的目标
-        let resolvedTarget = resolveInternal(targetId)
-        guard sourceId != resolvedTarget else { return } // 防环
-        
-        aliases[sourceId] = AliasEntry(targetId: resolvedTarget, recordedAt: now)
-        
-        // 更新所有原来指向 sourceId 的旧别名，直指最终的 resolvedTarget
-        for (key, entry) in aliases where entry.targetId == sourceId {
-            aliases[key] = AliasEntry(targetId: resolvedTarget, recordedAt: now)
+        // 与持久映射一致：允许改名回到旧键，并用目标自环保留最早稳定身份。
+        let returnsToEarlierId = resolveInternal(targetId) == sourceId
+        let resolvedTarget = returnsToEarlierId ? targetId : resolveInternal(targetId)
+        guard sourceId != resolvedTarget else { return }
+        let predecessors = aliases.filter { resolveInternal($0.key) == sourceId }
+        let sourceRecordedAt = aliases[sourceId]?.recordedAt ?? now
+        aliases[sourceId] = AliasEntry(targetId: resolvedTarget, recordedAt: sourceRecordedAt)
+        for (key, entry) in predecessors where key != sourceId && key != resolvedTarget {
+            aliases[key] = AliasEntry(targetId: resolvedTarget, recordedAt: entry.recordedAt)
+        }
+        if returnsToEarlierId {
+            let targetRecordedAt = aliases[resolvedTarget]?.recordedAt ?? now
+            aliases[resolvedTarget] = AliasEntry(targetId: resolvedTarget, recordedAt: targetRecordedAt)
         }
         
         // 超出最大容量时淘汰最旧的一批
@@ -56,6 +60,27 @@ public final class ItemAliasStore: @unchecked Sendable {
         return resolveInternal(id)
     }
     
+    /// 返回同一逻辑对象最早的进程内标识，作为持久映射不可用时的兼容兜底。
+    public func stableIdentifier(for id: String) -> String {
+        guard !id.isEmpty else { return id }
+        lock.lock()
+        defer { lock.unlock() }
+        pruneExpiredIfNeeded()
+        var current = resolveInternal(id)
+        var visited = Set<String>()
+        while visited.insert(current).inserted {
+            // A→A 是改回最早键时写入的身份锚点，不能继续向其他前驱回溯。
+            if aliases[current]?.targetId == current { return current }
+            let predecessors = aliases.filter { $0.value.targetId == current && $0.key != current }
+            guard let oldest = predecessors.min(by: {
+                if $0.value.recordedAt == $1.value.recordedAt { return $0.key < $1.key }
+                return $0.value.recordedAt < $1.value.recordedAt
+            }) else { break }
+            current = oldest.key
+        }
+        return current
+    }
+
     /// 检查指定 ID 是否存在别名目标
     public func hasAlias(for id: String) -> Bool {
         guard !id.isEmpty else { return false }

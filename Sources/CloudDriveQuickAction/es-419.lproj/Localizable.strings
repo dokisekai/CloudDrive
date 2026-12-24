@@ -1,0 +1,12 @@
+/* DRAFT ONLY — Spanish (Latin America); pending native and in-app review. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "La operación de sincronización no respondió a tiempo. Revisa CloudDrive antes de volver a intentarlo.";
+"Select one file in a CloudDrive mounted library." = "Selecciona un archivo en una biblioteca montada con CloudDrive.";
+"No selected file URL." = "No se obtuvo la URL del archivo seleccionado.";
+"No selected file representation." = "No se obtuvo la representación del archivo seleccionado.";
+"Finder did not provide the original file location." = "Finder no proporcionó la ubicación original del archivo.";
+"The selected item is not in a CloudDrive library." = "El elemento seleccionado no está en una biblioteca de CloudDrive.";
+"CloudDrive service unavailable." = "El servicio de CloudDrive no está disponible.";
+"Provider connection interrupted." = "Se interrumpió la conexión con el proveedor de archivos.";
+"Provider connection closed." = "Se cerró la conexión con el proveedor de archivos.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "La acción de sincronización no respondió a tiempo. Revisa CloudDrive antes de volver a intentarlo.";
+"Toggle CloudDrive Sync" = "Incluir/excluir de la sincronización de CloudDrive";

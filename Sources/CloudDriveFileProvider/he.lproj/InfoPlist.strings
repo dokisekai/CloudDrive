@@ -1,0 +1,20 @@
+/* DRAFT ONLY — Hebrew, RTL. Requires contextual and native UI review. */
+"Keep Downloaded" = "שמור עותק מקומי";
+"Stop Keeping Downloaded" = "הפסק לשמור עותק מקומי";
+"Excluded from Sync" = "לא נכלל בסנכרון";
+"Warning" = "אזהרה";
+"Waiting to Upload" = "ממתין להעלאה";
+"Move in progress" = "העברה מתבצעת כעת";
+"Wait for remote confirmation before making changes." = "יש להמתין לאישור מהאחסון המרוחק לפני ביצוע שינויים.";
+"Protected vault file" = "קובץ כספת מוגן";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "פריט זה הוא חלק ממבנה הכספת של Cryptomator ואי אפשר למחוק אותו ב-Finder.";
+"Close" = "סגור";
+"Use the Ignore Sync action" = "יש לבחור בפעולה ״החרג מהסנכרון״.";
+"Exclusion must not delete the remote file." = "החרגת הקובץ מהסנכרון לא תמחק את הקובץ המרוחק.";
+"Permanently delete cloud files" = "מחיקת קבצים מהענן לצמיתות";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive מוחק את הקבצים האלה לצמיתות, במקום להעביר אותם לסל אשפה שממנו אפשר לשחזר אותם.";
+"Delete Permanently" = "מחק לצמיתות";
+"Cancel" = "ביטול";
+"Ignore Sync" = "החרג מהסנכרון";
+"Resume Sync" = "חדש סנכרון";
+"quick_sync_toggle_unavailable" = "לא ניתן לשנות כרגע את הגדרת ההחרגה מסנכרון של פריט זה. בדקו את כללי ההחרגה הכלליים ואת מצב ההעברה, או השתמשו בפעולה ״%1$@״ או ״%2$@״ ב‑Finder.";

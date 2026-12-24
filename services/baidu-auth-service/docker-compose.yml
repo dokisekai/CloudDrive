@@ -1,0 +1,46 @@
+services:
+  baidu-auth-service:
+    build: .
+    container_name: clouddrive-baidu-auth
+    restart: always
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      BAIDU_APP_ID: "${BAIDU_APP_ID:-}"
+      BAIDU_APP_KEY: "${BAIDU_APP_KEY:-}"
+      BAIDU_CLIENT_SECRET: "${BAIDU_CLIENT_SECRET:-}"
+      BAIDU_SCOPE: "${BAIDU_SCOPE:-basic,netdisk}"
+      ALLOWED_SCOPES: "${ALLOWED_SCOPES:-basic,netdisk}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-}"
+      AUTH_SERVICE_API_KEY: "${AUTH_SERVICE_API_KEY:-}"
+      TRUST_PROXY_HEADERS: "${TRUST_PROXY_HEADERS:-1}"
+      MAX_CONCURRENT_UPSTREAM: "${MAX_CONCURRENT_UPSTREAM:-16}"
+      RATE_LIMIT_DEVICE_PER_IP: "${RATE_LIMIT_DEVICE_PER_IP:-10}"
+      RATE_LIMIT_TOKEN_PER_IP: "${RATE_LIMIT_TOKEN_PER_IP:-30}"
+      RATE_LIMIT_REFRESH_PER_IP: "${RATE_LIMIT_REFRESH_PER_IP:-20}"
+      UPSTREAM_TIMEOUT: "${UPSTREAM_TIMEOUT:-15}"
+      HOST: "0.0.0.0"
+      PORT: "8787"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: clouddrive-baidu-auth-tunnel
+    profiles:
+      - tunnel
+    restart: always
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      baidu-auth-service:
+        condition: service_healthy
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARED_TUNNEL_TOKEN:-}"
+    command: tunnel --no-autoupdate run

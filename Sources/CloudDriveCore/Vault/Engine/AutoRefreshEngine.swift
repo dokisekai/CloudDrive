@@ -2,7 +2,7 @@
 //  AutoRefreshEngine.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  后台自动差量刷新与网络连接恢复调度引擎

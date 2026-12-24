@@ -2,7 +2,7 @@
 //  ThumbnailRemoteSyncDelegate.swift
 //  CloudDriveContracts
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  缩略图云端清单包双向同步契约协议

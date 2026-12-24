@@ -5,7 +5,12 @@ import CloudDriveContracts
 final class DisabledStorageClient: StorageClient {
     private let type: StorageType
     init(type: StorageType) { self.type = type }
-    private var error: StorageError { .notSupported("Only WebDAV is enabled (disabled: \(type.rawValue))") }
+    private var error: StorageError {
+        if type == .baidupan {
+            return .notSupported("Baidu Pan direct access is disabled due to frequent third-party API rate limits. Use WebDAV instead.")
+        }
+        return .notSupported("Storage connection is not activated or qualified (\(type.rawValue))")
+    }
     func listDirectory(path: String) async throws -> [StorageResource] { throw error }
     func downloadFile(path: String, to destinationURL: URL, progress: @escaping (Double) -> Void) async throws { throw error }
     func uploadFile(localURL: URL, to remotePath: String, progress: @escaping (Double) -> Void) async throws { throw error }

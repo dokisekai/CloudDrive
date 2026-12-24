@@ -2,7 +2,7 @@ import Foundation
 import FileProvider
 import UniformTypeIdentifiers
 import CloudDriveCore
-import CloudDriveRecovery
+import CloudDriveSupport
 
 extension FileProviderExtension {
     func reparentItem(identifier: NSFileProviderItemIdentifier,
@@ -25,99 +25,60 @@ extension FileProviderExtension {
        let task = Task { [weak self] in
            guard let self = self else {
                logError(.fileOps, "reparentItem failed: self is nil")
-               completionHandler(nil, NSFileProviderError(.noSuchItem))
+               completionHandler(nil, NSFileProviderError(.serverUnreachable))
                return
            }
            
            do {
                try Task.checkCancellation()
                try await self.ensureVaultUnlocked()
-               let fileId = identifier.rawValue
-               let originalVfsItem = try? self.findItem(identifier: fileId)
-               let oldParentIdentifier: NSFileProviderItemIdentifier?
-               if let oldParent = originalVfsItem?.parentId {
-                   oldParentIdentifier = (oldParent == "ROOT" || oldParent == "/") ? .rootContainer : NSFileProviderItemIdentifier(oldParent)
-               } else {
-                   oldParentIdentifier = nil
+               let namespaceVaultId = try self.verifiedNamespaceAdmissionVaultId()
+               let requestedFileId = identifier.rawValue
+               let originalVfsItem = try self.findItem(identifier: requestedFileId)
+               try self.syncManager.requireTransferWritable(originalVfsItem.id)
+               let ignorePath = try self.exactIgnorePath(name: originalVfsItem.name, parentId: originalVfsItem.parentId)
+               guard parentItemIdentifier == .trashContainer || !IgnoreRuleEngine.shared.hasExactFileExclusion(vaultId: self.currentVaultIdentifier, path: ignorePath) else {
+                   throw CocoaError(.fileWriteNoPermission)
                }
+               let fileId = originalVfsItem.id
+               let oldParentIdentifier = try self.fileProviderParentIdentifier(for: originalVfsItem.parentId)
                
-               if let current = originalVfsItem, !current.isDirectory { try self.validateBaseVersion(version, item: current) }
-               // Handle moving item to Trash
+               if !originalVfsItem.isDirectory { try self.validateBaseVersion(version, item: originalVfsItem) }
                if parentItemIdentifier == .trashContainer {
-                   logInfo(.fileOps, "🗑️ reparentItem to .trashContainer -> trashing item: \(fileId)")
-                   guard let item = originalVfsItem ?? (try? self.findItem(identifier: fileId)) else {
-                       completionHandler(nil, nil)
-                       return
-                   }
-                   
-                   // Guard against accidental destruction of Cryptomator vault critical files
-                   let protectedNames: Set<String> = ["masterkey.cryptomator", "masterkey.bkup", "vault.cryptomator", "dirid.c9r"]
-                   if protectedNames.contains(item.name.lowercased()) {
-                       logError(.system, "🛡️ Blocked trashing of protected Cryptomator vault file: \(item.name)")
-                       throw NSFileProviderError(.deletionRejected)
-                   }
-                   logInfo(.fileOps, "🔥 reparentItem to .trashContainer -> Deleting item: \(item.name) (\(fileId))")
-                   if item.isDirectory { try self.preserveLocalEditBeforeDeletion(item, fileId: fileId) }
-                   let baseline = try self.syncManager.getMetadataPersistent(fileId: fileId)
-                   let remotePath = item.remotePath ?? baseline?.remotePath ?? ""
-                   if !remotePath.isEmpty && baseline?.syncStatus != .localOnly {
-                       var tombstone = baseline ?? FileMetadata(fileId: fileId, name: item.name, parentId: item.parentId, isDirectory: item.isDirectory, syncStatus: .pendingDelete, remotePath: remotePath, size: item.size)
-                       if !item.isDirectory && (baseline?.syncStatus.protectsLocalChanges == true || self.syncManager.hasPendingUpload(fileId: fileId)) {
-                           let source = baseline?.localPath.map { URL(fileURLWithPath: $0) } ?? self.cacheManager.localPath(for: fileId)
-                           let backups = DeletedPayloadBackupStore(vaultId: self.currentVaultIdentifier)
-                           let backup = try backups.preserve(source: source, fileId: fileId, name: item.name, parentId: item.parentId, remotePath: remotePath, expectedETag: baseline?.etag)
-                           tombstone.localPath = try backups.payload(for: backup.id, verifyIntegrity: false).path
-                       }
-                       tombstone.syncStatus = .pendingDelete
-                       try self.syncManager.updateMetadataPersistent(tombstone)
-                       try self.syncManager.enqueuePersistent(.deleteItem(
-                           fileId: fileId,
-                           remotePath: remotePath,
-                           isDirectory: item.isDirectory,
-                           directoryId: item.isDirectory && self.vfs.isEncrypted ? fileId : nil,
-                           vaultId: self.currentVaultIdentifier
-                       ))
-                   }
-                   self.vfs.deleteFromLocalDatabaseOnly(itemId: fileId)
-                   if item.isDirectory {
-                       self.cacheManager.removeDirectoryCache(forDirectoryPrefix: fileId)
-                   } else {
-                       try? self.cacheManager.removeCachedFile(fileId: fileId)
-                   }
-                   ThumbnailManager.shared.invalidate(fileId: self.thumbnailIdentifier(fileId))
-                   if let oldParent = oldParentIdentifier {
-                       self.signalEnumeratorDebounced(for: oldParent)
-                   }
-                   self.signalEnumeratorDebounced(for: .workingSet)
-                   
-                   let trashedItem = self.makeItem(
-                       identifier: identifier,
-                       parentIdentifier: .trashContainer,
-                       filename: item.name,
-                       contentType: item.isDirectory ? .folder : .data,
-                       capabilities: [.allowsReading, .allowsDeleting, .allowsReparenting],
-                       documentSize: item.size > 0 ? item.size : nil,
-                       contentModificationDate: item.modifiedAt,
-                       creationDate: item.modifiedAt,
-                       isEncrypted: self.vfs.isEncrypted
-                   )
+                   let acknowledged = try await self.acceptNativeTrash(item: originalVfsItem, identifier: identifier, version: version)
                    progress.completedUnitCount = 100
-                   completionHandler(trashedItem, nil)
+                   completionHandler(acknowledged, nil)
+                   self.signalNativeTrashCompletion(parentId: originalVfsItem.parentId)
                    return
                }
-               
-               if let current = originalVfsItem { try self.validateBaseVersion(version, item: current) }
+
+               if !DirectoryMoveFeature.isEnabled(forVaultId: namespaceVaultId, qualifiedEncryptedStorage: self.productionQualifiedEncryptedAdmission), let acknowledged = try await self.acknowledgeRevertedLegacyDirectoryRelocation(version,
+                   item: originalVfsItem, requestedName: newName ?? originalVfsItem.name, requestedParent: parentItemIdentifier) {
+                   progress.completedUnitCount = 100
+                   completionHandler(acknowledged, nil)
+                   self.signalEnumeratorDebounced(for: parentItemIdentifier)
+                   self.signalEnumeratorDebounced(for: .workingSet)
+                   return
+               }
+               try self.validateBaseVersion(version, item: originalVfsItem,
+                   allowLegacyDirectoryRelocation: originalVfsItem.isDirectory && !DirectoryMoveFeature.isEnabled(forVaultId: namespaceVaultId, qualifiedEncryptedStorage: self.productionQualifiedEncryptedAdmission),
+                   allowDirectDirectoryRelocation: originalVfsItem.isDirectory)
                let targetParentId = parentItemIdentifier.rawValue
                let actualTargetParentId: String
                if targetParentId == NSFileProviderItemIdentifier.rootContainer.rawValue {
                    actualTargetParentId = "ROOT"
-               } else if self.vfs.isEncrypted {
-                   actualTargetParentId = targetParentId
                } else {
-                   actualTargetParentId = targetParentId.hasPrefix("/") ? targetParentId : "/\(targetParentId)"
+                   let resolvedTargetParent = try self.vfs.resolveItemIdentifier(targetParentId)
+                   if self.vfs.isEncrypted {
+                       actualTargetParentId = resolvedTargetParent
+                   } else {
+                       actualTargetParentId = resolvedTargetParent.hasPrefix("/") ? resolvedTargetParent : "/\(resolvedTargetParent)"
+                   }
                }
                
-               let finalName = newName ?? originalVfsItem?.name ?? URL(fileURLWithPath: fileId).lastPathComponent
+               let finalName = newName ?? originalVfsItem.name
+               try self.vfs.requireUserSystemAreaDestination(parentID: actualTargetParentId, name: finalName)
+               try self.syncManager.requireTransferWritable(actualTargetParentId, addingChild: true)
                if let existingChildren = try? self.vfs.listDirectory(directoryId: actualTargetParentId) {
                    if existingChildren.contains(where: { $0.name.localizedCaseInsensitiveCompare(finalName) == .orderedSame && $0.id != fileId }) {
                        logWarning(.fileOps, "⚠️ FileProvider.reparentItem: Filename collision detected: \(finalName) in parent \(actualTargetParentId)")
@@ -136,35 +97,38 @@ extension FileProviderExtension {
                    filePath: actualTargetParentId
                )
                
-               let vfsItem = try await self.vfs.moveItem(
-                   itemId: fileId,
-                   newParentId: actualTargetParentId,
-                   newName: newName
-               )
+               let vfsItem = try await self.vfs.moveItemValidatingDirectory(itemId:fileId,newParentId:actualTargetParentId,newName:newName) { current in
+                   guard try self.vfs.resolveItemIdentifier(identifier.rawValue)==current.id else {throw NSFileProviderError(.versionNoLongerAvailable)}
+                   try self.syncManager.requireTransferWritable(current.id)
+                   try self.syncManager.requireTransferWritable(actualTargetParentId, addingChild: true)
+                   try self.validateBaseVersion(version,item:current, allowDirectDirectoryRelocation: current.isDirectory)
+               }
+
                
                operationManager.updateOperation(id: operationId, status: .completed)
                
-               logSuccess(.fileOps, "✅ FileProvider: VFS move/rename succeeded")
+               let moveQueued = vfsItem.syncStatus == .pendingMove
+               logSuccess(.fileOps, moveQueued ? "File Provider accepted move; remote confirmation pending" : "File Provider move completed")
                logInfo(.fileOps, "   Returned VFS item ID: \(vfsItem.id)")
                logInfo(.fileOps, "   Returned VFS item name: \(vfsItem.name)")
                
                progress.completedUnitCount = 100
                
-               let item = self.makeItem(vfsItem: vfsItem, isEncrypted: self.vfs.isEncrypted)
+               let item = try self.makeItem(vfsItem: vfsItem, isEncrypted: self.vfs.isEncrypted)
                
                // Notify host app that file has changed
                if let vaultId = self.vaultInfo?.id {
                    logInfo(.sync, "📤 Sending file moved/renamed notification - Vault: \(vaultId), File: \(vfsItem.id)")
-                   self.sync.notifyFileChanged(vaultId: vaultId, fileId: vfsItem.id)
+                   self.sync.notifyFileChanged(vaultId: vaultId, fileId: vfsItem.id, parentId: vfsItem.parentId, oldParentId: originalVfsItem.parentId)
                    logSuccess(.sync, "✅ File move/rename notification sent")
                } else {
                    logWarning(.sync, "⚠️ No vault info, unable to send notification")
                }
                
-               logSuccess(.fileOps, "✅ Item move/rename completed: \(finalName)")
+               OperationAuditLog.record(op: .move, file: finalName, path: actualTargetParentId, crypto: self.vfs.isEncrypted ? "ENCRYPTED" : "PLAIN", result: moveQueued ? .queued : .ok, remote: vfsItem.remotePath, detail: "source=appex from=\(originalVfsItem.name)", vaultId: self.currentVaultIdentifier)
                self.signalEnumeratorDebounced(for: parentItemIdentifier)
-               if let oldParent = oldParentIdentifier, oldParent != parentItemIdentifier {
-                   self.signalEnumeratorDebounced(for: oldParent)
+               if oldParentIdentifier != parentItemIdentifier {
+                   self.signalEnumeratorDebounced(for: oldParentIdentifier)
                }
                self.signalEnumeratorDebounced(for: .workingSet)
                completionHandler(item, nil)

@@ -1,0 +1,20 @@
+/* DRAFT ONLY — հայերեն; լեզվական և կիրառական ստուգումը դեռ անհրաժեշտ է։ */
+"Keep Downloaded" = "Պահել ներբեռնված";
+"Stop Keeping Downloaded" = "Դադարեցնել ներբեռնված պահելը";
+"Excluded from Sync" = "Համաժամացումից բացառված";
+"Warning" = "Զգուշացում";
+"Waiting to Upload" = "Սպասում է վերբեռնման";
+"Move in progress" = "Տեղափոխումն ընթացքի մեջ է";
+"Wait for remote confirmation before making changes." = "Փոփոխություն կատարելուց առաջ սպասեք հեռակա հաստատմանը։";
+"Protected vault file" = "Պահոցի պաշտպանված ֆայլ";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Այս տարրը Cryptomator պահոցի կառուցվածքի մաս է և չի կարող ջնջվել Finder-ում։";
+"Close" = "Փակել";
+"Use the Ignore Sync action" = "Օգտագործեք «Բացառել համաժամացումից» գործողությունը։";
+"Exclusion must not delete the remote file." = "Համաժամացումից բացառելը չպետք է ջնջի հեռակա ֆայլը։";
+"Permanently delete cloud files" = "Անդառնալիորեն ջնջել ամպային ֆայլերը";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive-ն անդառնալիորեն ջնջում է այս ֆայլերը՝ դրանք վերականգնելի աղբարկղ տեղափոխելու փոխարեն։";
+"Delete Permanently" = "Ջնջել անդառնալիորեն";
+"Cancel" = "Չեղարկել";
+"Ignore Sync" = "Բացառել համաժամացումից";
+"Resume Sync" = "Վերսկսել համաժամացումը";
+"quick_sync_toggle_unavailable" = "Այս տարրի համաժամացման բացառման կարգավորումն այժմ հնարավոր չէ փոխել։ Ստուգեք բացառման ընդհանուր կանոններն ու ֆայլերի փոխանցման վիճակը կամ Finder-ում օգտագործեք «%1$@» կամ «%2$@» գործողությունը։";

@@ -2,7 +2,7 @@
 //  VaultInfo.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  保险库信息模型与配置结构
@@ -103,10 +103,29 @@ public struct VaultInfo: Identifiable, Codable, Hashable, Sendable {
         )
     }
     
+    /// Local presentation only: keep the exact vault identity, remote path and connection.
+    public func withDisplayName(_ displayName: String) -> VaultInfo {
+        VaultInfo(id: id, name: displayName, storagePath: storagePath, createdAt: createdAt,
+                  storageType: storageType, storageConfig: storageConfig, webdavURL: webdavURL,
+                  webdavUsername: webdavUsername, isMounted: isMounted, isEncrypted: isEncrypted,
+                  isUnlocked: isUnlocked, bookmarkData: bookmarkData, isAutoMount: isAutoMount)
+    }
+
     /// 是否可由当前 WebDAV-only 版本挂载。旧配置保留但不启动其后端。
     public var isStorageEnabled: Bool {
-        if let config = storageConfig { return config.type.isAvailable }
+        if let config = storageConfig { return config.isEnabled }
         return storageType == .webdav && !isLocal && webdavUsername != nil
+    }
+
+    /// Configuration-side authority for the production encrypted-workflow.
+    /// A configured protocol must match the stored type and pass its existing
+    /// explicit capability checks. The runtime driver must separately qualify.
+    public var isQualifiedEncryptedStorage: Bool {
+        guard isEncrypted, storageType.isAvailable else { return false }
+        if let configuration = storageConfig {
+            return configuration.type == storageType && configuration.isEnabled
+        }
+        return storageType == .webdav && isStorageEnabled
     }
 
     /// 是否为本地保险库（非云端 WebDAV/S3/SMB/FTP）

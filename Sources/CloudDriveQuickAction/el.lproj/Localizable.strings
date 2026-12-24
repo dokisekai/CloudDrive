@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Η λειτουργία συγχρονισμού δεν απάντησε εγκαίρως. Ελέγξτε το CloudDrive πριν δοκιμάσετε ξανά.";
+"Select one file in a CloudDrive mounted library." = "Επιλέξτε ένα αρχείο σε μια προσαρτημένη βιβλιοθήκη CloudDrive.";
+"No selected file URL." = "Δεν υπάρχει URL για το επιλεγμένο αρχείο.";
+"No selected file representation." = "Δεν υπάρχει αναπαράσταση του επιλεγμένου αρχείου.";
+"Finder did not provide the original file location." = "Το Finder δεν παρείχε την αρχική θέση του αρχείου.";
+"The selected item is not in a CloudDrive library." = "Το επιλεγμένο στοιχείο δεν βρίσκεται σε βιβλιοθήκη CloudDrive.";
+"CloudDrive service unavailable." = "Η υπηρεσία CloudDrive δεν είναι διαθέσιμη.";
+"Provider connection interrupted." = "Η σύνδεση με τον πάροχο αρχείων διακόπηκε.";
+"Provider connection closed." = "Η σύνδεση με τον πάροχο αρχείων έκλεισε.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Η ενέργεια συγχρονισμού δεν απάντησε εγκαίρως. Ελέγξτε το CloudDrive πριν δοκιμάσετε ξανά.";
+"Toggle CloudDrive Sync" = "Εναλλαγή εξαίρεσης συγχρονισμού στο CloudDrive";

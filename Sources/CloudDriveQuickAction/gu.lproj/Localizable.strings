@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "સિંક કામગીરીનો સમયસર પ્રતિસાદ મળ્યો નથી. ફરી પ્રયાસ કરતા પહેલાં CloudDrive તપાસો.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive દ્વારા માઉન્ટ કરેલી લાઇબ્રેરીમાંથી એક ફાઇલ પસંદ કરો.";
+"No selected file URL." = "Finderએ પસંદ કરેલી ફાઇલનો URL આપ્યો નથી.";
+"No selected file representation." = "Finderએ પસંદ કરેલી ફાઇલ આપી નથી.";
+"Finder did not provide the original file location." = "Finderએ ફાઇલનું મૂળ સ્થાન આપ્યું નથી.";
+"The selected item is not in a CloudDrive library." = "પસંદ કરેલી આઇટમ CloudDrive લાઇબ્રેરીમાં નથી.";
+"CloudDrive service unavailable." = "CloudDrive સેવા ઉપલબ્ધ નથી.";
+"Provider connection interrupted." = "ફાઇલ પ્રદાતા સાથેનું કનેક્શન તૂટી ગયું છે.";
+"Provider connection closed." = "ફાઇલ પ્રદાતા સાથેનું કનેક્શન બંધ થયું છે.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "સિંક ક્રિયાનો સમયસર પ્રતિસાદ મળ્યો નથી. ફરી પ્રયાસ કરતા પહેલાં CloudDrive તપાસો.";
+"Toggle CloudDrive Sync" = "CloudDrive સિંક બાકાત રાખવાની સ્થિતિ બદલો";

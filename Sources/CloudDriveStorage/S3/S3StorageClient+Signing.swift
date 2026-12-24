@@ -38,26 +38,31 @@ extension S3StorageClient {
         if let contentType = request.value(forHTTPHeaderField: "Content-Type") {
             headersToSign.append(("content-type", contentType))
         }
+        for header in ["If-Match", "If-None-Match", "Range", "x-amz-copy-source-if-match"] {
+            if let value = request.value(forHTTPHeaderField: header) { headersToSign.append((header.lowercased(), value)) }
+        }
         headersToSign.sort { $0.0 < $1.0 }
         
         let canonicalHeaders = headersToSign.map { "\($0.0):\($0.1)\n" }.joined()
         let signedHeaders = headersToSign.map { $0.0 }.joined(separator: ";")
         
-        // 构造 Canonical Query String
-        var canonicalQuery = ""
-        if let query = request.url?.query, !query.isEmpty {
-            let pairs = query.components(separatedBy: "&").map { item -> (String, String) in
-                let parts = item.components(separatedBy: "=")
-                let k = parts[0]
-                let v = parts.count > 1 ? parts[1] : ""
-                return (k, v)
-            }.sorted { $0.0 < $1.0 }
-            canonicalQuery = pairs.map { "\($0.0)=\($0.1)" }.joined(separator: "&")
+        let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        func awsEncode(_ value: String) -> String {
+            value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""
         }
-        
+        let components = request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
+        var pairs: [(name: String, value: String)] = []
+        for item in components?.queryItems ?? [] {
+            pairs.append((name: awsEncode(item.name), value: awsEncode(item.value ?? "")))
+        }
+        pairs.sort { lhs, rhs in
+            if lhs.name == rhs.name { return lhs.value < rhs.value }
+            return lhs.name < rhs.name
+        }
+        let canonicalQuery = pairs.map { $0.name + "=" + $0.value }.joined(separator: "&")
         let httpMethod = request.httpMethod ?? "GET"
-        let canonicalURI = request.url?.path.isEmpty == false ? (request.url?.path ?? "/") : "/"
-        
+        let canonicalURI = components?.percentEncodedPath.isEmpty == false ? (components?.percentEncodedPath ?? "/") : "/"
+
         let canonicalRequest = """
         \(httpMethod)
         \(canonicalURI)

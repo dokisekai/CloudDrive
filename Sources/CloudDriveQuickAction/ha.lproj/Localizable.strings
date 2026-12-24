@@ -1,0 +1,12 @@
+/* DRAFT ONLY — Hausa; ana buƙatar binciken harshe da yanayin amfani. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Ba a sami amsar aikin daidaitawa cikin lokaci ba. Bincika CloudDrive kafin sake gwadawa.";
+"Select one file in a CloudDrive mounted library." = "Zaɓi fayil ɗaya a ɗakin karatu da CloudDrive ya ɗora.";
+"No selected file URL." = "Finder bai bayar da URL na fayil ɗin da aka zaɓa ba.";
+"No selected file representation." = "Finder bai bayar da fayil ɗin da aka zaɓa ba.";
+"Finder did not provide the original file location." = "Finder bai bayar da asalin wurin fayil ɗin ba.";
+"The selected item is not in a CloudDrive library." = "Abin da aka zaɓa ba ya cikin ɗakin karatu na CloudDrive.";
+"CloudDrive service unavailable." = "Ba a samun sabis na CloudDrive.";
+"Provider connection interrupted." = "Haɗin File Provider ya katse.";
+"Provider connection closed." = "An rufe haɗin File Provider.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Ba a sami amsar aikin daidaitawa cikin lokaci ba. Bincika CloudDrive kafin sake gwadawa.";
+"Toggle CloudDrive Sync" = "Canja matsayin keɓancewa daga daidaitawar CloudDrive";

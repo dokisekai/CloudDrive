@@ -30,5 +30,3 @@ public struct Pan123StorageConfig: Codable, Hashable, Sendable {
         self.maxDailyDownloadBytes = maxDailyDownloadBytes
     }
 }
-
-// MARK: - Unified Storage Configuration Enum

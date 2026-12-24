@@ -2,7 +2,6 @@ import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
 import CloudDrivePersistence
-import SQLite3
 
 /// High-performance SQLite-backed cache metadata store.
 /// Row-level operations eliminate full-file JSON serialization,
@@ -16,19 +15,24 @@ public final class CacheMetadataStore: CacheMetadataStoreProtocol, @unchecked Se
     private let healthLock = NSLock()
     private var databaseFailure: Error?
     public var isHealthy: Bool { healthLock.withLock { databaseFailure == nil } }
+
+    /// DEF-081: 远古时间戳哨兵值，等同 `Date.distantPast.timeIntervalSince1970`（-62135596800）。
+    /// 未实际下载的占位元数据（downloaded_at=distantPast）不计入尺寸/计数统计；原为散落三处的魔数字面量。
+    private static let distantPastEpoch: TimeInterval = Date.distantPast.timeIntervalSince1970
     private func recordFailure(_ error: Error) {
         healthLock.withLock { databaseFailure = error }
         Logger.shared.error(.cache, "Cache metadata unavailable; eviction is disabled: \(error)")
     }
     private func hasRow(_ stmt: SQLiteStatement) throws -> Bool {
-        let code = stmt.step()
-        if code == SQLITE_ROW { return true }
-        if code == SQLITE_DONE { return false }
-        throw DatabaseError.stepFailed(sql: "cache metadata query", code: code, message: "Cannot read complete cache metadata")
+        switch stmt.stepResult() {
+        case .row: return true
+        case .done: return false
+        case .error(let code):
+            throw DatabaseError.stepFailed(sql: "cache metadata query", code: code, message: "Cannot read complete cache metadata")
+        }
     }
     private func requireDone(_ stmt: SQLiteStatement) throws {
-        let code = stmt.step()
-        guard code == SQLITE_DONE else {
+        if case .error(let code) = stmt.stepResult() {
             throw DatabaseError.stepFailed(sql: "cache metadata mutation", code: code, message: "Cannot persist cache metadata")
         }
     }
@@ -94,8 +98,15 @@ public final class CacheMetadataStore: CacheMetadataStoreProtocol, @unchecked Se
                     for meta in decoded.values { try insertMetadataInternal(meta) }
                 }
                 // Keep the source until migration and archival both succeed.
-                let backup = metadataURL.appendingPathExtension("bak")
-                if FileManager.default.fileExists(atPath: backup.path) { throw CocoaError(.fileWriteFileExists) }
+                // DEF-081: 时间戳命名备份文件，避免固定名 .bak 残留导致 fileWriteFileExists
+                // 使 store 永久陷入不健康态（isHealthy 恒 false、驱逐被禁用）。同秒撞名时追加序号自动重命名。
+                let backupTimestamp = Int(Date().timeIntervalSince1970)
+                var backup = metadataURL.appendingPathExtension("bak.\(backupTimestamp)")
+                var collisionSuffix = 0
+                while FileManager.default.fileExists(atPath: backup.path) {
+                    collisionSuffix += 1
+                    backup = metadataURL.appendingPathExtension("bak.\(backupTimestamp).\(collisionSuffix)")
+                }
                 try FileManager.default.moveItem(at: metadataURL, to: backup)
             }
             hasCheckedMigration = true
@@ -296,7 +307,7 @@ public final class CacheMetadataStore: CacheMetadataStoreProtocol, @unchecked Se
         checkMigrationIfNeeded()
         do {
             guard isHealthy else { throw CocoaError(.fileReadCorruptFile) }
-            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE downloaded_at > -62135596800;"
+            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE downloaded_at > \(Self.distantPastEpoch);"
             let stmt = try SQLiteStatement(db: try conn.getHandle(), sql: sql)
             if try hasRow(stmt) {
                 return (stmt.columnInt64(at: 0), Int(stmt.columnInt64(at: 1)))
@@ -312,7 +323,7 @@ public final class CacheMetadataStore: CacheMetadataStoreProtocol, @unchecked Se
         checkMigrationIfNeeded()
         do {
             guard isHealthy else { throw CocoaError(.fileReadCorruptFile) }
-            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE policy != 'pinned' AND downloaded_at > -62135596800;"
+            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE policy != 'pinned' AND downloaded_at > \(Self.distantPastEpoch);"
             let stmt = try SQLiteStatement(db: try conn.getHandle(), sql: sql)
             if try hasRow(stmt) {
                 return (stmt.columnInt64(at: 0), Int(stmt.columnInt64(at: 1)))
@@ -328,7 +339,7 @@ public final class CacheMetadataStore: CacheMetadataStoreProtocol, @unchecked Se
         checkMigrationIfNeeded()
         do {
             guard isHealthy else { throw CocoaError(.fileReadCorruptFile) }
-            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE policy = 'pinned' AND downloaded_at > -62135596800;"
+            let sql = "SELECT COALESCE(SUM(size), 0), COUNT(*) FROM cache_metadata WHERE policy = 'pinned' AND downloaded_at > \(Self.distantPastEpoch);"
             let stmt = try SQLiteStatement(db: try conn.getHandle(), sql: sql)
             if try hasRow(stmt) {
                 return (stmt.columnInt64(at: 0), Int(stmt.columnInt64(at: 1)))

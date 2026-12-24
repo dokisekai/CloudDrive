@@ -1,0 +1,20 @@
+// Kazakh contextual localization draft. Not release-approved.
+"Keep Downloaded" = "Жүктеп алынған күйде сақтау";
+"Stop Keeping Downloaded" = "Жүктеп алынған күйде сақтауды тоқтату";
+"Excluded from Sync" = "Синхрондаудан шығарылған";
+"Warning" = "Ескерту";
+"Waiting to Upload" = "Жүктеп салуды күтуде";
+"Move in progress" = "Жылжыту орындалуда";
+"Wait for remote confirmation before making changes." = "Өзгеріс енгізбес бұрын қашықтағы сақтау орнының растауын күтіңіз.";
+"Protected vault file" = "Сейфтің қорғалған файлы";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Бұл элемент Cryptomator сейфінің құрылымына кіреді және оны Finder арқылы жоюға болмайды.";
+"Close" = "Жабу";
+"Use the Ignore Sync action" = "«Синхрондамау» әрекетін пайдаланыңыз";
+"Exclusion must not delete the remote file." = "Синхрондаудан шығару қашықтағы файлдың жойылуына әкелмеуі керек.";
+"Permanently delete cloud files" = "Бұлттағы файлдарды біржола жою";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive бұл файлдарды біржола жояды; оларды Себеттен қалпына келтіру мүмкін емес.";
+"Delete Permanently" = "Біржола жою";
+"Cancel" = "Бас тарту";
+"Ignore Sync" = "Синхрондамау";
+"Resume Sync" = "Синхрондауды жалғастыру";
+"quick_sync_toggle_unavailable" = "Бұл элементті синхрондаудан шығару параметрін қазір өзгерту мүмкін емес. Жалпы алып тастау ережелері мен тасымалдау күйін тексеріңіз немесе Finder ішіндегі «%1$@» не «%2$@» әрекетін пайдаланыңыз.";

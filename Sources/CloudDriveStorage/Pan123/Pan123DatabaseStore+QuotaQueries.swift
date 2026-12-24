@@ -1,7 +1,6 @@
 import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
-import SQLite3
 import CloudDrivePersistence
 
 extension Pan123DatabaseStore {
@@ -26,7 +25,7 @@ extension Pan123DatabaseStore {
         stmt.bindText(clientID, at: 1)
         stmt.bindText(periodType, at: 2)
         stmt.bindText(periodKey, at: 3)
-        if stmt.step() == SQLITE_ROW {
+        if stmt.step() == SQLiteStatement.rowCode {
             return Int(stmt.columnInt64(at: 0))
         }
         return 0

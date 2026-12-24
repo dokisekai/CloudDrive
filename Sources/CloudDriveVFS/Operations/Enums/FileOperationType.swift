@@ -2,7 +2,7 @@
 //  FileOperationType.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  文件操作类型枚举
@@ -39,6 +39,21 @@ public enum FileOperationType: String, Codable, Sendable {
             return "pencil"
         case .rename:
             return "pencil.circle"
+        }
+    }
+}
+
+extension FileOperationType {
+    public var logName: String {
+        switch self {
+        case .create: return "CREATE"
+        case .delete: return "DELETE"
+        case .move: return "MOVE"
+        case .copy: return "COPY"
+        case .upload: return "UPLOAD"
+        case .download: return "DOWNLOAD"
+        case .modify: return "MODIFY"
+        case .rename: return "RENAME"
         }
     }
 }

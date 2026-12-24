@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Die sinkroniseringsbewerking het nie betyds gereageer nie. Kontroleer CloudDrive voordat jy weer probeer.";
+"Select one file in a CloudDrive mounted library." = "Kies een lêer in 'n biblioteek wat met CloudDrive gemonteer is.";
+"No selected file URL." = "Geen URL vir die gekose lêer nie.";
+"No selected file representation." = "Geen voorstelling van die gekose lêer nie.";
+"Finder did not provide the original file location." = "Finder het nie die oorspronklike lêerligging verskaf nie.";
+"The selected item is not in a CloudDrive library." = "Die gekose item is nie in 'n CloudDrive-biblioteek nie.";
+"CloudDrive service unavailable." = "CloudDrive-diens onbeskikbaar.";
+"Provider connection interrupted." = "Verbinding met die verskaffer onderbreek.";
+"Provider connection closed." = "Verbinding met die verskaffer gesluit.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Die sinkroniseringsaksie het nie betyds gereageer nie. Kontroleer CloudDrive voordat jy weer probeer.";
+"Toggle CloudDrive Sync" = "Skakel uitsluiting van CloudDrive-sinkronisering aan of af";

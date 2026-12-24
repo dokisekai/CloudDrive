@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>عنصر واحد (%d)</string>
+			<key>other</key>
+			<string>%d عنصر</string>
+			<key>zero</key>
+			<string>لا عناصر (%d)</string>
+			<key>two</key>
+			<string>عنصران (%d)</string>
+			<key>few</key>
+			<string>%d عناصر</string>
+			<key>many</key>
+			<string>%d عنصرًا</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>تعارض واحد بانتظار الحل (%d)</string>
+			<key>other</key>
+			<string>%d تعارض بانتظار الحل</string>
+			<key>zero</key>
+			<string>لا تعارضات بانتظار الحل (%d)</string>
+			<key>two</key>
+			<string>تعارضان بانتظار الحل (%d)</string>
+			<key>few</key>
+			<string>%d تعارضات بانتظار الحل</string>
+			<key>many</key>
+			<string>%d تعارضًا بانتظار الحل</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>تعارض واحد (%d)</string>
+			<key>other</key>
+			<string>%d تعارض</string>
+			<key>zero</key>
+			<string>لا تعارضات (%d)</string>
+			<key>two</key>
+			<string>تعارضان (%d)</string>
+			<key>few</key>
+			<string>%d تعارضات</string>
+			<key>many</key>
+			<string>%d تعارضًا</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>تعارض إضافي واحد غير معروض (%d)</string>
+			<key>other</key>
+			<string>%d تعارض إضافي غير معروض</string>
+			<key>zero</key>
+			<string>لا تعارضات إضافية مخفية (%d)</string>
+			<key>two</key>
+			<string>تعارضان إضافيان غير معروضين (%d)</string>
+			<key>few</key>
+			<string>%d تعارضات إضافية غير معروضة</string>
+			<key>many</key>
+			<string>%d تعارضًا إضافيًا غير معروض</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>خزنة واحدة (%d)</string>
+			<key>other</key>
+			<string>%d خزنة</string>
+			<key>zero</key>
+			<string>لا خزنات (%d)</string>
+			<key>two</key>
+			<string>خزنتان (%d)</string>
+			<key>few</key>
+			<string>%d خزنات</string>
+			<key>many</key>
+			<string>%d خزنة</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>عرض قائمة الاستثناء المضمّنة (عنصر واحد؛ %d)</string>
+			<key>other</key>
+			<string>عرض قائمة الاستثناء المضمّنة (%d عنصر)</string>
+			<key>zero</key>
+			<string>عرض قائمة الاستثناء المضمّنة (لا عناصر؛ %d)</string>
+			<key>two</key>
+			<string>عرض قائمة الاستثناء المضمّنة (عنصران؛ %d)</string>
+			<key>few</key>
+			<string>عرض قائمة الاستثناء المضمّنة (%d عناصر)</string>
+			<key>many</key>
+			<string>عرض قائمة الاستثناء المضمّنة (%d عنصرًا)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>سيتم تصدير سجل واحد (%d)</string>
+			<key>other</key>
+			<string>سيتم تصدير %d سجل</string>
+			<key>zero</key>
+			<string>لن تُصدّر أي سجلات (%d)</string>
+			<key>two</key>
+			<string>سيتم تصدير سجلين (%d)</string>
+			<key>few</key>
+			<string>سيتم تصدير %d سجلات</string>
+			<key>many</key>
+			<string>سيتم تصدير %d سجلًا</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>سجل واحد (%d)</string>
+			<key>other</key>
+			<string>%d سجل</string>
+			<key>zero</key>
+			<string>لا سجلات (%d)</string>
+			<key>two</key>
+			<string>سجلان (%d)</string>
+			<key>few</key>
+			<string>%d سجلات</string>
+			<key>many</key>
+			<string>%d سجلًا</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>خزنة واحدة (%d)</string>
+			<key>other</key>
+			<string>%d خزنة</string>
+			<key>zero</key>
+			<string>لا خزنات (%d)</string>
+			<key>two</key>
+			<string>خزنتان (%d)</string>
+			<key>few</key>
+			<string>%d خزنات</string>
+			<key>many</key>
+			<string>%d خزنة</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>جارٍ المزامنة (مهمة واحدة؛ %d)</string>
+			<key>other</key>
+			<string>جارٍ المزامنة (%d مهمة)</string>
+			<key>zero</key>
+			<string>المزامنة (لا مهام؛ %d)</string>
+			<key>two</key>
+			<string>جارٍ المزامنة (مهمتان؛ %d)</string>
+			<key>few</key>
+			<string>جارٍ المزامنة (%d مهام)</string>
+			<key>many</key>
+			<string>جارٍ المزامنة (%d مهمة)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>دقيقة واحدة (%d)</string>
+			<key>other</key>
+			<string>%d دقيقة</string>
+			<key>zero</key>
+			<string>بلا انتظار (%d)</string>
+			<key>two</key>
+			<string>دقيقتان (%d)</string>
+			<key>few</key>
+			<string>%d دقائق</string>
+			<key>many</key>
+			<string>%d دقيقة</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>جارٍ مزامنة ملف واحد (%d)</string>
+			<key>other</key>
+			<string>جارٍ مزامنة %d ملف</string>
+			<key>zero</key>
+			<string>لا ملفات قيد المزامنة (%d)</string>
+			<key>two</key>
+			<string>جارٍ مزامنة ملفين (%d)</string>
+			<key>few</key>
+			<string>جارٍ مزامنة %d ملفات</string>
+			<key>many</key>
+			<string>جارٍ مزامنة %d ملفًا</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

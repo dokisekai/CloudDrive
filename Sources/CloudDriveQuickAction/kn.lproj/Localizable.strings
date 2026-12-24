@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ಸಿಂಕ್ ಕಾರ್ಯಾಚರಣೆಯಿಂದ ಸಕಾಲಕ್ಕೆ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು CloudDrive ಪರಿಶೀಲಿಸಿ.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive ಮೌಂಟ್ ಮಾಡಿದ ಲೈಬ್ರರಿಯಲ್ಲಿ ಒಂದು ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.";
+"No selected file URL." = "ಆಯ್ಕೆಮಾಡಿದ ಫೈಲ್‌ನ URL ಅನ್ನು Finder ಒದಗಿಸಿಲ್ಲ.";
+"No selected file representation." = "ಆಯ್ಕೆಮಾಡಿದ ಫೈಲ್ ಅನ್ನು Finder ಒದಗಿಸಿಲ್ಲ.";
+"Finder did not provide the original file location." = "ಫೈಲ್‌ನ ಮೂಲ ಸ್ಥಳವನ್ನು Finder ಒದಗಿಸಿಲ್ಲ.";
+"The selected item is not in a CloudDrive library." = "ಆಯ್ಕೆಮಾಡಿದ ಐಟಂ CloudDrive ಲೈಬ್ರರಿಯಲ್ಲಿಲ್ಲ.";
+"CloudDrive service unavailable." = "CloudDrive ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ.";
+"Provider connection interrupted." = "ಫೈಲ್ ಸೇವಾದಾತರ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ.";
+"Provider connection closed." = "ಫೈಲ್ ಸೇವಾದಾತರ ಸಂಪರ್ಕ ಮುಚ್ಚಲಾಗಿದೆ.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ಸಿಂಕ್ ಕ್ರಿಯೆಯ ಪ್ರತಿಕ್ರಿಯೆ ಸಕಾಲಕ್ಕೆ ಬಂದಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು CloudDrive ಪರಿಶೀಲಿಸಿ.";
+"Toggle CloudDrive Sync" = "CloudDrive ಸಿಂಕ್ ಹೊರಗಿಡುವಿಕೆಯನ್ನು ಬದಲಾಯಿಸಿ";

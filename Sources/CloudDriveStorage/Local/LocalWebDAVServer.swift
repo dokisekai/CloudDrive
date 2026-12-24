@@ -2,7 +2,7 @@
 //  LocalWebDAVServer.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  轻量级纯本地 WebDAV 回环桥接服务
@@ -31,6 +31,7 @@ public class LocalWebDAVServer {
     /// 安全作用域资源 URL 字典：vaultId -> 已激活访问的 SecurityScoped URL
     private var securityScopedURLs: [String: URL] = [:]
     
+    let accessToken = UUID().uuidString + UUID().uuidString
     private init() {}
     
     // MARK: - 注册与管理本地保险库
@@ -81,7 +82,7 @@ public class LocalWebDAVServer {
     
     /// 获取指定保险库的本地 WebDAV 基准 URL
     public func baseURL(for vaultId: String) -> URL {
-        return URL(string: "http://127.0.0.1:\(port)/v/\(vaultId)/")!
+        return URL(string: "http://127.0.0.1:\(port)/v/\(vaultId)/\(accessToken)/")!
     }
     
     // MARK: - 启动与停止
@@ -128,13 +129,14 @@ public class LocalWebDAVServer {
             do {
                 let params = NWParameters.tcp
                 guard let nwPort = NWEndpoint.Port(rawValue: currentPort) else { break }
-                let newListener = try NWListener(using: params, on: nwPort)
+                params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: nwPort)
+                let newListener = try NWListener(using: params)
                 
                 newListener.newConnectionHandler = { [weak self] connection in
                     self?.handleConnection(connection)
                 }
                 
-                newListener.stateUpdateHandler = { [weak self] state in
+                newListener.stateUpdateHandler = { state in
                     switch state {
                     case .ready:
                         logSuccess(.system, "✅ LocalWebDAV: Loopback server ready on 127.0.0.1:\(currentPort)")

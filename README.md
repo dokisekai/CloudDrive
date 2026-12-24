@@ -1,178 +1,102 @@
 # CloudDrive
 
-> **Native macOS File Provider for Cryptomator + WebDAV — encrypted files appear directly in Finder and download only when opened. Free and open source.**  
-> 🔗 **GitHub**: [https://github.com/dokisekai/CloudDrive](https://github.com/dokisekai/CloudDrive)
+[简体中文](README_CN.md) · [Website](https://clouddrive.aabg.net) · [Releases](https://github.com/dokisekai/CloudDrive/releases) · [Documentation](docs/README.md)
 
-[English](README.md) | [简体中文](README_CN.md)
+**Native macOS File Provider for cloud storage and Cryptomator vaults.** Browse and manage encrypted or direct-mounted remote files in Finder, without a kernel extension or third-party FUSE.
 
-Built on Apple's modern File Provider framework (`NSFileProviderReplicatedExtension`). Seamlessly mounts remote WebDAV storage and official Cryptomator end-to-end encrypted vaults into macOS Finder as native virtual drives — without kernel extensions (No KEXT) or third-party FUSE.
+## v0.2.0: From a WebDAV preview to a multi-protocol Finder cloud drive
 
----
+**v0.2.0 (build 50) is recommended.** v0.1.1 was an early preview retained for historical reference. This release builds on Cryptomator integration and native on-demand Finder access, expanding storage options and improving file operations, synchronization reliability, and application updates.
 
-## ⭐️ Production Readiness & Supported Capabilities
+### What's changed since v0.1.1
 
-> [!NOTE]
-> **Current Capability Status**:
-> - **Verified & Production-Ready**: **WebDAV** protocol storage, **Cryptomator format end-to-end encrypted vaults**, **native Finder on-demand hydration (dataless files)**, and **transactional two-way sync engine**.
-> - **WebDAV only**: S3, SMB/CIFS, FTP, 123 Pan and local-folder connections are disabled. Historical configurations are retained but are not automatically mounted.
+| Capability | v0.1.1 | v0.2.0 |
+| --- | --- | --- |
+| Storage connectivity | Focused on WebDAV | Six standard backends: WebDAV, S3-compatible, SMB2/3, FTP, explicit FTPS and NFSv3; new qualified Google Drive / Dropbox OAuth drivers |
+| Mount types | Focused on encrypted Cryptomator vaults | Cryptomator Format 7/8 (new vaults use Format 8) and unencrypted direct mounts, subject to backend capabilities |
+| Finder file operations | Native placeholders and basic synchronization | Improved creation, editing, upload/download, copy, move, rename, multi-selection and nested directory deletion |
+| Local availability | On-demand access and remove download | Improved keep downloaded / unpin, native cloud and transfer indicators, and folder status |
+| Trash and recovery | Early deletion/recovery design | Finder Trash, restore and permanent deletion; improved nested, mixed selection and in-flight transfer cases |
+| Synchronization | Early transactional sync engine | Durable operation queues, ordered operations, identity checks, concurrent transfers, retry backoff and interruption recovery |
+| Data protection and disk space | Early cache management | Unified vault semantics, remote verification, long-name and directory handling; redundant staging retired after verified upload |
+| Application experience | Basic management and menu bar | Separate encrypted/direct mounts, storage management, transfer progress, activity, settings and 82-language resources |
+| Installation and updates | Original unsigned Intel release package | Apple Development-signed Universal 2 package, activation, update preflight, failure protection and legacy configuration migration |
 
-### Key Features
+### What you can do today
 
-- 🛡️ **100% Compatible with Official Cryptomator Standards**:
-  - **Two-Way Seamless Interoperability**: Open existing vaults created by official Cryptomator desktop (macOS / Windows / Linux) or mobile (iOS / Android) apps directly; vaults created within CloudDrive can be opened and modified by official Cryptomator apps without friction.
-  - **Strict Adherence to Cryptomator Specification**: Implements Vault Format 7/8/9 specifications (AES-256-GCM authenticated chunk encryption, Scrypt key derivation, RFC 4648 Base32 filename encryption, long name hashing, and two-level `d/` directory flattening with `dir.c9r` pointer mapping).
-  - **Modern Pure Swift Architecture**: Directly uses the official `cryptolib-swift` cryptographic foundation, bypassing JVM/Java runtime overhead and memory leaks.
-- 🌐 **The Ultimate Combo: Alist + Cryptomator + CloudDrive**:
-  - **Universal Cloud Aggregation**: Pair with [Alist](https://github.com/alist-org/alist) to bridge 30+ storage providers (OneDrive, Google Drive, Baidu, Quark, 115, PikPak, Aliyun Drive, S3, etc.) into unified WebDAV endpoints.
-  - **Zero-Knowledge Security on Any Cloud**: Deploy Cryptomator vaults on top of any storage backend through Alist. Cloud providers only store encrypted, obfuscated chunks, rendering files inaccessible to cloud surveillance or leaks.
-  - **Native Streaming without Local Footprint**: Multi-terabyte remote vaults appear instantaneously in macOS Finder, streaming on-demand and evicting local cache at will.
-- ☁️ **Native On-Demand Hydration (Dataless Files)**: Vaults mount instantly by fetching only directory tree metadata, consuming near-zero local disk space. Files stream on-demand when opened or read, and can be evicted anytime via right-click "Remove Download" to reclaim disk space. Directly solves [cryptomator/cryptomator#1590](https://github.com/cryptomator/cryptomator/issues/1590) with Apple's modern File Provider framework.
-- 🔒 **Ironclad Data Integrity & Conflict Prevention**:
-  - **Immutable Generations**: All edits are staged to isolated payloads before committing to the SQLite WAL transaction log, eliminating in-flight race conditions.
-  - **Conditional Writes**: Remote writes enforce `If-Match` / `If-None-Match`. In the event of remote modification (HTTP 412), CloudDrive forks conflict copies rather than silently overwriting data.
-  - **Tombstones & Non-Destructive Delete**: Deletions create recoverable tombstone records, retaining local restore copies for up to 30 days.
-- ⚡️ **Pure Native macOS Experience**: 100% Swift & SwiftUI. Lives quietly in your menu bar, supports offline edits, and synchronizes changes automatically upon reconnection.
+- **Manage files in Finder:** open and download remote files on demand, copy/paste, edit, rename, move and delete files or nested folders. Use Finder's Trash and restore workflow.
+- **Use Cryptomator vaults:** open existing Format 7/8 vaults created by compatible Cryptomator clients or create a new Format 8 vault. Content and names use the encrypted vault format, with unified encrypted-path and directory identity operations. Compatible, qualified WebDAV aggregation services can also be used.
+- **Control local disk usage:** File Provider manages downloaded content. Download now, remove download, keep downloaded and unpin provide choices for on-demand access or offline availability. macOS and the extension determine actual menus, cloud icons and progress indicators.
+- **Mount ordinary cloud directories:** eligible backends can mount unencrypted files directly in Finder without creating a vault. Direct mounts do not encrypt remote file contents or names.
+- **Track transfers and recover interrupted work:** configurable shared upload/download concurrency limits, file and folder progress, operation and activity lists, retry and persistent operations that can resume after reconnection or restart. Actual concurrency depends on the backend and consistency requirements.
+- **Update more safely:** the installer checks signing identity, extensions, database, queues and unsynchronized data, stopping when safety checks fail. Verified same-identity upgrades preserve existing Finder domains without requiring users to re-sign the app.
 
----
+### Important limitations
 
-## 🧪 For Cryptomator Maintainers: How to Build & Test
+- Non-WebDAV standard backends require qualification. Google Drive / Dropbox are subject to OAuth scope, provider limits and write qualification. OneDrive remains hidden until live validation succeeds.
+- Use one writing device at a time. Cross-device concurrency, server-side atomic transactions, resumable transfers, package files and symbolic links are not universally supported.
+- Wait for synchronization before editing a moving source directory or recreating and deleting same-name copies in quick succession. Permanent deletion is not guaranteed to be recoverable.
+- The original v0.1.1 installation cannot be overwritten in place. Back up and follow the migration guide below; non-notarized development signatures do not guarantee installation on every Mac.
 
-This project addresses [cryptomator/cryptomator#1590](https://github.com/cryptomator/cryptomator/issues/1590) by providing a pure Swift, native Apple File Provider extension for Cryptomator vaults.
+[Full release notes](docs/releases/v0.2.0.md) · [Change history](CHANGELOG.md) · [Build 50 validation](docs/testing/v0.2.0-build50-validation.md)
 
-### System Requirements
-- **macOS**: **macOS 15.0 (Sequoia) or later** (uses modern File Provider replicated extension APIs).
-- **Architecture**: **Universal 2 Architecture** (native support for both Apple Silicon `arm64` and Intel `x86_64`).
-- **Xcode**: Xcode 16+ (only required if building from source).
+This is the public-source publication snapshot; developer-local OAuth registration and official signing material are intentionally excluded. See the [public source build guide](docs/guides/public-source-build.md).
 
-### 1. Installation & Local Activation
+## Supported storage and boundaries
 
-**No paid Apple Developer account is required!**
+| Provider | Status / conditions |
+| --- | --- |
+| WebDAV | Standard direct backend, encrypted and direct mounts |
+| S3-compatible | Qualification required; capability depends on service |
+| SMB2/3 | Direct transport, qualified cooperating single-writer namespace |
+| FTP / explicit FTPS | Qualified cooperating namespace; plaintext FTP only on a trusted network or tunnel |
+| NFSv3 | Qualified cooperating namespace; AUTH_SYS only on a trusted network or tunnel |
+| Dropbox / Google Drive | OAuth driver integration; account authorization and write qualification apply. Not unrestricted production support. |
+| OneDrive | Not shown until live driver verification succeeds |
 
-#### Option A: Pre-built Package (No Xcode Required, Recommended for End Users)
-> Official release packages are pre-compiled as **Universal Binaries** containing native slices for both `arm64` and `x86_64`.
+See [storage matrix](docs/architecture/storage-matrix.md) and [driver contract](docs/architecture/storage-driver-contract.md). Direct mounts do **not** encrypt data. No cloud account, server, or concurrent-write configuration is assumed universally safe. Baidu native access is disabled; use a standard backend instead.
 
-1. Download `CloudDrive-macOS-Release.zip` from Releases, unzip, and move `CloudDrive.app` into `/Applications`;
-2. Run the bundled activation script in Terminal:
-   ```bash
-   bash activate.sh
-   # Or from the cloned repo: ./scripts/activate.sh
-   ```
+## Install and update
 
-#### Option B: Build from Source (For Developers with Xcode 16+)
-In the repository root, run:
-```bash
-./scripts/install.sh
-# To build a Universal (arm64 + x86_64) binary from source:
-# ./scripts/install.sh --universal
-```
+Requires macOS 15.1+ on Apple Silicon or Intel. The pre-built ZIP is Apple Development signed but not notarized; no Xcode or local re-signing is needed. macOS may require normal user launch approval. Stop on invalid/revoked or malware warnings.
 
-**How code signing and installation are handled automatically:**
-1. **Resolves & Patches Dependencies**: Resolves Swift Package Manager dependencies and applies the `cryptolib-swift` fix.
-2. **Builds Binaries**: Compiles `CloudDrive.app` and the File Provider extension `CloudDriveFileProvider.appex`.
-3. **Smart Code Signing**:
-   - Checks Keychain for a local `Apple Development` certificate.
-   - If no paid/personal certificate is found, it falls back to **ad-hoc self-signing (`-`)**.
-   - Strictly signs from inside-out: Frameworks $\to$ Extension with `CloudDriveFileProvider.entitlements` $\to$ Main App with `CloudDrive.entitlements` (injecting App Sandbox and App Group `group.net.aabg.CloudDrive`).
-4. **System Registration**: Installs to `/Applications/CloudDrive.app`, registers the extension via `pluginkit`, restarts `fileproviderd`, and launches the application.
-
-> **Building via Xcode GUI instead?**  
-> If opening `CloudDrive.xcodeproj` in Xcode, select the `CloudDrive` target and `CloudDriveFileProvider` target under **Signing & Capabilities**, select your **Personal Team** (free Apple ID), and build with scheme `CloudDrive`.
-
-### 2. Run the Automated Test Suite
-
-Run the automated test suite covering crypto pipelines, sync state machine, and database transactions:
+Extract the complete ZIP, open Terminal in that directory:
 
 ```bash
-./scripts/test.sh
+bash activate.sh
 ```
 
-### 3. Verify with a Cryptomator Vault
-
-1. Open `/Applications/CloudDrive.app` or click the menu bar status icon;
-2. Click **"+"** (New Vault) -> **"Create Encrypted Vault"** (or **"Open Existing Vault"**);
-3. Enter your WebDAV server endpoint (e.g. Nextcloud, Apache, Nginx, or Alist), username, password, and master passphrase;
-4. Click **"Create & Unlock"**;
-5. **Observe native Finder integration**:
-   - The virtual drive mounts under Finder's sidebar **"Locations"**;
-   - All files appear as **☁️ dataless placeholders** (0-byte local disk usage);
-   - Double-clicking streams and materializes the file on-demand with native progress rings;
-   - Right-clicking any file and choosing **"Remove Download"** immediately evicts local cache and reclaims disk space.
-
-### 4. Complete Uninstall & Cache Cleanup (Reset & Uninstall)
-
-To completely uninstall CloudDrive and wipe all caches, databases, credentials, and virtual drives:
+For later supported updates, finish all synchronization and back up local-only files before running:
 
 ```bash
-./scripts/uninstall.sh
+bash activate.sh --upgrade
 ```
 
-**Common options:**
-- `./scripts/uninstall.sh --dry-run`: Preview all files and items that will be cleared without deleting anything;
-- `./scripts/uninstall.sh --keep-app`: **One-click reset mode** — keeps `/Applications/CloudDrive.app` but wipes all local caches, databases, settings, and keychain items to reset the app to factory default;
-- `./scripts/uninstall.sh --dev`: Also purges Xcode DerivedData and local SPM build caches;
-- `./scripts/uninstall.sh -y`: Non-interactive mode (skips confirmation prompts).
+**Do not drag over an existing app.** Original unsigned Intel v0.1.1 requires separate configuration migration and reauthorization; native domains, pin state and unsynced local data are not guaranteed to transfer. Follow the [installation and update guide](docs/guides/upgrade-guide.en.md), [user guide](docs/guides/usage-guide.en.md) and [troubleshooting](docs/guides/distribution-troubleshooting.en.md).
 
-**What gets cleaned:**
-1. Terminates running CloudDrive and FileProvider extension processes;
-2. Unregisters PlugInKit system extension and LaunchServices database associations;
-3. Clears App Group (`group.net.aabg.CloudDrive`) cache chunks, VFS database, thumbnails, and trash;
-4. Cleans Sandbox Containers (`~/Library/Containers`), Application Scripts, and Application Support;
-5. Resets UserDefaults domains, HTTPStorages, and WebKit cache;
-6. Purges saved vault passwords from macOS Keychain;
-7. Resets TCC privacy permissions and restarts `fileproviderd` & Finder to remove sidebar mounts.
+Synchronization is not a backup. Preserve local-only content and vault backups before updating.
 
----
+## Developer workflow
 
-## Project Structure
+- Open CloudDrive.xcodeproj in Xcode; use Run for ordinary iterations and targeted Finder/extension verification.
+- Use isolated fixtures. Select only relevant tests for an incremental change, e.g. `bash scripts/test.sh --suite CreateAcceptance`.
+- Run full release gates only for formal acceptance; `bash scripts/test-reliability-gates.sh all` lists/runs the complete automated gate plan. Live Finder gestures are a separate verification, never inferred from module tests.
+- Package with explicitly increasing build number: `CLOUDDRIVE_PACKAGE_BUILD_NUMBER=<new-number> bash scripts/package.sh Release`. Do not re-sign a release on an end user's Mac.
 
-```text
-Sources/
-  CloudDrive/              SwiftUI main application & menu bar interface
-  CloudDriveCore/          Core domain facade & vault lifecycle service
-  CloudDriveFileProvider/  macOS File Provider extension (Finder integration)
-  CloudDriveStorage/       Storage drivers (WebDAV enabled; historical types retained)
-  CloudDriveCrypto/        Cryptomator-compatible E2E encryption (AES-GCM + Scrypt)
-  CloudDrivePersistence/   SQLite WAL database, schema migrations & repositories
-  CloudDriveCache/         Two-tier cache engine, immutable payloads & lease eviction
-  CloudDriveSync/          Authoritative sync engine, conditional writes & conflict forking
-  CloudDriveRecovery/      Recycle bin & soft-delete tombstone lifecycle manager
-  CloudDriveVFS/           Virtual file system routing (direct & encrypted mappings)
-  CloudDriveContracts/     Domain protocols, data contracts & constants
-  CloudDriveSupport/       Logging, paths layout & global preferences
-Tests/
-  CloudDriveCoreTests/     Reliability regressions & unit test suites
-scripts/
-  activate.sh             Local activation & re-signing script (no Xcode needed)
-  install.sh              Automated build, sign, and install script (from source)
-  uninstall.sh            Complete uninstall, cache wipe, and keychain cleanup
-  package.sh              Release packaging script (Universal arm64+x86_64 zip)
-  test.sh                 Test execution script
-  patches/                Upstream package patches
-docs/
-  usage-guide.md          📖 Usage & Verification Guide (English)
-  usage-guide_CN.md       📖 Usage Guide (中文)
-  architecture.md         System Architecture & Process Topology
-  sync-specification.md   Sync Engine & State Machine Specification (DDL/WAL)
-  data-safety-review.md   Data Safety Review & Risk Register
-  storage-matrix.md       Storage Capabilities & Protocol Matrix
-  modularization-plan.md  Modular Architecture Evolution Design
-CloudDrive.xcodeproj/      Xcode project configuration
-Package.swift              Swift Package configuration
-LICENSE                    MIT License
-```
+See [development and signing](docs/development/README.md), [test index](docs/testing/README.md), and [architecture](docs/architecture/README.md).
 
----
+## Project organization
 
-## Technical Documentation
-
-- 📖 **[Usage & Verification Guide](docs/usage-guide.md)** | **[使用指南 (中文)](docs/usage-guide_CN.md)**
-- 📐 **[System Architecture](docs/architecture.md)**: Process topology, module boundaries, and data flows.
-- ⚙️ **[Sync Specification](docs/sync-specification.md)**: State machine, immutable generations, conditional headers, and conflict resolution.
-- 🛡️ **[Data Safety Review](docs/data-safety-review.md)**: Risk register (S01~S26) and data integrity verification matrix.
-- 📊 **[Storage Protocol Matrix](docs/storage-matrix.md)**: Detailed comparison across WebDAV, S3, SMB, and FTP capabilities.
-
----
+| Path | Purpose |
+| --- | --- |
+| Sources/ | Application, File Provider, crypto, VFS, sync, persistence, drivers |
+| Native/ | Native SMB/NFS bridge sources and reproducible patches |
+| Config/ | OAuth/build templates; local credentials are ignored by git |
+| Tests/ | Isolated regression fixtures and acceptance suites |
+| scripts/ | Build, test, package, activation, upgrade and migration tools |
+| docs/ | Current user, architecture, developer, testing and release documentation |
+| website/ | Public static website |
 
 ## License
 
-This project is open-source under the [MIT License](LICENSE).
+The combined application is offered under [AGPLv3](LICENSE). Existing MIT notices are preserved in [LICENSE-MIT.txt](LICENSE-MIT.txt); earlier releases retain their original license. See [CryptoLib license](https://github.com/cryptomator/cryptolib-swift) and [public source build](docs/guides/public-source-build.md).

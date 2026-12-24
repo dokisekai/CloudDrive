@@ -2,7 +2,7 @@
 //  VaultListView.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  保险库卡片列表/网格视图 (支持自适应流式网格排版)
@@ -19,10 +19,13 @@ struct VaultListView: View {
     let onRequestDelete: (VaultInfo) -> Void
     var onEdit: ((VaultInfo) -> Void)? = nil
     var onChangePassword: ((VaultInfo) -> Void)? = nil
+    var onOpenFileBrowser: ((VaultInfo) -> Void)? = nil
+    var onViewTransfers: ((VaultInfo) -> Void)? = nil
+    var onConsistencyCheck: ((VaultInfo) -> Void)? = nil
     
-    // 自适应网格布局：最小 340pt，自动适配宽屏与分栏
+    // 紧凑自适应网格布局：控制卡片尺寸，一排可展示更多加密库
     private let columns = [
-        GridItem(.adaptive(minimum: 340, maximum: 540), spacing: 16)
+        GridItem(.adaptive(minimum: 300, maximum: 420), spacing: 16)
     ]
     
     var body: some View {
@@ -34,13 +37,16 @@ struct VaultListView: View {
                         appState: appState,
                         onRequestDelete: { onRequestDelete(vault) },
                         onEdit: { v in onEdit?(v) },
-                        onChangePassword: { v in onChangePassword?(v) }
+                        onChangePassword: { v in onChangePassword?(v) },
+                        onOpenFileBrowser: { v in onOpenFileBrowser?(v) },
+                        onViewTransfers: { v in onViewTransfers?(v) },
+                        onConsistencyCheck: { v in onConsistencyCheck?(v) }
                     )
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.vertical, 20)
+            .padding(.vertical, 14)
         }
-        .background(Color(NSColor.windowBackgroundColor))
+        .background(CDColor.Surface.canvas)
     }
 }

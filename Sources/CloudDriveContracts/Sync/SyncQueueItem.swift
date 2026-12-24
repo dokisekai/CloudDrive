@@ -13,6 +13,14 @@ public struct SyncQueueItem: Codable {
     public var vaultId: String?
     public var isPermanentFailure: Bool?
     public var isAuthFailure: Bool?
+    /// Stable logical identity captured when this operation was accepted.
+    /// Optional decoding keeps pre-upgrade journal entries readable; workers must
+    /// never replace a missing value by looking up the current path key.
+    public let sourceStableId: String?
+    /// Plaintext snapshot captured when this operation was accepted. These fields
+    /// belong to the operation, not to a later edit stored under the same path key.
+    public let acceptedSize: Int64?
+    public let acceptedModifiedAt: Date?
     
     public init(
         id: String = UUID().uuidString,
@@ -26,7 +34,10 @@ public struct SyncQueueItem: Codable {
         startedAt: Date? = nil,
         vaultId: String? = nil,
         isPermanentFailure: Bool? = nil,
-        isAuthFailure: Bool? = nil
+        isAuthFailure: Bool? = nil,
+        sourceStableId: String? = nil,
+        acceptedSize: Int64? = nil,
+        acceptedModifiedAt: Date? = nil
     ) {
         self.id = id
         self.operation = operation
@@ -40,6 +51,9 @@ public struct SyncQueueItem: Codable {
         self.vaultId = vaultId ?? operation.vaultId
         self.isPermanentFailure = isPermanentFailure
         self.isAuthFailure = isAuthFailure
+        self.sourceStableId = sourceStableId
+        self.acceptedSize = acceptedSize
+        self.acceptedModifiedAt = acceptedModifiedAt
     }
     
     /// Whether this item can currently be processed by the worker
@@ -51,7 +65,3 @@ public struct SyncQueueItem: Codable {
         return true
     }
 }
-
-// MARK: - 文件元数据
-
-/// 文件元数据（用于同步状态跟踪）

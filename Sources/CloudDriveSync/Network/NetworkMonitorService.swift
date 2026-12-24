@@ -2,7 +2,7 @@
 //  NetworkMonitorService.swift
 //  CloudDriveSync
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  系统网络连通性监听服务
@@ -26,7 +26,9 @@ public protocol NetworkMonitorServiceProtocol: AnyObject, Sendable {
 public final class NetworkMonitorService: NetworkMonitorServiceProtocol, @unchecked Sendable {
     public static let shared = NetworkMonitorService()
     
-    private let monitor = NWPathMonitor()
+    // var：NWPathMonitor.cancel() 为一次性终态（官方语义：cancel 后不可再 start），
+    // 故每次 startMonitoring() 均重建实例，确保 stop→start 循环后监控不静默失效（DEF-031）。
+    private var monitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(label: "com.clouddrive.network.monitor")
     private let lock = NSLock()
     private var status: NetworkStatus = .unknown
@@ -57,6 +59,9 @@ public final class NetworkMonitorService: NetworkMonitorServiceProtocol, @unchec
         
         if isStarted { return }
         isStarted = true
+        
+        // 重建实例：cancel 后的 NWPathMonitor 不可重启，必须新建方可恢复 pathUpdateHandler（DEF-031）。
+        monitor = NWPathMonitor()
         
         monitor.pathUpdateHandler = { [weak self] path in
             guard let self = self else { return }

@@ -1,0 +1,20 @@
+/* DRAFT ONLY — Spanish (Latin America); pending native and in-app review. */
+"Keep Downloaded" = "Conservar descarga";
+"Stop Keeping Downloaded" = "Dejar de conservar descarga";
+"Excluded from Sync" = "Excluido de la sincronización";
+"Warning" = "Advertencia";
+"Waiting to Upload" = "En espera de carga";
+"Move in progress" = "Traslado en curso";
+"Wait for remote confirmation before making changes." = "Espera a que se confirme el movimiento en el servidor antes de hacer cambios.";
+"Protected vault file" = "Archivo protegido de la bóveda";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Este elemento forma parte de la estructura de la bóveda de Cryptomator y no se puede eliminar en Finder.";
+"Close" = "Cerrar";
+"Use the Ignore Sync action" = "Usa la acción «Excluir de la sincronización»";
+"Exclusion must not delete the remote file." = "Excluir un archivo de la sincronización no debe eliminarlo del almacenamiento remoto.";
+"Permanently delete cloud files" = "Eliminar archivos de la nube de forma permanente";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive elimina estos archivos de forma permanente, sin enviarlos a una papelera desde la cual se puedan recuperar.";
+"Delete Permanently" = "Eliminar definitivamente";
+"Cancel" = "Cancelar";
+"Ignore Sync" = "Excluir de la sincronización";
+"Resume Sync" = "Reanudar la sincronización";
+"quick_sync_toggle_unavailable" = "Por el momento, no se puede cambiar la exclusión de sincronización de este elemento. Revisa las reglas de exclusión globales y el estado de las transferencias, o usa la acción «%1$@» o «%2$@» en Finder.";

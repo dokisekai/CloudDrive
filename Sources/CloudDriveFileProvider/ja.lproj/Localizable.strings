@@ -1,0 +1,20 @@
+// Japanese contextual localization draft. Not release-approved.
+"Keep Downloaded" = "ダウンロード済みを保持";
+"Stop Keeping Downloaded" = "ダウンロード済みの保持を解除";
+"Excluded from Sync" = "同期対象外";
+"Warning" = "警告";
+"Waiting to Upload" = "アップロード待ち";
+"Move in progress" = "移動中";
+"Wait for remote confirmation before making changes." = "リモート側で移動の完了が確認されるまで、変更できません。";
+"Protected vault file" = "保護された保管庫ファイル";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "この項目はCryptomator保管庫の構造の一部です。Finderから削除できません。";
+"Close" = "閉じる";
+"Use the Ignore Sync action" = "「同期対象から除外」を使用してください";
+"Exclusion must not delete the remote file." = "同期対象から除外するために、リモート上のファイルを削除してはいけません。";
+"Permanently delete cloud files" = "クラウド上のファイルを完全に削除";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDriveはこれらのファイルをゴミ箱に移動せず、完全に削除します。削除後はゴミ箱から復元できません。";
+"Delete Permanently" = "完全に削除";
+"Cancel" = "キャンセル";
+"Ignore Sync" = "同期対象から除外";
+"Resume Sync" = "同期対象に戻す";
+"quick_sync_toggle_unavailable" = "現在、この項目の同期除外設定は変更できません。共通の除外ルールと転送状況を確認するか、Finderで「%1$@」または「%2$@」を使用してください。";

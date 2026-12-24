@@ -2,7 +2,7 @@
 //  Exports.swift
 //  CloudDriveRecovery
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  Recovery 模块基础导出与依赖声明

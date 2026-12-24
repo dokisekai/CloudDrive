@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "The sync operation timed out. Check CloudDrive before trying again.";
+"Select one file in a CloudDrive mounted library." = "Select one file in a mounted CloudDrive library.";
+"No selected file URL." = "Finder did not provide a URL for the selected file.";
+"No selected file representation." = "Finder did not provide the selected file.";
+"Finder did not provide the original file location." = "Finder did not provide the original file location.";
+"The selected item is not in a CloudDrive library." = "The selected item is not in a CloudDrive library.";
+"CloudDrive service unavailable." = "The CloudDrive service is unavailable.";
+"Provider connection interrupted." = "The connection to the file provider was interrupted.";
+"Provider connection closed." = "The connection to the file provider was closed.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "The sync action timed out. Check CloudDrive before trying again.";
+"Toggle CloudDrive Sync" = "Toggle CloudDrive Sync Exclusion";

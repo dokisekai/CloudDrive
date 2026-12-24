@@ -5,7 +5,7 @@
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionFileProviderDocumentGroup</key>
-		<string>group.net.aabg.CloudDrive</string>
+		<string>5M96Q46T25.group.net.aabg.CloudDrive</string>
 		<key>NSExtensionFileProviderSupportsEnumeration</key>
 		<true/>
 		<key>NSExtensionFileProviderEnabledByDefault</key>
@@ -28,7 +28,7 @@
 				<key>Category</key>
 				<string>Badge</string>
 				<key>Label</key>
-				<string>Pinned</string>
+				<string>Keep Downloaded</string>
 			</dict>
 			<dict>
 				<key>Identifier</key>
@@ -54,101 +54,46 @@
 				<key>Identifier</key>
 				<string>com.clouddrive.decoration.excluded</string>
 				<key>BadgeImageType</key>
-				<string>com.apple.icon-decoration.badge.warning</string>
+				<string>com.apple.icon-decoration.system.unsupported</string>
 				<key>Category</key>
 				<string>Badge</string>
 				<key>Label</key>
-				<string>已排除同步</string>
+				<string>Excluded from Sync</string>
 			</dict>
 		</array>
 		<key>NSExtensionFileProviderActions</key>
 		<array>
 			<dict>
-				<key>Identifier</key>
-				<string>net.aabg.CloudDrive.action.syncNow</string>
-				<key>Title</key>
-				<string>立即与云端同步</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
-			</dict>
-			<dict>
-				<key>Identifier</key>
+				<key>NSExtensionFileProviderActionIdentifier</key>
 				<string>net.aabg.CloudDrive.action.pin</string>
-				<key>Title</key>
-				<string>始终保留在此 Mac 上 (下载并常驻)</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Keep Downloaded</string>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo."retention.allowed" == YES).@count == fileproviderItems.@count AND SUBQUERY(fileproviderItems, $item, $item.userInfo."retention.canPin" == YES).@count &gt; 0</string>
 			</dict>
 			<dict>
-				<key>Identifier</key>
+				<key>NSExtensionFileProviderActionIdentifier</key>
 				<string>net.aabg.CloudDrive.action.unpin</string>
-				<key>Title</key>
-				<string>取消始终保留 (按需释放空间)</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Stop Keeping Downloaded</string>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo."retention.allowed" == YES).@count == fileproviderItems.@count AND SUBQUERY(fileproviderItems, $item, $item.userInfo."retention.canUnpin" == YES).@count &gt; 0</string>
 			</dict>
 			<dict>
-				<key>Identifier</key>
-				<string>net.aabg.CloudDrive.action.secureEvict</string>
-				<key>Title</key>
-				<string>释放本地空间 (保留云端，移除本地副本)</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
-			</dict>
-			<dict>
-				<key>Identifier</key>
+				<key>NSExtensionFileProviderActionIdentifier</key>
 				<string>net.aabg.CloudDrive.action.excludeFromSync</string>
-				<key>Title</key>
-				<string>从同步中排除 (仅保留在本地)</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Ignore Sync</string>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>fileproviderItems.@count == 1 AND SUBQUERY(fileproviderItems, $item, $item.userInfo."ignore.canExclude" == YES).@count == 1</string>
 			</dict>
 			<dict>
-				<key>Identifier</key>
+				<key>NSExtensionFileProviderActionIdentifier</key>
 				<string>net.aabg.CloudDrive.action.resumeSync</string>
-				<key>Title</key>
-				<string>恢复云端同步</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
-			</dict>
-			<dict>
-				<key>Identifier</key>
-				<string>net.aabg.CloudDrive.action.lockVault</string>
-				<key>Title</key>
-				<string>锁定保险库 (卸载安全密钥)</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>file</string>
-					<string>directory</string>
-				</array>
-			</dict>
-			<dict>
-				<key>Identifier</key>
-				<string>net.aabg.CloudDrive.action.sanitizeVault</string>
-				<key>Title</key>
-				<string>校验保险库完整性</string>
-				<key>PresentationContexts</key>
-				<array>
-					<string>directory</string>
-				</array>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Resume Sync</string>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>fileproviderItems.@count == 1 AND SUBQUERY(fileproviderItems, $item, $item.userInfo."ignore.canResume" == YES).@count == 1</string>
 			</dict>
 		</array>
 	</dict>
@@ -170,24 +115,77 @@
 	<array>
 		<dict>
 			<key>ActivationRule</key>
+			<string>(action IN {'Move','MoveOut','Trash','Delete','Rename'} AND ('transferProtected.inherited' IN sourceItem.resolvedUserInfo.@allKeys OR 'transferProtected.relocationOnly.inherited' IN sourceItem.resolvedUserInfo.@allKeys)) OR (action IN {'Move','MoveIn','Copy','CopyIn','Create'} AND ('transferProtected.inherited' IN destinationItem.resolvedUserInfo.@allKeys OR 'transferProtected.relocationOnly.inherited' IN destinationItem.resolvedUserInfo.@allKeys))</string>
+			<key>Alert</key>
+			<dict>
+				<key>LocalizedTitle</key>
+				<string>Move in progress</string>
+				<key>LocalizedSubTitle</key>
+				<string>Wait for remote confirmation before making changes.</string>
+				<key>RecoveryOptions</key>
+				<dict>
+					<key>Continue</key>
+					<false/>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>ActivationRule</key>
 			<string>(action == 'Delete' OR action == 'Trash') AND (sourceItem.filename ENDSWITH '.c9r' OR sourceItem.filename == 'masterkey.cryptomator' OR sourceItem.filename == 'vault.cryptomator' OR sourceItem.filename == 'dirid.c9r')</string>
 			<key>Alert</key>
 			<dict>
 				<key>LocalizedTitle</key>
-				<string>受保护的 Cryptomator 加密保险库核心文件</string>
+				<string>Protected vault file</string>
 				<key>LocalizedSubTitle</key>
-				<string>此文件是加密保险库的关键索引与结构文件，删除将导致保险库损坏或文件永久无法解密。</string>
+				<string>This item is part of the Cryptomator vault structure and cannot be deleted in Finder.</string>
 				<key>LocalizedRecoveryOptions</key>
 				<dict>
-					<key>Continue</key>
-					<string>仍要删除 (极度危险)</string>
 					<key>Cancel</key>
-					<string>取消</string>
+					<string>Close</string>
 				</dict>
 				<key>RecoveryOptions</key>
 				<dict>
 					<key>Continue</key>
 					<false/>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>ActivationRule</key>
+			<string>action == 'ExcludeFromSync'</string>
+			<key>Alert</key>
+			<dict>
+				<key>LocalizedTitle</key>
+				<string>Use the Ignore Sync action</string>
+				<key>LocalizedSubTitle</key>
+				<string>Exclusion must not delete the remote file.</string>
+				<key>RecoveryOptions</key>
+				<dict>
+					<key>Continue</key>
+					<false/>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>ActivationRule</key>
+			<string>action == 'Trash' AND NOT ('trash.recoverable' IN sourceItem.resolvedUserInfo.@allKeys) AND NOT (sourceItem.filename ENDSWITH '.c9r' OR sourceItem.filename == 'masterkey.cryptomator' OR sourceItem.filename == 'vault.cryptomator' OR sourceItem.filename == 'dirid.c9r')</string>
+			<key>Alert</key>
+			<dict>
+				<key>LocalizedTitle</key>
+				<string>Permanently delete cloud files</string>
+				<key>LocalizedSubTitle</key>
+				<string>CloudDrive permanently deletes these files instead of providing a recoverable Trash.</string>
+				<key>LocalizedRecoveryOptions</key>
+				<dict>
+					<key>Continue</key>
+					<string>Delete Permanently</string>
+					<key>Cancel</key>
+					<string>Cancel</string>
+				</dict>
+				<key>RecoveryOptions</key>
+				<dict>
+					<key>Continue</key>
+					<true/>
 					<key>Destructive</key>
 					<true/>
 				</dict>

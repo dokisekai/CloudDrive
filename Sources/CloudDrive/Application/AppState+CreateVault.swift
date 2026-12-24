@@ -9,10 +9,11 @@ extension AppState {
         print("🔧 AppState: Creating WebDAV vault (unencrypted mode)")
         
         guard let url = URL(string: webdavURL) else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_invalid_webdav_url")])
+            throw appPresentationError("err_invalid_webdav_url")
         }
         
         // 配置 WebDAV
+        let vfs = VirtualFileSystem()
         vfs.configureWebDAV(baseURL: url, username: username, password: webdavPassword)
         
         // 配置 SyncManager
@@ -36,6 +37,7 @@ extension AppState {
         saveVaults()
         
         // 自动挂载（解锁）
+        self.vfs = vfs
         currentVault = mutableVaultInfo
         isVaultUnlocked = true
         
@@ -46,10 +48,11 @@ extension AppState {
         print("🔐 AppState: Creating encrypted vault (AES-GCM mode)")
         
         guard let url = URL(string: webdavURL) else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_invalid_webdav_url")])
+            throw appPresentationError("err_invalid_webdav_url")
         }
         
         // 配置 WebDAV
+        let vfs = VirtualFileSystem()
         vfs.configureWebDAV(baseURL: url, username: username, password: webdavPassword)
         
         // 配置 SyncManager
@@ -61,9 +64,9 @@ extension AppState {
         print("🆔 AppState: Encrypted vault initialized successfully, ID: \(vaultId)")
         
         // 保存密码到 Keychain
-        saveWebDAVPassword(webdavPassword, for: vaultId)
-        saveVaultPassword(vaultPassword, for: vaultId)
-        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: vaultPassword)
+        saveWebDAVPassword(webdavPassword, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
+        saveVaultPassword(vaultPassword, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
+        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: vaultPassword) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         print("🔑 AppState: Credentials saved to Keychain and AppGroup")
         
         // 保存保险库信息
@@ -92,6 +95,7 @@ extension AppState {
         vaults.append(vaultInfo)
         saveVaults()
         
+        self.vfs = vfs
         currentVault = vaultInfo
         isVaultUnlocked = true
         

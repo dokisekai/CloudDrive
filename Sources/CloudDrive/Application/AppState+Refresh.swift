@@ -1,5 +1,6 @@
 import SwiftUI
 import CloudDriveCore
+import CloudDriveSupport
 import CloudDriveStorage
 import FileProvider
 import Network
@@ -7,9 +8,9 @@ import Network
 extension AppState {
     func startAutoRefreshEngine() {
         refreshScheduler.start(
-            mountedVaults: { [weak self] in self?.vaults.filter(\.isMounted) ?? [] },
+            mountedVaults: { [weak self] in self?.vaults.filter { $0.isMounted && $0.isStorageEnabled } ?? [] },
             refreshVault: { [weak self] id in await self?.signalFileProviderRefresh(for: id) },
-            refreshAll: { [weak self] in await self?.refreshAllMountedVaults() }
+            isBaiduCoolingDown: { Self.baiduServerCooldown() != nil }
         )
     }
 
@@ -18,14 +19,15 @@ extension AppState {
     }
 
     func signalFileProviderRefresh(for vaultId: String) async {
+        guard !UpgradeMaintenanceGate.isActive else { return }
         let domainIdentifier = NSFileProviderDomainIdentifier(rawValue: "vault-\(vaultId)")
-        guard let targetVault = vaults.first(where: { $0.id == vaultId }) else { return }
+        guard let targetVault = vaults.first(where: { $0.id == vaultId && $0.isStorageEnabled }) else { return }
         let domain = NSFileProviderDomain(identifier: domainIdentifier, displayName: targetVault.name)
         await EnumeratorSignaler.shared.signal(for: domain, containerItemIdentifiers: [.rootContainer, .workingSet])
     }
 
     func refreshAllMountedVaults() async {
-        for vault in vaults where vault.isMounted {
+        for vault in vaults where vault.isMounted && vault.isStorageEnabled {
             await signalFileProviderRefresh(for: vault.id)
         }
     }
@@ -41,9 +43,9 @@ extension AppState {
     }
 
     func refreshMountedDomains() {
+        guard !UpgradeMaintenanceGate.isActive else { return }
         NSFileProviderManager.getDomainsWithCompletionHandler { [weak self] domains, error in
-            guard let self = self, error == nil else { return }
-            guard !domains.isEmpty else { return }
+            guard !UpgradeMaintenanceGate.isActive, let self = self, error == nil else { return }
             Task { @MainActor in
                 let activeDomainVaultIds = Set(domains.compactMap { d -> String? in
                     let raw = d.identifier.rawValue
@@ -60,33 +62,18 @@ extension AppState {
                         self.vaults[i].isMounted = isRegistered
                         changed = true
                     }
-                    if isRegistered {
+                    if isRegistered && self.vaults[i].isAutoMount && self.vaults[i].isStorageEnabled {
                         let vault = self.vaults[i]
-                        Task {
-                            do {
-                                try await self.registerFileProviderDomain(for: vault)
-                                var unlockUserInfo: [AnyHashable: Any] = ["vaultId": vault.id]
-                                if let tokenStr = self.getBaiduTokenPayloadString(for: vault.id) {
-                                    unlockUserInfo["baiduToken"] = tokenStr
-                                }
-                                if let vp = self.getVaultPassword(for: vault.id) {
-                                    unlockUserInfo["vaultPassword"] = vp
-                                }
-                                if let sp = self.getWebDAVPassword(for: vault.id) {
-                                    unlockUserInfo["storagePassword"] = sp
-                                    unlockUserInfo["webdavPassword"] = sp
-                                }
-                                let center = DistributedNotificationCenter.default()
-                                center.postNotificationName(
-                                    NSNotification.Name("net.aabg.CloudDrive.vaultUnlocked"),
-                                    object: nil,
-                                    userInfo: unlockUserInfo,
-                                    deliverImmediately: true
-                                )
-                            } catch {
-                                NSLog("⚠️ [AppState] Failed to update domain userInfo for %@: %@", vault.name, error as NSError)
-                            }
-                        }
+                        // 已注册的域不再调用 registerFileProviderDomain（否则触发 516 → remove+add 重建并全量重枚举）。
+                        // 仅刷新共享库配置并发送 vaultId-only 解锁通知，保持现有挂载会话秒开不断开。
+                        VaultRegistry.shared.saveVaultConfig(vault)
+                        let unlockUserInfo: [AnyHashable: Any] = ["vaultId": vault.id]
+                        DistributedNotificationCenter.default().postNotificationName(
+                            NSNotification.Name("net.aabg.CloudDrive.vaultUnlocked"),
+                            object: nil,
+                            userInfo: unlockUserInfo,
+                            deliverImmediately: true
+                        )
                     }
                 }
                 if changed {

@@ -1,0 +1,20 @@
+/* DRAFT ONLY — தமிழ்; மொழி மற்றும் பயன்பாட்டுச் சூழல் சரிபார்ப்பு தேவை. */
+"Keep Downloaded" = "பதிவிறக்கியபடியே வை";
+"Stop Keeping Downloaded" = "பதிவிறக்கியபடியே வைப்பதை நிறுத்து";
+"Excluded from Sync" = "ஒத்திசைவிலிருந்து விலக்கப்பட்டது";
+"Warning" = "எச்சரிக்கை";
+"Waiting to Upload" = "பதிவேற்றக் காத்திருக்கிறது";
+"Move in progress" = "நகர்த்தப்படுகிறது";
+"Wait for remote confirmation before making changes." = "மாற்றங்களைச் செய்வதற்கு முன் தொலைச் சேமிப்பகத்தின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கவும்.";
+"Protected vault file" = "பாதுகாக்கப்பட்ட பெட்டகக் கோப்பு";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "இந்த உருப்படி Cryptomator பெட்டகக் கட்டமைப்பின் ஒரு பகுதியாகும்; Finder-இல் அழிக்க முடியாது.";
+"Close" = "மூடு";
+"Use the Ignore Sync action" = "“ஒத்திசைவிலிருந்து விலக்கு” செயலைப் பயன்படுத்தவும்.";
+"Exclusion must not delete the remote file." = "ஒத்திசைவிலிருந்து விலக்குவதால் தொலைக் கோப்பு அழிக்கப்படக் கூடாது.";
+"Permanently delete cloud files" = "மேகக் கோப்புகளை நிரந்தரமாக அழி";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive இந்தக் கோப்புகளை மீட்டெடுக்கக்கூடிய குப்பைத்தொட்டிக்கு நகர்த்துவதில்லை; நிரந்தரமாக அழிக்கிறது.";
+"Delete Permanently" = "நிரந்தரமாக அழி";
+"Cancel" = "ரத்துசெய்";
+"Ignore Sync" = "ஒத்திசைவிலிருந்து விலக்கு";
+"Resume Sync" = "ஒத்திசைவைத் தொடர்";
+"quick_sync_toggle_unavailable" = "இந்த உருப்படிக்கான ஒத்திசைவு விலக்கு அமைப்பை இப்போது மாற்ற முடியாது. பொது விலக்கு விதிகளையும் பரிமாற்ற நிலையையும் சரிபார்க்கவும் அல்லது Finder-இல் “%1$@” அல்லது “%2$@” செயலைப் பயன்படுத்தவும்.";

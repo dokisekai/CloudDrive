@@ -1,6 +1,10 @@
 import Foundation
 import CryptoKit
 import Darwin
+import os
+
+/// DEF-076 先例：无 Logger 依赖的模块用系统 os.Logger 留痕错误。
+private let deletedPayloadBackupLogger = Logger(subsystem: "net.aabg.CloudDrive", category: "deleted-payload-backup-store")
 
 /// An independently durable recovery copy of an edit discarded by a delete.
 public struct DeletedPayloadBackup: Codable, Identifiable, Sendable {
@@ -23,6 +27,10 @@ public final class DeletedPayloadBackupStore {
     private let directory: URL
     private let vaultId: String
     private let lock = NSLock()
+
+    /// DEF-053：最近一次 `list()` / `cleanupExported()` 遍历跳过的损坏 manifest id 留痕
+    /// （诊断 + 测试断言用；每次遍历前置空）。dormant 类零生产流量，留痕仅诊断用途。
+    public private(set) var skippedCorruptManifestIDs: [String] = []
 
     public init(vaultId: String, directory: URL? = nil) {
         self.vaultId = vaultId
@@ -137,9 +145,24 @@ public final class DeletedPayloadBackupStore {
         return backup
     }
     private func listUnlocked() throws -> [DeletedPayloadBackup] {
+        // DEF-053：单条 manifest 损坏（JSON 解码失败 / id-vaultId 不一致 / 文件缺失）不再整表失败。
+        // O-07 后 cleanupExported 30 天保留前提已消，本处仅做纯列表健壮性：try? 逐条读取，
+        // 损坏条目 skip + 日志留痕，其余合格 backup 照常返回（cleanupExported 经此自动继承健壮性）。
+        skippedCorruptManifestIDs = []
         guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
         return try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "json" }.map { try read($0.deletingPathExtension().lastPathComponent) }
+            .filter { $0.pathExtension == "json" }
+            .compactMap { url -> DeletedPayloadBackup? in
+                let id = url.deletingPathExtension().lastPathComponent
+                // DEF-053：try? 吞掉单条读取错误（read 内 validID/JSON 解码/id-vaultId 校验失败）→ skip 不中断。
+                guard let backup = try? read(id) else {
+                    // DEF-053：日志留痕——记录被跳过的损坏 manifest id，供运维定位与测试断言。
+                    skippedCorruptManifestIDs.append(id)
+                    deletedPayloadBackupLogger.warning("DeletedPayloadBackupStore: skipping corrupt manifest id=\(id, privacy: .public) vaultId=\(self.vaultId, privacy: .public)")
+                    return nil
+                }
+                return backup
+            }
             .sorted { $0.createdAt > $1.createdAt }
     }
     private func save(_ backup: DeletedPayloadBackup) throws {

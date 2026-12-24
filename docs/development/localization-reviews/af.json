@@ -1,0 +1,13 @@
+{
+  "locale": "af",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted Afrikaans terminology; native human/editorial and actual GUI review pending.",
+  "security_review": "Reviewed local removal/cloud preserved, unmount, password/masterkey, direct mount, show transfers, ignore/resume, read-only deletion verification and blocked deletion task record.",
+  "identical_strings_review": "Reviewed product/protocol technical labels and Afrikaans cognates; no untranslated template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

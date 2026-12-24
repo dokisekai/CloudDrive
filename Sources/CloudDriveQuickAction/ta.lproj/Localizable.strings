@@ -1,0 +1,12 @@
+/* DRAFT ONLY — தமிழ்; மொழி மற்றும் பயன்பாட்டுச் சூழல் சரிபார்ப்பு தேவை. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ஒத்திசைவுச் செயல்பாட்டின் பதில் உரிய நேரத்தில் கிடைக்கவில்லை. மீண்டும் முயல்வதற்கு முன் CloudDrive-ஐச் சரிபார்க்கவும்.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive மூலம் இணைக்கப்பட்ட நூலகத்தில் ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்.";
+"No selected file URL." = "தேர்ந்தெடுத்த கோப்பின் URL-ஐ Finder வழங்கவில்லை.";
+"No selected file representation." = "தேர்ந்தெடுத்த கோப்பை Finder வழங்கவில்லை.";
+"Finder did not provide the original file location." = "மூலக் கோப்பின் இருப்பிடத்தை Finder வழங்கவில்லை.";
+"The selected item is not in a CloudDrive library." = "தேர்ந்தெடுத்த உருப்படி CloudDrive நூலகத்தில் இல்லை.";
+"CloudDrive service unavailable." = "CloudDrive சேவை கிடைக்கவில்லை.";
+"Provider connection interrupted." = "File Provider இணைப்பு இடைமறிக்கப்பட்டது.";
+"Provider connection closed." = "File Provider இணைப்பு மூடப்பட்டது.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ஒத்திசைவுச் செயலின் பதில் உரிய நேரத்தில் கிடைக்கவில்லை. மீண்டும் முயல்வதற்கு முன் CloudDrive-ஐச் சரிபார்க்கவும்.";
+"Toggle CloudDrive Sync" = "CloudDrive ஒத்திசைவு விலக்கை மாற்று";

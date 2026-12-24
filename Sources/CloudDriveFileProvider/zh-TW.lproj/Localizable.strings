@@ -1,0 +1,20 @@
+/* DRAFT ONLY — Requires full contextual and native-speaker review. */
+"Keep Downloaded" = "保留下載項目";
+"Stop Keeping Downloaded" = "停止保留下載項目";
+"Excluded from Sync" = "已排除同步";
+"Warning" = "警告";
+"Waiting to Upload" = "等待上傳";
+"Move in progress" = "移動尚未完成";
+"Wait for remote confirmation before making changes." = "請等待遠端確認，之後才能變更。";
+"Protected vault file" = "受保護的保險庫檔案";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "此項目是 Cryptomator 保險庫結構的一部分，無法在 Finder 中刪除。";
+"Close" = "關閉";
+"Use the Ignore Sync action" = "請使用「忽略同步」動作";
+"Exclusion must not delete the remote file." = "排除同步不會刪除雲端檔案。";
+"Permanently delete cloud files" = "永久刪除雲端檔案";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive 會永久刪除這些雲端檔案，無法從垃圾桶復原。";
+"Delete Permanently" = "永久刪除";
+"Cancel" = "取消";
+"Ignore Sync" = "忽略同步";
+"Resume Sync" = "恢復同步";
+"quick_sync_toggle_unavailable" = "目前無法變更此項目的同步排除狀態。請檢查全域忽略規則與傳輸狀態，或使用 Finder 中的「%1$@」或「%2$@」指令。";

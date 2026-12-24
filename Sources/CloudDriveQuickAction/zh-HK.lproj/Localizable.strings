@@ -1,0 +1,12 @@
+/* DRAFT ONLY — Requires full contextual and native-speaker review. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "同步作業未及時回應。請先檢查 CloudDrive，再重試。";
+"Select one file in a CloudDrive mounted library." = "請在 CloudDrive 掛載的儲存庫中選取一個檔案。";
+"No selected file URL." = "無法取得所選檔案的 URL。";
+"No selected file representation." = "無法取得所選檔案的資料。";
+"Finder did not provide the original file location." = "Finder 未提供檔案的原始位置。";
+"The selected item is not in a CloudDrive library." = "所選項目不在 CloudDrive 儲存庫中。";
+"CloudDrive service unavailable." = "CloudDrive 服務目前無法使用。";
+"Provider connection interrupted." = "檔案提供者的連接已中斷。";
+"Provider connection closed." = "檔案提供者的連接已關閉。";
+"Sync action did not return in time. Check CloudDrive before retrying." = "同步作業未及時回應。請先檢查 CloudDrive，再重試。";
+"Toggle CloudDrive Sync" = "切換 CloudDrive 同步排除狀態";

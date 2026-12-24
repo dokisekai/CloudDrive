@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Synkroniseringen svarede ikke i tide. Kontroller CloudDrive, før du prøver igen.";
+"Select one file in a CloudDrive mounted library." = "Vælg ét arkiv i et monteret CloudDrive-bibliotek.";
+"No selected file URL." = "Ingen URL til det valgte arkiv.";
+"No selected file representation." = "Ingen repræsentation af det valgte arkiv.";
+"Finder did not provide the original file location." = "Finder angav ikke arkivets oprindelige placering.";
+"The selected item is not in a CloudDrive library." = "Det valgte emne befinder sig ikke i et CloudDrive-bibliotek.";
+"CloudDrive service unavailable." = "CloudDrive-tjenesten er ikke tilgængelig.";
+"Provider connection interrupted." = "Forbindelsen til arkivudbyderen blev afbrudt.";
+"Provider connection closed." = "Forbindelsen til arkivudbyderen blev lukket.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Synkroniseringshandlingen svarede ikke i tide. Kontroller CloudDrive, før du prøver igen.";
+"Toggle CloudDrive Sync" = "Slå udeladelse fra CloudDrive-synkronisering til eller fra";

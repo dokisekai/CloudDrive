@@ -2,7 +2,7 @@
 //  CacheService.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  缓存统一门面服务 (Cache Facade)
@@ -10,6 +10,7 @@
 
 import Foundation
 import CloudDriveContracts
+import CloudDriveSupport
 import CloudDriveSync
 import Darwin
 import CryptoKit
@@ -23,7 +24,11 @@ public final class CacheService: @unchecked Sendable {
     public let policyEngine: CachePolicyEngineProtocol
     public let reconciler: CacheReconciler
     public let notifier: CacheNotificationService
+    /// 磁盘空间探测注入缝（默认真实盘探测；测试注入固定快照，AD-72 方案 A）
+    public let diskSpaceProvider: @Sendable (URL) -> DiskSpaceInfo
     public let vaultId: String?
+    /// System-managed volumes never automatically evict Finder content on a private-cache quota.
+    public let systemManagedStorage: Bool
     let contentIndex: CacheContentIndex
     let accessLock = NSLock()
     var activeAccesses: [String: Int] = [:]
@@ -33,7 +38,7 @@ public final class CacheService: @unchecked Sendable {
     var syncManager: SyncManager { injectedSyncManager ?? vaultId.map { SyncManager.forVault($0) } ?? .shared }
 
     static var sharedUserDefaults: UserDefaults {
-        return UserDefaults(suiteName: "group.net.aabg.CloudDrive") ?? UserDefaults.standard
+        return UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive") ?? UserDefaults.standard
     }
     
     /// 用户可配置的最大缓存上限（默认 10GB）
@@ -59,7 +64,9 @@ public final class CacheService: @unchecked Sendable {
         notifier: CacheNotificationService = CacheNotificationService.shared,
         vaultId: String? = nil,
         syncManager: SyncManager? = nil,
-        maximumCacheSize: Int64? = nil
+        maximumCacheSize: Int64? = nil,
+        systemManagedStorage: Bool = false,
+        diskSpaceProvider: @escaping @Sendable (URL) -> DiskSpaceInfo = DiskSpaceHelper.currentDiskSpace
     ) {
         self.storage = storage
         self.contentIndex = CacheContentIndex(url: storage.cacheDirectory.deletingLastPathComponent().appendingPathComponent("content-index.db"))
@@ -69,6 +76,8 @@ public final class CacheService: @unchecked Sendable {
         self.vaultId = vaultId
         self.injectedSyncManager = syncManager
         self.configuredMaximumSize = maximumCacheSize
+        self.systemManagedStorage = systemManagedStorage
+        self.diskSpaceProvider = diskSpaceProvider
         self.reconciler = CacheReconciler(storage: storage, metadataStore: metadataStore)
         
         // 启动时自动执行对账

@@ -9,10 +9,28 @@ extension AppState {
         print("🔗 AppState: Connecting WebDAV storage (direct mapping mode)")
         
         guard let url = URL(string: webdavURL) else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_invalid_webdav_url")])
+            throw appPresentationError("err_invalid_webdav_url")
         }
+
+        if let existing = findExistingVault(
+            storageType: .webdav,
+            configuration: nil,
+            webdavURL: webdavURL,
+            webdavUsername: username,
+            remotePath: "/",
+            isEncrypted: false
+        ) {
+            throw appPresentationError(existing.isMounted ? "err_duplicate_storage_mounted" : "err_duplicate_storage_unmounted", code: -409, arguments: [existing.name])
+        }
+        let displayName = resolveUniqueDisplayName(
+            baseName: name,
+            storageType: .webdav,
+            configuration: nil,
+            webdavURL: webdavURL
+        )
         
         // 配置 WebDAV
+        let vfs = VirtualFileSystem()
         vfs.configureWebDAV(baseURL: url, username: username, password: webdavPassword)
         
         // 配置 SyncManager
@@ -24,8 +42,8 @@ extension AppState {
         
         // 保存密码到共享 Keychain，供 File Provider Extension 使用
         print("🔑 AppState: Saving password to Keychain...")
-        saveWebDAVPassword(webdavPassword, for: vaultId)
-        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: nil)
+        saveWebDAVPassword(webdavPassword, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
+        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: nil) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         print("✅ AppState: Password saved to Keychain")
         
         // 初始化本地数据库（用于缓存文件列表）
@@ -42,7 +60,7 @@ extension AppState {
         // 保存保险库信息（不创建任何远程目录）
         let vaultInfo = VaultInfo(
             id: vaultId,
-            name: name,
+            name: displayName,
             storagePath: "/",  // 直接映射根目录
             createdAt: Date(),
             webdavURL: webdavURL,
@@ -67,10 +85,11 @@ extension AppState {
         }
         
         // 添加到列表并保存
-        vaults.append(vaultInfo)
+        upsertVaultByIdentity(vaultInfo)
         saveVaults()
         
         // 自动挂载
+        self.vfs = vfs
         currentVault = vaultInfo
         isVaultUnlocked = true
         

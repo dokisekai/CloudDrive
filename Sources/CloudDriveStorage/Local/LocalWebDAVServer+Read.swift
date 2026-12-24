@@ -11,8 +11,13 @@ extension LocalWebDAVServer {
             return
         }
         
+        guard ifMatchSatisfied(headers["if-match"], for: localURL, isDirectory: false) else {
+            sendPreconditionFailed(connection: connection)
+            return
+        }
         let attrs = (try? fm.attributesOfItem(atPath: localURL.path)) ?? [:]
         let totalSize = (attrs[.size] as? Int64) ?? 0
+        let etag = computeETag(for: localURL, isDirectory: false) ?? ""
         
         // 处理 Range 请求 (例如: Range: bytes=0-1024)
         if let rangeHeader = headers["range"], rangeHeader.hasPrefix("bytes=") {
@@ -28,7 +33,8 @@ extension LocalWebDAVServer {
                         sendResponse(connection: connection, status: "206 Partial Content", headers: [
                             "Content-Range": "bytes \(start)-\(validEnd)/\(totalSize)",
                             "Content-Length": "\(length)",
-                            "Content-Type": "application/octet-stream"
+                            "Content-Type": "application/octet-stream",
+                            "ETag": etag
                         ], body: nil)
                         return
                     }
@@ -40,7 +46,8 @@ extension LocalWebDAVServer {
                         sendResponse(connection: connection, status: "206 Partial Content", headers: [
                             "Content-Range": "bytes \(start)-\(validEnd)/\(totalSize)",
                             "Content-Length": "\(chunk.count)",
-                            "Content-Type": "application/octet-stream"
+                            "Content-Type": "application/octet-stream",
+                            "ETag": etag
                         ], body: chunk)
                         return
                     }
@@ -52,7 +59,8 @@ extension LocalWebDAVServer {
         if isHead {
             sendResponse(connection: connection, status: "200 OK", headers: [
                 "Content-Length": "\(totalSize)",
-                "Content-Type": "application/octet-stream"
+                "Content-Type": "application/octet-stream",
+                "ETag": etag
             ], body: nil)
             return
         }
@@ -61,7 +69,8 @@ extension LocalWebDAVServer {
             let data = try Data(contentsOf: localURL)
             sendResponse(connection: connection, status: "200 OK", headers: [
                 "Content-Length": "\(data.count)",
-                "Content-Type": "application/octet-stream"
+                "Content-Type": "application/octet-stream",
+                "ETag": etag
             ], body: data)
         } catch {
             logError(.system, "❌ LocalWebDAV handleGet read failed [\(localURL.path)]: \(error)")

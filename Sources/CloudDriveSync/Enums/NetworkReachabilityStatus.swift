@@ -2,7 +2,7 @@
 //  NetworkReachabilityStatus.swift
 //  CloudDriveSync
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  网络连通状态与接口类型枚举

@@ -1,0 +1,4 @@
+// Japanese contextual localization draft. Not release-approved.
+"CFBundleDisplayName" = "CloudDriveの同期対象／対象外を切り替える";
+"NSExtensionServiceFinderPreviewLabel" = "CloudDriveの同期対象／対象外を切り替える";
+"Toggle CloudDrive Sync" = "CloudDriveの同期対象／対象外を切り替える";

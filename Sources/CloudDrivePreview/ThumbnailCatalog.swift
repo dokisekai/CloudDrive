@@ -2,7 +2,7 @@
 //  ThumbnailCatalog.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  目录级单一清单包 (.thumbnails.catalog) 紧凑二进制格式定义与编解码器

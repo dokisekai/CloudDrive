@@ -1,0 +1,13 @@
+{
+  "locale": "ka",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted language-specific text and glossary review, 1399 shared keys, 51 native, 12 CLDR plural families. Human native/editorial and actual GUI acceptance pending.",
+  "security_review": "Reviewed local deletion/irreversibility vs untouched cloud files, unmount vs removal, new password/masterkey and local Keychain, direct encrypted mount prohibition, show completed transfer history, separate Ignore/Resume and exclusion toggle.",
+  "identical_strings_review": "Reviewed product, protocol, identifier and idiomatic technical entries; no untranslated template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

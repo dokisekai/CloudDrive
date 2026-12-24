@@ -2,7 +2,7 @@
 //  StorageCapabilities.swift
 //  CloudDriveContracts
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  统一存储传输层能力抽象模型 - 供 VFS、同步队列与传输管理器自动判断存储源特性
@@ -15,6 +15,17 @@ public struct StorageCapabilities: Sendable, Codable, Equatable {
     /// 是否支持断点续传下载（通过 HTTP Range 或原生分块读取）
     public let supportsResumableDownload: Bool
     
+    /// Independent, revision-pinned random access. The older field name is
+    /// retained for compatibility; it does not promise durable cross-launch resume.
+    public var supportsRandomAccessDownload: Bool { supportsResumableDownload }
+
+    // Optional wire field preserves decoding of capability documents produced
+    // before verified segmented assembly was available.
+    private let verifiedSegmentedDownload: Bool?
+    /// Can assemble a complete object from bounded segments, but only with an
+    /// already-known whole-object digest. Never authorizes independent ranges.
+    public var supportsVerifiedSegmentedDownload: Bool { verifiedSegmentedDownload == true }
+
     /// 是否支持断点续传上传（通过分块切片或持久化断点记录）
     public let supportsResumableUpload: Bool
     
@@ -36,6 +47,7 @@ public struct StorageCapabilities: Sendable, Codable, Equatable {
     public init(
         supportsResumableDownload: Bool = false,
         supportsResumableUpload: Bool = false,
+        supportsVerifiedSegmentedDownload: Bool = false,
         supportsFastUpload: Bool = false,
         supportsServerSideMove: Bool = true,
         supportsServerSideCopy: Bool = false,
@@ -44,6 +56,7 @@ public struct StorageCapabilities: Sendable, Codable, Equatable {
     ) {
         self.supportsResumableDownload = supportsResumableDownload
         self.supportsResumableUpload = supportsResumableUpload
+        self.verifiedSegmentedDownload = supportsVerifiedSegmentedDownload ? true : nil
         self.supportsFastUpload = supportsFastUpload
         self.supportsServerSideMove = supportsServerSideMove
         self.supportsServerSideCopy = supportsServerSideCopy

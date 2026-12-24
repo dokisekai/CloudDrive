@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哪一种适合你？ · CloudDrive</title><meta name="description" content="从常用设备和已有的存储开始选。点击一种工作方式，查看推荐理由和使用条件。">
+<link rel="canonical" href="https://clouddrive.aabg.net/compare/"><link rel="alternate" hreflang="zh-CN" href="https://clouddrive.aabg.net/compare/"><link rel="alternate" hreflang="en" href="https://clouddrive.aabg.net/en/compare/"><link rel="alternate" hreflang="x-default" href="https://clouddrive.aabg.net/compare/">
+<meta property="og:image" content="https://clouddrive.aabg.net/share.png"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/style.css?v=20261224-lang1"><script defer src="/site.js?v=20261224-lang1"></script>
+</head><body id="home" class="compare"><a class="skip" href="#main">跳到正文</a>
+<div class="bar"><nav class="wrap" aria-label="主导航"><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><div id="links"><a href="/">首页</a><a href="/features/">功能</a><a href="/security/">安全</a><a href="/compare/" aria-current="page">产品对比</a><a href="/docs/">帮助</a></div><div class="nav-actions"><a href="/en/compare/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a><a href="/download/" class="cta compact">下载</a><button id="menu" aria-expanded="false" aria-controls="links" hidden>菜单</button></div></nav></div>
+<main id="main">
+<header class="intro">
+<div class="wrap"><b>产品对比</b>
+<h1>哪一种适合你？</h1>
+<p>从常用设备和已有的存储开始选。点击一种工作方式，查看推荐理由和使用条件。</p></div></header>
+<div class="wrap content">
+<section id="scenarios">
+<div class="advisor" hidden>
+<div role="group" aria-label="选择使用场景">
+<button aria-pressed="true">Mac 与自有存储</button><button aria-pressed="false">Mac 与 Windows</button><button aria-pressed="false">多个网盘账号</button><button aria-pressed="false">已有同步工具</button>
+<button>手动传输</button><button>脚本自动化</button><button>局域网共享</button><button>查看全部</button></div><p aria-live="polite"></p></div>
+<div class="products" id="matrix">
+<div class="product-head"><b>产品与官方资料</b><b>文件从哪里来</b><b>文件怎么用</b><b>选用前要考虑什么</b></div>
+<article>
+<h3><a href="https://github.com/dokisekai/CloudDrive" target="_blank" rel="noopener">CloudDrive ↗</a></h3>
+<p>自有 NAS、WebDAV 服务或 S3 兼容存储，支持六种标准协议。</p>
+<p>通过 macOS File Provider 按需下载。可直接打开兼容的 Cryptomator 库，离线修改后联网回写。</p>
+<p>免费开源，系统要求见下载页。自备存储，部分协议写入前需配置独立事务目录。</p></article>
+<article>
+<h3><a href="https://mountainduck.io/" target="_blank" rel="noopener">Mountain Duck ↗</a></h3>
+<p>远程服务器与云存储，可在 Mac 和 Windows 上挂载。</p>
+<p>集成模式支持 File Provider、按需缓存和保留离线文件，也支持 <a href="https://docs.mountainduck.io/cryptomator/" target="_blank" rel="noopener">Cryptomator 保险库 ↗</a>。</p>
+<p>适合两种桌面系统采用同一套工具。提供试用，长期使用需考虑授权费用。</p></article>
+<article>
+<h3><a href="https://mac.eltima.com/cloud-storage-manager.html" target="_blank" rel="noopener">CloudMounter ↗</a></h3>
+<p>直接连接 Google Drive、Dropbox、OneDrive 等账号，也可连接 S3、WebDAV 和 SFTP。</p>
+<p>在访达集中管理多个账号，可选择离线文件，重新联网后同步。</p>
+<p>适合已有多个网盘账号的人。要沿用加密库，先向厂商确认具体格式兼容性。</p></article>
+<article>
+<h3><a href="https://cryptomator.org/" target="_blank" rel="noopener">Cryptomator ↗</a></h3>
+<p>桌面端常见用法是把保险库放进已有的云盘同步文件夹。</p>
+<p>解锁后通过<a href="https://docs.cryptomator.org/security/architecture/" target="_blank" rel="noopener">虚拟盘 ↗</a>读写文件，自动加密文件名和内容。</p>
+<p>适合保留现有同步工具的用户。采用此方式时，上传、下载和离线可用性由同步工具负责。</p></article>
+<article>
+<h3><a href="https://cyberduck.io/" target="_blank" rel="noopener">Cyberduck ↗</a></h3>
+<p>远程服务器与云存储。</p>
+<p>在独立窗口浏览和传输，也支持 Cryptomator。</p>
+<p>适合按需上传下载，先考虑是否需要长期在访达操作。</p></article>
+<article>
+<h3><a href="https://rclone.org/" target="_blank" rel="noopener">rclone ↗</a></h3>
+<p>多种云存储和服务器。</p>
+<p>通过命令或脚本复制、同步和挂载。</p>
+<p>适合定期批量处理，需要熟悉命令与选项。</p></article>
+<article>
+<h3><a href="https://support.apple.com/zh-cn/guide/mac-help/mchlp1140/mac" target="_blank" rel="noopener">Mac 访达 ↗</a></h3>
+<p>局域网共享和文件服务器。</p>
+<p>在「前往」菜单选择「连接服务器」。</p>
+<p>偶尔访问办公室的共享文件夹时，可以先试系统自带的方式。</p></article></div><small id="sources">资料核对于 2026 年 12 月 24 日。点击产品名查看官方资料。选型建议按常见用法整理，具体可用功能以所用版本为准。</small><a class="more" href="/features/#protocols">检查我的存储 →</a></section></div></main>
+<footer><div class="wrap foot"><div><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><small>为 Mac 打造 · 免费开源</small><a href="/en/compare/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a></div><div><strong>了解产品</strong><a href="/features/">功能</a><a href="/compare/">产品对比</a><a href="/security/#coverage">文件操作测试</a></div><div><strong>获取帮助</strong><a href="/docs/#start">快速开始</a><a href="/docs/#faq">常见问题</a><a href="https://github.com/dokisekai/CloudDrive/issues">反馈问题 ↗</a></div><div><strong>项目资料</strong><a href="https://github.com/dokisekai/CloudDrive">GitHub ↗</a><a href="https://github.com/dokisekai/CloudDrive/releases">历史版本 ↗</a><a href="https://github.com/dokisekai/CloudDrive/blob/main/LICENSE">AGPLv3 许可 ↗</a><a href="/privacy/">隐私政策</a><a href="/terms/">服务条款</a></div></div></footer>
+<a class="top" href="#home" aria-label="返回顶部" hidden>↑</a></body></html>

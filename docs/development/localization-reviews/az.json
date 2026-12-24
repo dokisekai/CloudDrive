@@ -1,0 +1,13 @@
+{
+  "locale": "az",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted language-specific translation, glossary and structural review. Exact 1399 shared +51 native +12 CLDR families. Native human and real GUI acceptance remain pending.",
+  "security_review": "Clarified irreversible local removal vs preserved cloud files, unmount vs removal, new password/masterkey/local Keychain, encrypted vault cannot directly mount, show completed transfer history, separate Ignore/Resume and exclusion toggle.",
+  "identical_strings_review": "Reviewed legitimate product/protocol/technical identifiers and locale-invariant words; no English-template activation.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

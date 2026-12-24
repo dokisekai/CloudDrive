@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Daeth amser y gweithrediad cysoni i ben. Gwiriwch CloudDrive cyn rhoi cynnig arall arni.";
+"Select one file in a CloudDrive mounted library." = "Dewiswch un ffeil mewn llyfrgell CloudDrive sydd wedi'i mowntio.";
+"No selected file URL." = "Ni ddarparodd Finder URL y ffeil a ddewiswyd.";
+"No selected file representation." = "Ni ddarparodd Finder y ffeil a ddewiswyd.";
+"Finder did not provide the original file location." = "Ni ddarparodd Finder leoliad gwreiddiol y ffeil.";
+"The selected item is not in a CloudDrive library." = "Nid yw'r eitem a ddewiswyd mewn llyfrgell CloudDrive.";
+"CloudDrive service unavailable." = "Nid yw gwasanaeth CloudDrive ar gael.";
+"Provider connection interrupted." = "Amharwyd ar y cysylltiad â'r darparwr ffeiliau.";
+"Provider connection closed." = "Mae'r cysylltiad â'r darparwr ffeiliau wedi cau.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Daeth amser y weithred cysoni i ben. Gwiriwch CloudDrive cyn rhoi cynnig arall arni.";
+"Toggle CloudDrive Sync" = "Newid cyflwr eithrio rhag cysoni CloudDrive";

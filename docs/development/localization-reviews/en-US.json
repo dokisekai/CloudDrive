@@ -1,0 +1,12 @@
+{
+  "locale": "en-US",
+  "approved_for_candidate": true,
+  "translation_review": "Independent contextual regional English review of all shared and native labels, including Apple platform terminology.",
+  "security_review": "Existing security semantics retained; regional terminology reviewed without changing identifiers, protection predicates, or warning actions. Human native review not represented as completed.",
+  "identical_strings_review": "Reviewed identical product terms and region-neutral wording; unchanged meaning intentional, not untranslated scaffold.",
+  "native_ui_review": "Pending actual build 50 verification; no claim of completed regional Finder visual acceptance.",
+  "reviewer_kind": "AI contextual review plus automated structural validation",
+  "upstream_delta_review": "64 additional upstream UI entries extracted on 2026-12-24; Chinese and English regional candidate wording checked structurally; compiled/native UI acceptance pending.",
+  "native_keys": 51,
+  "upstream_native_delta_review": "Finder Ignore Sync and Resume Sync are separate actions; legacy Quick Action label now explicitly toggles sync exclusion (not entire CloudDrive sync). Native resources updated; real UI acceptance pending."
+}

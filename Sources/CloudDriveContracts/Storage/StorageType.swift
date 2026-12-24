@@ -5,6 +5,7 @@ public enum StorageType: String, Codable, CaseIterable, Identifiable, Sendable {
     case s3 = "s3"
     case smb = "smb"
     case ftp = "ftp"
+    case nfs = "nfs"
     case pan123 = "pan123"
     case local = "local"
     case baidupan = "baidupan"
@@ -13,7 +14,7 @@ public enum StorageType: String, Codable, CaseIterable, Identifiable, Sendable {
     
     public var isAvailable: Bool {
         switch self {
-        case .webdav, .baidupan: return true
+        case .webdav, .s3, .smb, .ftp, .nfs: return true
         default: return false
         }
     }
@@ -24,6 +25,7 @@ public enum StorageType: String, Codable, CaseIterable, Identifiable, Sendable {
         case .s3: return "Amazon S3 / 对象存储"
         case .smb: return "SMB / Windows 共享"
         case .ftp: return "FTP / FTPS"
+        case .nfs: return "NFS"
         case .pan123: return "123云盘"
         case .local: return "本地文件夹"
         case .baidupan: return "百度网盘"
@@ -36,6 +38,7 @@ public enum StorageType: String, Codable, CaseIterable, Identifiable, Sendable {
         case .s3: return "externaldrive.connected.to.line.below"
         case .smb: return "server.rack"
         case .ftp: return "arrow.up.arrow.down.square"
+        case .nfs: return "externaldrive.connected.to.line.below"
         case .pan123: return "cloud.fill"
         case .local: return "folder.fill"
         case .baidupan: return "icloud.fill"
@@ -48,6 +51,7 @@ public enum StorageType: String, Codable, CaseIterable, Identifiable, Sendable {
         case .s3: return 443
         case .smb: return 445
         case .ftp: return 21
+        case .nfs: return 2049
         case .pan123: return 443
         case .local: return 0
         case .baidupan: return 443

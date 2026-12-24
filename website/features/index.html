@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从连接到同步。 · CloudDrive</title><meta name="description" content="先确认你的存储怎么连，再看看文件如何在 Mac 和云端之间更新。">
+<link rel="canonical" href="https://clouddrive.aabg.net/features/"><link rel="alternate" hreflang="zh-CN" href="https://clouddrive.aabg.net/features/"><link rel="alternate" hreflang="en" href="https://clouddrive.aabg.net/en/features/"><link rel="alternate" hreflang="x-default" href="https://clouddrive.aabg.net/features/">
+<meta property="og:image" content="https://clouddrive.aabg.net/share.png"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/style.css?v=20261224-lang1"><script defer src="/site.js?v=20261224-lang1"></script>
+</head><body id="home" class="features"><a class="skip" href="#main">跳到正文</a>
+<div class="bar"><nav class="wrap" aria-label="主导航"><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><div id="links"><a href="/">首页</a><a href="/features/" aria-current="page">功能</a><a href="/security/">安全</a><a href="/compare/">产品对比</a><a href="/docs/">帮助</a></div><div class="nav-actions"><a href="/en/features/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a><a href="/download/" class="cta compact">下载</a><button id="menu" aria-expanded="false" aria-controls="links" hidden>菜单</button></div></nav></div>
+<main id="main">
+<header class="intro">
+<div class="wrap"><b>功能</b>
+<h1>从连接到同步。</h1>
+<p>先确认你的存储怎么连，再看看文件如何在 Mac 和云端之间更新。</p>
+<div class="jump"><a href="#protocols">连接存储</a><a href="#finder">访达</a><a href="#vault">加密演示</a><a href="#space">空间</a><a href="#sync">同步</a><a href="#manage">管理</a></div></div></header>
+<div class="wrap content">
+<section id="protocols">
+<h2>手上有哪些连接信息？</h2>
+<p>有网盘地址先看 WebDAV，有共享名称先看 SMB。点击名称查看需要准备的资料。</p>
+<div class="protocol">
+<div class="choices"><a href="#webdav"><img src="/icons/globe.png" width="28" height="28" alt="">WebDAV</a><a href="#s3"><img src="/icons/database.png" width="28" height="28" alt="">S3</a><a href="#smb"><img src="/icons/network.png" width="28" height="28" alt="">SMB</a><a href="#ftp"><img src="/icons/server.png" width="28" height="28" alt="">FTP</a><a href="#ftps"><img src="/icons/shield-check.png" width="28" height="28" alt="">FTPS</a><a href="#nfsv3"><img src="/icons/hard-drive.png" width="28" height="28" alt="">NFSv3</a></div><div>
+<article id="webdav">
+<h3>我有网盘服务地址</h3>
+<p>适合 Nextcloud、NAS 或通过 Alist 提供的 WebDAV 目录。</p><strong>需要准备</strong>
+<p>完整服务地址、账号与密码。优先选择 HTTPS，普通网页登录地址可能无法使用。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article>
+<article id="s3">
+<h3>我有存储桶</h3>
+<p>适合 Amazon S3 或 MinIO 等兼容服务，可限定项目目录。</p><strong>需要准备</strong>
+<p>准备端点、区域、桶名和访问密钥。核对写入权限、寻址方式和服务费用。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article>
+<article id="smb">
+<h3>我有 NAS 共享</h3>
+<p>适合使用 SMB 2 或 3 的家庭和工作室共享。</p><strong>需要准备</strong>
+<p>准备主机、共享名、账号和专用子目录。共享名与文件夹路径分开填写。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article>
+<article id="ftp">
+<h3>我有内网文件服务器</h3>
+<p>用于可信内网或安全隧道。FTP 会明文传输账号与数据。</p><strong>需要准备</strong>
+<p>填写主机、端口、账号和远端目录。服务端支持加密时优先选显式 FTPS。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article>
+<article id="ftps">
+<h3>服务器支持显式 FTPS</h3>
+<p>在 FTP 连接中开启「FTPS（加密传输）」。这与 SFTP 是两种连接方式。</p><strong>需要准备</strong>
+<p>确认端口与证书。私有证书只用于当前连接，仍需匹配服务器名称。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article>
+<article id="nfsv3">
+<h3>管理员给了 NFS 导出路径</h3>
+<p>用于可信内网或安全隧道中的 NFSv3 服务器。</p><strong>需要准备</strong>
+<p>向管理员索取主机、导出目录、子目录和允许使用的用户编号与组编号。</p><a class="more" href="/docs/#connect">在 Mac 上添加网盘 →</a></article></div></div><p class="note">除了 WebDAV，其他方式还需要通过额外校验。SMB、FTP、FTPS 和 NFSv3 需要专用子目录和同一存储中的独立工作目录，只有遵循相同写入规则的客户端才能写入。请先向管理员确认，不要直接选共享根目录。</p>
+<details><summary>只有第三方网盘账号，能用吗？</summary>
+<p>先向服务商确认是否提供 WebDAV。百度网盘直连已停用。若版本中出现 OneDrive、Dropbox 或 Google Drive 的授权验证，当前用于授权及驱动能力验证，尚未开放全部正式加密库操作。</p></details>
+<details><summary>已经有普通文件夹，能原样挂载吗？</summary>
+<p>请以你安装的版本实际提供的入口为准。这里介绍的是加密库流程。新建库不会自动加密原目录，建议先复制样本验证。</p></details></section>
+<section id="finder">
+<h2>文件在访达里，连接在应用里。</h2>
+<div class="cards">
+<article><img src="/icons/monitor.png" width="28" height="28" alt="">
+<h3>在访达编辑</h3>
+<p>挂载后，在访达侧栏「位置」找到加密库。像平时一样新建、导入、修改、复制、重命名、移动和删除文件。</p></article>
+<article><img src="/icons/folder-open.png" width="28" height="28" alt="">
+<h3>在应用里查看</h3>
+<p>「文件查看」默认只读。可以搜索当前目录、调整排列、切换列表与图标、刷新目录。编辑请回访达。</p></article>
+<article><img src="/icons/settings-2.png" width="28" height="28" alt="">
+<h3>管理多个网盘</h3>
+<p>在「网盘管理」搜索连接、修改别名或编辑连接信息。库的显示别名在下次挂载后更新到访达，云端目录名称不变。</p></article></div></section>
+<section id="vault">
+<h2>加密库如何保护文件？</h2>
+<div class="vault">
+<div class="art"><img src="/logo-512.png" loading="lazy" alt="加密云盘" width="512" height="512"><code aria-live="polite">建筑手稿.pdf</code><small>文件名示意</small></div><div><b>Cryptomator 加密库</b>
+<h3>你看到文件名，<br>云端保存密文。</h3>
+<p>把文件放进已解锁的加密库，CloudDrive 在 Mac 上加密文件名和内容，再上传到你的存储空间。</p>
+<div class="switch" hidden><button aria-pressed="true">在访达里</button><button aria-pressed="false">在云端</button></div><noscript>云端名称示例　Y6w3Ftq8…kPM=.c9r</noscript><small>库外原件不会自动加密。本机下载的内容也需要妥善保护。</small><a class="more" href="/security/#privacy">了解保护范围 →</a></div></div>
+
+<details><summary>继续使用原来的库</summary>
+<p>先备份，核对格式与密码。该项目支持打开兼容的 Cryptomator Format 7 和 8。<a class="more" href="/docs/#open-vault">如何载入 →</a></p></details>
+<details><summary>建立新的私密空间</summary>
+<p>新建使用 Format 8。先复制一份样本，确认上传并能再次打开后再分批迁移。<a class="more" href="/docs/#new-vault">如何新建 →</a></p></details>
+<details><summary>修改加密库密码</summary>
+<p>在加密库菜单选择「修改密码」，验证原密码再设置新密码。已有文件无需逐个重新加密。完成前不要关闭应用，其他设备之后也要用新密码。</p></details></section>
+<section id="space">
+<h2>哪些文件需要留在 Mac？</h2>
+<p>先浏览目录，应用读取内容时再下载。预览也可能触发下载。到设置的「存储空间」查看磁盘使用情况。</p><a class="more" href="/docs/#offline">准备离线文件 →</a>　<a class="more" href="/docs/#free-space">移除本地下载 →</a></section>
+<section id="sync">
+<h2>从一次保存，跟到上传完成。</h2>
+<div class="cards">
+<article><img src="/icons/folder-sync.png" width="28" height="28" alt="">
+<h3>双向同步</h3>
+<p>联网后继续处理等待中的修改。另一台设备可能需要一段时间才能看到变化，换设备前先确认传输结果。</p></article>
+<article><img src="/icons/sliders-horizontal.png" width="28" height="28" alt="">
+<h3>选择同步范围</h3>
+<p>设置全局或单个加密库的忽略规则。匹配项仍可在访达编辑，但只留在本机。</p></article>
+<article><img src="/icons/refresh-cw.png" width="28" height="28" alt="">
+<h3>调整传输</h3>
+<p>WebDAV 可分别设置同时上传和下载的文件数。不同文件可并行处理，同一文件的修改按顺序处理。</p></article></div><a class="more" href="/docs/#transfers">查看上传、重试与冲突 →</a></section>
+<section id="manage">
+<h2>让日常管理更顺手。</h2>
+<details><summary>网盘改了地址，在哪里更新？</summary>
+<p>在「网盘管理」里找到连接，选择「编辑连接信息」，修改后重新验证并保存。只想换个容易识别的名称时，选择「修改别名」。</p></details>
+<details><summary>常用的库能在启动时自动打开吗？</summary>
+<p>在设置的「通用」中启用启动时自动挂载已标记的库。还可以设置主窗口、菜单栏、通知和卸载前确认。</p></details>
+<details><summary>一个任务里有很多文件，怎样找到失败的那一份？</summary>
+<p>从库菜单点「查看传输与异常」。展开任务，查看本次登记的子项，或切换到逐项显示。先排除连接或权限问题，再重试失败的项目。</p></details>
+</section></div></main>
+<footer><div class="wrap foot"><div><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><small>为 Mac 打造 · 免费开源</small><a href="/en/features/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a></div><div><strong>了解产品</strong><a href="/features/">功能</a><a href="/compare/">产品对比</a><a href="/security/#coverage">文件操作测试</a></div><div><strong>获取帮助</strong><a href="/docs/#start">快速开始</a><a href="/docs/#faq">常见问题</a><a href="https://github.com/dokisekai/CloudDrive/issues">反馈问题 ↗</a></div><div><strong>项目资料</strong><a href="https://github.com/dokisekai/CloudDrive">GitHub ↗</a><a href="https://github.com/dokisekai/CloudDrive/releases">历史版本 ↗</a><a href="https://github.com/dokisekai/CloudDrive/blob/main/LICENSE">AGPLv3 许可 ↗</a><a href="/privacy/">隐私政策</a><a href="/terms/">服务条款</a></div></div></footer>
+<a class="top" href="#home" aria-label="返回顶部" hidden>↑</a></body></html>

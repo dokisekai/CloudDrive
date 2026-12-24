@@ -1,0 +1,20 @@
+// Lithuanian contextual localization draft. Not release-approved.
+"Keep Downloaded" = "Išsaugoti atsisiųstą kopiją";
+"Stop Keeping Downloaded" = "Nebesaugoti atsisiųstos kopijos";
+"Excluded from Sync" = "Nesinchronizuojama";
+"Warning" = "Įspėjimas";
+"Waiting to Upload" = "Laukiama įkėlimo";
+"Move in progress" = "Perkeliama";
+"Wait for remote confirmation before making changes." = "Prieš atlikdami pakeitimus palaukite, kol nuotolinė saugykla patvirtins operaciją.";
+"Protected vault file" = "Apsaugotas seifo failas";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Šis elementas yra „Cryptomator“ seifo struktūros dalis ir jo negalima ištrinti naudojant „Finder“.";
+"Close" = "Uždaryti";
+"Use the Ignore Sync action" = "Naudokite veiksmą „Nesinchronizuoti“";
+"Exclusion must not delete the remote file." = "Nesinchronizuojant failo, jo negalima ištrinti nuotolinėje saugykloje.";
+"Permanently delete cloud files" = "Ištrinti debesijos failus visam laikui";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "„CloudDrive“ ištrina šiuos failus visam laikui; jų nebus galima atkurti iš šiukšlinės.";
+"Delete Permanently" = "Ištrinti visam laikui";
+"Cancel" = "Atšaukti";
+"Ignore Sync" = "Nesinchronizuoti";
+"Resume Sync" = "Tęsti sinchronizavimą";
+"quick_sync_toggle_unavailable" = "Šiuo metu negalima pakeisti šio elemento sinchronizavimo išimties. Patikrinkite bendrąsias išimčių taisykles ir perdavimo būseną arba programoje „Finder“ pasirinkite veiksmą „%1$@“ arba „%2$@“.";

@@ -1,0 +1,335 @@
+{
+  "scope": "30 planned core locales plus en and zh-Hans compatibility directories; comparative contextual AI editorial review, not independent human native or installed UI approval. Identical regional resource values reviewed via comparison, not separately rewritten.",
+  "baselineCommit": "3b8a65a77f6abec214f9c4b13d41c40c76d8dd47",
+  "reviewedSharedValues": 44768,
+  "reviewedNativeEntries": 1632,
+  "reviewedPluralFamilies": 384,
+  "actualChangedValues": {
+    "shared": 2109,
+    "native": 366,
+    "pluralVariants": 40
+  },
+  "perLocale": {
+    "zh-CN": {
+      "shared": 58,
+      "native": 9,
+      "pluralVariants": 0
+    },
+    "zh-TW": {
+      "shared": 133,
+      "native": 9,
+      "pluralVariants": 0
+    },
+    "zh-HK": {
+      "shared": 135,
+      "native": 9,
+      "pluralVariants": 0
+    },
+    "en-US": {
+      "shared": 79,
+      "native": 16,
+      "pluralVariants": 0
+    },
+    "en-GB": {
+      "shared": 79,
+      "native": 16,
+      "pluralVariants": 0
+    },
+    "ja": {
+      "shared": 116,
+      "native": 20,
+      "pluralVariants": 0
+    },
+    "ko": {
+      "shared": 68,
+      "native": 12,
+      "pluralVariants": 0
+    },
+    "de": {
+      "shared": 64,
+      "native": 12,
+      "pluralVariants": 0
+    },
+    "fr": {
+      "shared": 46,
+      "native": 12,
+      "pluralVariants": 0
+    },
+    "it": {
+      "shared": 49,
+      "native": 4,
+      "pluralVariants": 1
+    },
+    "es-ES": {
+      "shared": 43,
+      "native": 8,
+      "pluralVariants": 0
+    },
+    "es-419": {
+      "shared": 49,
+      "native": 10,
+      "pluralVariants": 3
+    },
+    "pt-PT": {
+      "shared": 46,
+      "native": 16,
+      "pluralVariants": 0
+    },
+    "pt-BR": {
+      "shared": 43,
+      "native": 19,
+      "pluralVariants": 0
+    },
+    "ru": {
+      "shared": 120,
+      "native": 9,
+      "pluralVariants": 0
+    },
+    "ar": {
+      "shared": 82,
+      "native": 19,
+      "pluralVariants": 0
+    },
+    "hi": {
+      "shared": 69,
+      "native": 7,
+      "pluralVariants": 2
+    },
+    "id": {
+      "shared": 33,
+      "native": 14,
+      "pluralVariants": 0
+    },
+    "ms": {
+      "shared": 71,
+      "native": 14,
+      "pluralVariants": 0
+    },
+    "vi": {
+      "shared": 30,
+      "native": 11,
+      "pluralVariants": 1
+    },
+    "th": {
+      "shared": 26,
+      "native": 7,
+      "pluralVariants": 1
+    },
+    "fil": {
+      "shared": 89,
+      "native": 9,
+      "pluralVariants": 22
+    },
+    "tr": {
+      "shared": 59,
+      "native": 17,
+      "pluralVariants": 0
+    },
+    "nl": {
+      "shared": 78,
+      "native": 6,
+      "pluralVariants": 2
+    },
+    "pl": {
+      "shared": 65,
+      "native": 6,
+      "pluralVariants": 0
+    },
+    "uk": {
+      "shared": 46,
+      "native": 9,
+      "pluralVariants": 6
+    },
+    "fa": {
+      "shared": 27,
+      "native": 19,
+      "pluralVariants": 0
+    },
+    "bn": {
+      "shared": 71,
+      "native": 11,
+      "pluralVariants": 2
+    },
+    "ur": {
+      "shared": 58,
+      "native": 7,
+      "pluralVariants": 0
+    },
+    "he": {
+      "shared": 38,
+      "native": 12,
+      "pluralVariants": 0
+    },
+    "en": {
+      "shared": 81,
+      "native": 8,
+      "pluralVariants": 0
+    },
+    "zh-Hans": {
+      "shared": 58,
+      "native": 9,
+      "pluralVariants": 0
+    }
+  },
+  "explicitReconciliations": [
+    {
+      "locale": "de",
+      "key": "vault_mode_direct_desc",
+      "chosen": "cross-core-de.json",
+      "reason": "Explicit semantic reconciliation: client-side encryption vs overhead; one directory level up vs root."
+    },
+    {
+      "locale": "ru",
+      "key": "vault_mode_direct_desc",
+      "chosen": "cross-core-de.json",
+      "reason": "Explicit semantic reconciliation: client-side encryption vs overhead; one directory level up vs root."
+    },
+    {
+      "locale": "bn",
+      "key": "picker_up_tooltip",
+      "chosen": "hi-bn-ur-shared.json",
+      "reason": "Explicit semantic reconciliation: client-side encryption vs overhead; one directory level up vs root."
+    },
+    {
+      "locale": "bn",
+      "key": "ui.go_to_parent_folder.9809487a44",
+      "chosen": "hi-bn-ur-shared.json",
+      "reason": "Explicit semantic reconciliation: client-side encryption vs overhead; one directory level up vs root."
+    },
+    {
+      "locale": "en",
+      "key": "ui.dismiss.0a9e4cffb0",
+      "chosen": "root contextual verification",
+      "reason": "Action removes local queue/verification record, not simply closes a notice."
+    },
+    {
+      "locale": "en",
+      "key": "vault_mode_direct_desc",
+      "chosen": "root contextual verification",
+      "reason": "Direct mode does not perform CloudDrive client-side encryption; no claim about transport/server encryption."
+    },
+    {
+      "locale": "en",
+      "key": "ui.automatic_retry_backoff.4285b7b1bf",
+      "chosen": "root contextual verification",
+      "reason": "Backoff means increasing delay, not a fixed timeout."
+    },
+    {
+      "locale": "en",
+      "key": "ui.server_rate_limit_backing_off.c494fea4ac",
+      "chosen": "root contextual verification",
+      "reason": "Explicit backoff when rate-limited."
+    },
+    {
+      "locale": "en-US",
+      "key": "ui.dismiss.0a9e4cffb0",
+      "chosen": "root contextual verification",
+      "reason": "Action removes local queue/verification record, not simply closes a notice."
+    },
+    {
+      "locale": "en-US",
+      "key": "vault_mode_direct_desc",
+      "chosen": "root contextual verification",
+      "reason": "Direct mode does not perform CloudDrive client-side encryption; no claim about transport/server encryption."
+    },
+    {
+      "locale": "en-US",
+      "key": "ui.automatic_retry_backoff.4285b7b1bf",
+      "chosen": "root contextual verification",
+      "reason": "Backoff means increasing delay, not a fixed timeout."
+    },
+    {
+      "locale": "en-US",
+      "key": "ui.server_rate_limit_backing_off.c494fea4ac",
+      "chosen": "root contextual verification",
+      "reason": "Explicit backoff when rate-limited."
+    },
+    {
+      "locale": "en-GB",
+      "key": "ui.dismiss.0a9e4cffb0",
+      "chosen": "root contextual verification",
+      "reason": "Action removes local queue/verification record, not simply closes a notice."
+    },
+    {
+      "locale": "en-GB",
+      "key": "vault_mode_direct_desc",
+      "chosen": "root contextual verification",
+      "reason": "Direct mode does not perform CloudDrive client-side encryption; no claim about transport/server encryption."
+    },
+    {
+      "locale": "en-GB",
+      "key": "ui.automatic_retry_backoff.4285b7b1bf",
+      "chosen": "root contextual verification",
+      "reason": "Backoff means increasing delay, not a fixed timeout."
+    },
+    {
+      "locale": "en-GB",
+      "key": "ui.server_rate_limit_backing_off.c494fea4ac",
+      "chosen": "root contextual verification",
+      "reason": "Explicit backoff when rate-limited."
+    },
+    {
+      "locale": "pt-BR",
+      "key": "ui.dismiss.0a9e4cffb0",
+      "chosen": "root contextual verification",
+      "reason": "Actual action removes local task record."
+    },
+    {
+      "locale": "pt-PT",
+      "key": "ui.dismiss.0a9e4cffb0",
+      "chosen": "root contextual verification",
+      "reason": "Actual action removes local task record."
+    },
+    {
+      "locale": "zh-HK",
+      "key": "ui.deletion_blocked_remote_folder_contains_items_outsid.1b95f58102",
+      "chosen": "root contextual verification",
+      "reason": "Warning references the revised actual local record action."
+    },
+    {
+      "locale": "zh-HK",
+      "key": "ui.deletion_blocked_remote_folder_contains_items_outsid.d11b4fdbc1",
+      "chosen": "root contextual verification",
+      "reason": "Warning references the revised actual local record action."
+    },
+    {
+      "locale": "ar",
+      "key": "ui.automatic_retry_backoff.4285b7b1bf",
+      "chosen": "root contextual verification",
+      "reason": "Second reviewer confirmed explicit increasing backoff."
+    },
+    {
+      "locale": "ar",
+      "key": "ui.server_rate_limit_backing_off.c494fea4ac",
+      "chosen": "root contextual verification",
+      "reason": "Second reviewer confirmed increasing retry delay."
+    }
+  ],
+  "verification": {
+    "source": "pass, 9 tests plus package-only skipped",
+    "dualArchitectureQualificationBuild": "pass, not signed or installed",
+    "builtAppExtensionResourceTests": "10/10",
+    "foundationLocaleCatalogs": 82,
+    "foundationPluralRenderings": 8856,
+    "macOSCoreTextStrings": 121180,
+    "macOSCoreTextGlyphs": 4190460,
+    "macOSActualFontCount": 23,
+    "unresolvedVisibleGlyphFlags": 0,
+    "widthMeasuredLabels": 73636,
+    "widthExpansionRiskFlags": 7925,
+    "previousFullSameBusinessSourceRegression": "193/193 default, 196/196 timeline at 3b8a65a7; this patch changes no business code. Full localization revalidation passed."
+  },
+  "releaseGatesPending": [
+    "Independent native-speaking human editorial acceptance",
+    "Real signed installed App and macOS Finder graphical/RTL/text-fit validation",
+    "Production OAuth configuration and signing/notarization"
+  ],
+  "examples": [
+    "Clarify removal of a local verification/task record vs cloud file deletion.",
+    "Distinguish parent directory from root and same-vault file operations from other storage.",
+    "Reveal hidden history rather than imply recovery of deleted files.",
+    "Native Finder action naming and local download-only retention, clear retry/backoff, certification and file version terminology.",
+    "Clarify client-side file encryption, direct mount not encrypted by CloudDrive; no absolute privacy guarantees.",
+    "Regional spelling and software vocabulary, with deliberate protocol/technical borrowings."
+  ]
+}

@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  CryptomatorVaultConfig.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  Cryptomator 官方标准 Format 8 配置文件 (vault.cryptomator) JWT 生成与解析

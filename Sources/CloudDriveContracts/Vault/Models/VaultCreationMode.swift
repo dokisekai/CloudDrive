@@ -2,7 +2,7 @@
 //  VaultCreationMode.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  保险库创建模式枚举

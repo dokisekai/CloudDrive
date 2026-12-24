@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "სინქრონიზაციის ოპერაცია დროულად არ დასრულდა. ხელახლა ცდამდე შეამოწმეთ CloudDrive.";
+"Select one file in a CloudDrive mounted library." = "აირჩიეთ ერთი ფაილი CloudDrive-ის მიერთებულ ბიბლიოთეკაში.";
+"No selected file URL." = "Finder-მა არჩეული ფაილის URL არ მოგვაწოდა.";
+"No selected file representation." = "Finder-მა არჩეული ფაილი არ მოგვაწოდა.";
+"Finder did not provide the original file location." = "Finder-მა ფაილის თავდაპირველი მდებარეობა არ მოგვაწოდა.";
+"The selected item is not in a CloudDrive library." = "არჩეული ელემენტი CloudDrive-ის ბიბლიოთეკაში არ არის.";
+"CloudDrive service unavailable." = "CloudDrive-ის სერვისი მიუწვდომელია.";
+"Provider connection interrupted." = "ფაილების მომწოდებელთან კავშირი შეწყდა.";
+"Provider connection closed." = "ფაილების მომწოდებელთან კავშირი დაიხურა.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "სინქრონიზაციის მოქმედება დროულად არ დასრულდა. ხელახლა ცდამდე შეამოწმეთ CloudDrive.";
+"Toggle CloudDrive Sync" = "CloudDrive-ის სინქრონიზაციიდან გამორიცხვის გადართვა";

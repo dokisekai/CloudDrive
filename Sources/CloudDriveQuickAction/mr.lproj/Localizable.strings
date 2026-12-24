@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "समक्रमण क्रियेचा प्रतिसाद वेळेत मिळाला नाही. पुन्हा प्रयत्न करण्यापूर्वी CloudDrive तपासा.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive च्या जोडलेल्या संग्रहातील एक फाइल निवडा.";
+"No selected file URL." = "Finder ने निवडलेल्या फाइलची URL दिली नाही.";
+"No selected file representation." = "Finder ने निवडलेली फाइल दिली नाही.";
+"Finder did not provide the original file location." = "Finder ने फाइलचे मूळ स्थान दिले नाही.";
+"The selected item is not in a CloudDrive library." = "निवडलेला घटक CloudDrive संग्रहात नाही.";
+"CloudDrive service unavailable." = "CloudDrive सेवा उपलब्ध नाही.";
+"Provider connection interrupted." = "फाइल पुरवठादाराशी जोडणी खंडित झाली.";
+"Provider connection closed." = "फाइल पुरवठादाराशी जोडणी बंद झाली.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "समक्रमण क्रियेचा प्रतिसाद वेळेत मिळाला नाही. पुन्हा प्रयत्न करण्यापूर्वी CloudDrive तपासा.";
+"Toggle CloudDrive Sync" = "CloudDrive समक्रमणातून वगळणे चालू किंवा बंद करा";

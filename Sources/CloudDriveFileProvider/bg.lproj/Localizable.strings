@@ -1,0 +1,20 @@
+// Bulgarian contextual localization draft. Not release-approved.
+"Keep Downloaded" = "Запази изтеглено";
+"Stop Keeping Downloaded" = "Спри запазването на изтегленото";
+"Excluded from Sync" = "Изключено от синхронизиране";
+"Warning" = "Предупреждение";
+"Waiting to Upload" = "Изчаква качване";
+"Move in progress" = "Преместването е в ход";
+"Wait for remote confirmation before making changes." = "Изчакайте потвърждение от отдалеченото хранилище, преди да правите промени.";
+"Protected vault file" = "Защитен файл на трезора";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Този елемент е част от структурата на трезора на Cryptomator и не може да бъде изтрит във Finder.";
+"Close" = "Затвори";
+"Use the Ignore Sync action" = "Използвайте действието „Изключи от синхронизиране“";
+"Exclusion must not delete the remote file." = "Изключването от синхронизиране не трябва да води до изтриване на файла в отдалеченото хранилище.";
+"Permanently delete cloud files" = "Окончателно изтриване на файлове в облака";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive изтрива тези файлове окончателно; няма кошче, от което да ги възстановите.";
+"Delete Permanently" = "Изтрий окончателно";
+"Cancel" = "Отказ";
+"Ignore Sync" = "Изключи от синхронизиране";
+"Resume Sync" = "Възобнови синхронизирането";
+"quick_sync_toggle_unavailable" = "В момента настройката за изключване на този елемент от синхронизиране не може да се промени. Проверете глобалните правила за изключване и състоянието на прехвърлянето или използвайте действието „%1$@“ или „%2$@“ във Finder.";

@@ -8,19 +8,34 @@ struct PendingContentStager {
     let vaultId: String
 
     func stage(_ source: URL, filename: String) throws -> URL {
-        let destination = try destination(filename: filename)
         try Task.checkCancellation()
+        // System URL must be an actual regular file, never a directory or a
+        // symbolic link that could point outside the selected vault.
+        let attributes = try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+        guard attributes.isRegularFile == true, attributes.isSymbolicLink == false else {
+            throw CocoaError(.featureUnsupported)
+        }
+        let destination = try destination(filename: filename)
+        var published = false
+        defer { if !published { try? FileManager.default.removeItem(at: destination) } }
         if copyfile(source.path, destination.path, nil, copyfile_flags_t(COPYFILE_CLONE)) != 0 {
             try FileManager.default.copyItem(at: source, to: destination)
         }
         try makeDurable(destination)
+        try Task.checkCancellation()
+        published = true
         return destination
     }
 
     func stageEmpty(filename: String) throws -> URL {
+        try Task.checkCancellation()
         let destination = try destination(filename: filename)
+        var published = false
+        defer { if !published { try? FileManager.default.removeItem(at: destination) } }
         try Data().write(to: destination)
         try makeDurable(destination)
+        try Task.checkCancellation()
+        published = true
         return destination
     }
 

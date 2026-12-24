@@ -2,7 +2,7 @@
 //  SyncService.swift
 //  CloudDriveSync
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  同步子系统统一门面服务

@@ -11,7 +11,7 @@ extension FileProviderExtension {
         
         unlockTask = Task {
             guard vault.isStorageEnabled else {
-                throw StorageError.notSupported("Only WebDAV is enabled")
+                throw StorageError.notSupported(vault.storageType == .baidupan ? "Baidu Pan direct access disabled due to API rate limits. Use WebDAV." : "Only WebDAV is enabled")
             }
             let targetVault = vault
             
@@ -22,7 +22,12 @@ extension FileProviderExtension {
                 if case .baidupan(let panConfig) = targetVault.storageConfig {
                     let tokenStore = BaiduPanTokenStore()
                     tokenStore.cloneCredentials(from: "default", to: targetVault.id)
-                    if !panConfig.accessToken.isEmpty {
+                    // 防陈旧 token 覆盖（对齐 BaiduPanAPIClient.init L57-77 的 ownUsableRecord 守卫）：
+                    // panConfig 里的 accessToken 是 vault 配置持久化的快照，可能早于主 App 刷新轮换。
+                    // refresh_token 一次性消耗，用旧值覆盖刷新后的新 token 必然 invalid_grant → 强制重扫码。
+                    // 故仅当克隆 default 后本 vault 仍无可用凭据时，才回退用 panConfig 快照。
+                    if !panConfig.accessToken.isEmpty,
+                       tokenStore.ownUsableRecordPublic(targetVault.id) == nil {
                         try? tokenStore.saveAuthorized(
                             vaultID: targetVault.id,
                             appID: panConfig.appID,
@@ -62,6 +67,9 @@ extension FileProviderExtension {
                 }
                 await VaultIgnoreManager.shared.loadIgnoreRules(vaultId: targetVault.id, vfs: self.vfs)
                 self.syncManager.recoverQueueOnUnlock()
+                _ = self.syncManager.autoHealConsistencyIfNeeded()
+                self.resumeRetentionDelivery()
+                await EnumeratorSignaler.shared.signalAuthResolved(for: self.domain)
                 await EnumeratorSignaler.shared.signalImmediately(for: self.domain)
                 return
             }
@@ -92,6 +100,9 @@ extension FileProviderExtension {
                 }
                 await VaultIgnoreManager.shared.loadIgnoreRules(vaultId: targetVault.id, vfs: self.vfs)
                 self.syncManager.recoverQueueOnUnlock()
+                _ = self.syncManager.autoHealConsistencyIfNeeded()
+                self.resumeRetentionDelivery()
+                await EnumeratorSignaler.shared.signalAuthResolved(for: self.domain)
                 await EnumeratorSignaler.shared.signalImmediately(for: self.domain)
                 return
             } else {

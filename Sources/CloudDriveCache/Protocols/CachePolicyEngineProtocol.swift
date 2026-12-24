@@ -2,7 +2,7 @@
 //  CachePolicyEngineProtocol.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  缓存淘汰策略引擎协议

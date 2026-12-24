@@ -5,17 +5,28 @@ import FileProvider
 import Network
 
 extension AppState {
+    // DEF-130：底层 CredentialStore.saveCredentialsToAppGroup 为 Void 出口（Security 模块 L183-187），
+    // 内部 `_ = saveStoragePassword`/`_ = saveVaultPassword` 仍丢弃 Bool——出 App 层范围，此包装器无法观测。
+    // 同族残留，建议后续在 Security 模块补 DEF-022 delete* 同型 Logger.error 出口。
     func saveCredentialsToAppGroup(vaultId: String, webdavPassword: String?, vaultPassword: String?) {
         CredentialStore.shared.saveCredentialsToAppGroup(vaultId: vaultId,
             storagePassword: webdavPassword, vaultPassword: vaultPassword)
     }
 
+    // DEF-130：捕获 Bool 返回值，失败时 Logger.error（fail-open→可观测）。
+    // UI 感知通道=Logger.error→Logs 窗口（LogWindowController）。覆盖所有经此包装器的裸调点。
     func saveWebDAVPassword(_ password: String, for vaultId: String) {
-        CredentialStore.shared.saveStoragePassword(password, for: vaultId)
+        if !CredentialStore.shared.saveStoragePassword(password, for: vaultId) {
+            Logger.shared.error(.database, "AppState.saveWebDAVPassword: persist failed (vaultId=\(vaultId.prefix(8))…)")
+        }
     }
 
+    // DEF-130：捕获 Bool 返回值，失败时 Logger.error（fail-open→可观测）。
+    // UI 感知通道=Logger.error→Logs 窗口（LogWindowController）。覆盖所有经此包装器的裸调点。
     func saveVaultPassword(_ password: String, for vaultId: String) {
-        CredentialStore.shared.saveVaultPassword(password, for: vaultId)
+        if !CredentialStore.shared.saveVaultPassword(password, for: vaultId) {
+            Logger.shared.error(.database, "AppState.saveVaultPassword: persist failed (vaultId=\(vaultId.prefix(8))…)")
+        }
     }
 
     func getVaultPassword(for vaultId: String) -> String? {

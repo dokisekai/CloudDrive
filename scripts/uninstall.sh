@@ -73,7 +73,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         *)
-            echo -e "${RED}❌ 未知参数: $1${NC}"
+            echo -e "${RED} ❌ 未知参数: $1${NC}"
             echo -e "使用 $0 --help 查看支持的选项。"
             exit 1
             ;;
@@ -86,11 +86,11 @@ echo -e "   CloudDrive Complete Uninstall & Cache Cleanup"
 echo -e "==================================================${NC}"
 
 if [ "$DRY_RUN" -eq 1 ]; then
-    echo -e "${YELLOW}🔍 当前运行模式: [DRY-RUN 预览模式]，不会进行任何实际修改。${NC}\n"
+    echo -e "${YELLOW} 🔍 当前运行模式: [DRY-RUN 预览模式]，不会进行任何实际修改。${NC}\n"
 fi
 
 if [ "$KEEP_APP" -eq 1 ]; then
-    echo -e "${CYAN}ℹ️ 已开启 --keep-app: 将保留 CloudDrive.app，仅清理所有数据与缓存 (一键重置)。${NC}\n"
+    echo -e "${CYAN} ℹ️ 已开启 --keep-app: 将保留 CloudDrive.app，仅清理所有数据与缓存 (一键重置)。${NC}\n"
 fi
 
 # 安全校验函数：严禁误删系统级或非本应用目录
@@ -118,7 +118,7 @@ remove_target() {
     local desc="$2"
 
     if ! is_safe_to_delete "$target"; then
-        echo -e "   ${RED}⚠️ 安全拦截: 跳过不安全路径 $target${NC}"
+        echo -e "   ${RED} ⚠️ 安全拦截: 跳过不安全路径 $target${NC}"
         return 1
     fi
 
@@ -132,15 +132,15 @@ remove_target() {
         chflags -R noschg,nouchg "$target" 2>/dev/null || true
 
         if rm -rf "$target" 2>/dev/null; then
-            echo -e "   ${GREEN}✓ 已删除:${NC} $target ${CYAN}($desc)${NC}"
+            echo -e "   ${GREEN} ✓ 已删除:${NC} $target ${CYAN}($desc)${NC}"
             return 0
         else
             # 普通权限删除失败，尝试 sudo (若终端有权限或免密)
             if sudo -n rm -rf "$target" 2>/dev/null || ( [ -t 0 ] && sudo rm -rf "$target" 2>/dev/null ); then
-                echo -e "   ${GREEN}✓ 已通过管理员权限删除:${NC} $target ${CYAN}($desc)${NC}"
+                echo -e "   ${GREEN} ✓ 已通过管理员权限删除:${NC} $target ${CYAN}($desc)${NC}"
                 return 0
             else
-                echo -e "   ${YELLOW}⚠️ 无法直接删除 (可能需在系统设置中为终端授予完全磁盘访问权限):${NC} $target"
+                echo -e "   ${YELLOW} ⚠️ 无法直接删除 (可能需在系统设置中为终端授予完全磁盘访问权限):${NC} $target"
                 return 1
             fi
         fi
@@ -150,7 +150,7 @@ remove_target() {
 
 # 交互确认
 if [ "$FORCE" -ne 1 ] && [ "$DRY_RUN" -ne 1 ]; then
-    echo -e "${YELLOW}⚠️ 注意 / WARNING:${NC}"
+    echo -e "${YELLOW} ⚠️ 注意 / WARNING:${NC}"
     if [ "$KEEP_APP" -eq 1 ]; then
         echo -e "该操作将彻底清理 CloudDrive 的所有本地缓存、挂载磁盘、数据库、配置文件与钥匙串密码！"
         echo -e "应用程序 CloudDrive.app 本身将被保留，重置为初次安装状态。"
@@ -183,7 +183,7 @@ else
         killall -9 CloudDriveFileProvider 2>/dev/null || true
         killall -9 CloudDriveTestsRunner 2>/dev/null || true
         sleep 1
-        echo -e "   ${GREEN}✓ 相关进程已成功终止${NC}"
+        echo -e "   ${GREEN} ✓ 相关进程已成功终止${NC}"
     else
         echo -e "   ℹ️ 未检测到正在运行的 CloudDrive 进程"
     fi
@@ -206,7 +206,7 @@ else
 
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u /Applications/CloudDrive.app 2>/dev/null || true
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$HOME/Applications/CloudDrive.app" 2>/dev/null || true
-    echo -e "   ${GREEN}✓ 系统扩展与 LaunchServices 注册已注销${NC}"
+    echo -e "   ${GREEN} ✓ 系统扩展与 LaunchServices 注册已注销${NC}"
 fi
 
 # ==============================================================================
@@ -218,7 +218,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
 else
     killall -9 fileproviderd 2>/dev/null || true
     sleep 1
-    echo -e "   ${GREEN}✓ fileproviderd 已重启${NC}"
+    echo -e "   ${GREEN} ✓ fileproviderd 已重启${NC}"
 fi
 
 # ==============================================================================
@@ -241,8 +241,8 @@ fi
 # 步骤 5: 清理 App Group 共享容器 (核心缓存、VFS 数据库、保险库配置)
 # ==============================================================================
 echo -e "\n${BLUE}[5/10] 清理 App Group 共享数据与本地文件缓存...${NC}"
-# 目标：group.net.aabg.CloudDrive (严禁匹配 group.com.apple.iCloudDrive!)
-GROUP_DIR="$HOME/Library/Group Containers/group.net.aabg.CloudDrive"
+# 目标：5M96Q46T25.group.net.aabg.CloudDrive (严禁匹配 group.com.apple.iCloudDrive!)
+GROUP_DIR="$HOME/Library/Group Containers/5M96Q46T25.group.net.aabg.CloudDrive"
 remove_target "$GROUP_DIR" "App Group 核心数据 (.CloudDrive, Cache, VFS 数据库, 缩略图)"
 
 # ==============================================================================
@@ -259,7 +259,7 @@ remove_target "$HOME/Library/Containers/net.aabg.CloudDriveUITests.xctrunner" "�
 remove_target "$HOME/Library/Application Scripts/net.aabg.CloudDrive" "主程序 Application Scripts"
 remove_target "$HOME/Library/Application Scripts/net.aabg.CloudDrive.CloudDriveFileProvider" "扩展 Application Scripts"
 remove_target "$HOME/Library/Application Scripts/net.aabg.CloudDrive.FileProvider" "扩展历史 Application Scripts"
-remove_target "$HOME/Library/Application Scripts/group.net.aabg.CloudDrive" "App Group Application Scripts"
+remove_target "$HOME/Library/Application Scripts/5M96Q46T25.group.net.aabg.CloudDrive" "App Group Application Scripts"
 remove_target "$HOME/Library/Application Scripts/net.aabg.CloudDriveUITests.xctrunner" "测试 Application Scripts"
 
 # Application Support
@@ -286,19 +286,19 @@ remove_target "$HOME/Library/WebKit/net.aabg.CloudDrive" "WebKit 存储缓存"
 remove_target "$HOME/Library/Saved Application State/net.aabg.CloudDrive.savedState" "已保存窗口状态"
 
 # Preferences 文件
-remove_target "$HOME/Library/Preferences/group.net.aabg.CloudDrive.plist" "App Group 偏好配置"
+remove_target "$HOME/Library/Preferences/5M96Q46T25.group.net.aabg.CloudDrive.plist" "App Group 偏好配置"
 remove_target "$HOME/Library/Preferences/net.aabg.CloudDrive.plist" "主程序偏好配置"
 remove_target "$HOME/Library/Preferences/net.aabg.CloudDrive.CloudDriveFileProvider.plist" "扩展偏好配置"
 remove_target "$HOME/Library/Preferences/CloudDriveTestsRunner.plist" "测试偏好配置"
 
 # Defaults 域删除
 if [ "$DRY_RUN" -eq 1 ]; then
-    echo -e "   ${YELLOW}[预览] 将重置 defaults 偏好设置域:${NC} net.aabg.CloudDrive, group.net.aabg.CloudDrive"
+    echo -e "   ${YELLOW}[预览] 将重置 defaults 偏好设置域:${NC} net.aabg.CloudDrive, 5M96Q46T25.group.net.aabg.CloudDrive"
 else
-    for domain in "net.aabg.CloudDrive" "net.aabg.CloudDrive.CloudDriveFileProvider" "net.aabg.CloudDrive.FileProvider" "group.net.aabg.CloudDrive" "net.aabg.CloudDriveUITests.xctrunner" "CloudDriveTestsRunner"; do
+    for domain in "net.aabg.CloudDrive" "net.aabg.CloudDrive.CloudDriveFileProvider" "net.aabg.CloudDrive.FileProvider" "5M96Q46T25.group.net.aabg.CloudDrive" "net.aabg.CloudDriveUITests.xctrunner" "CloudDriveTestsRunner"; do
         if defaults read "$domain" >/dev/null 2>&1; then
             defaults delete "$domain" >/dev/null 2>&1 || true
-            echo -e "   ${GREEN}✓ 已重置 defaults 偏好设置域:${NC} $domain"
+            echo -e "   ${GREEN} ✓ 已重置 defaults 偏好设置域:${NC} $domain"
         fi
     done
 fi
@@ -325,14 +325,14 @@ clean_keychain_service() {
         fi
     done
     if [ $count -gt 0 ]; then
-        echo -e "   ${GREEN}✓ 已从钥匙串移除 $count 项密码凭据 (服务: $svc)${NC}"
+        echo -e "   ${GREEN} ✓ 已从钥匙串移除 $count 项密码凭据 (服务: $svc)${NC}"
     else
         echo -e "   ℹ️ 钥匙串中未找到服务凭据: $svc"
     fi
 }
 
 clean_keychain_service "net.aabg.CloudDrive"
-clean_keychain_service "group.net.aabg.CloudDrive"
+clean_keychain_service "5M96Q46T25.group.net.aabg.CloudDrive"
 clean_keychain_service "net.aabg.CloudDrive.CloudDriveFileProvider"
 
 # 重置 TCC 隐私授权
@@ -341,7 +341,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
 else
     tccutil reset All net.aabg.CloudDrive >/dev/null 2>&1 || true
     tccutil reset All net.aabg.CloudDrive.CloudDriveFileProvider >/dev/null 2>&1 || true
-    echo -e "   ${GREEN}✓ 已重置系统 TCC 隐私权限${NC}"
+    echo -e "   ${GREEN} ✓ 已重置系统 TCC 隐私权限${NC}"
 fi
 
 # 日志清理
@@ -357,11 +357,18 @@ done
 # ==============================================================================
 echo -e "\n${BLUE}[9/10] 移除 CloudDrive.app 应用程序本体...${NC}"
 if [ "$KEEP_APP" -eq 1 ]; then
-    echo -e "   ${CYAN}⏩ 已指定 --keep-app，跳过删除应用程序本体。${NC}"
+    echo -e "   ${CYAN} ⏩ 已指定 --keep-app，跳过删除应用程序本体。${NC}"
 else
     remove_target "/Applications/CloudDrive.app" "应用程序 (/Applications)"
     remove_target "/Applications/CloudDrive 2.app" "历史重名应用 (/Applications)"
     remove_target "$HOME/Applications/CloudDrive.app" "用户目录应用程序 (~/Applications)"
+    # 清理历史残留构建目录（.CloudDrive.previous-build*）：
+    # File Provider 按 bundle ID 全局只认一个版本，残留旧构建会导致新 App
+    # 域名注册被拒（FP -2004「已安装该应用程序的更高版本」）。
+    for leftover in /Applications/.CloudDrive.previous-build*; do
+        [ -e "$leftover" ] || continue
+        remove_target "$leftover" "历史残留构建 (/Applications)"
+    done
 fi
 
 # ==============================================================================
@@ -388,7 +395,7 @@ fi
 # 最终重启 Finder，使侧边栏虚拟盘与幽灵驱动器彻底消失
 if [ "$DRY_RUN" -ne 1 ]; then
     killall Finder 2>/dev/null || true
-    echo -e "   ${GREEN}✓ Finder 已重启刷新${NC}"
+    echo -e "   ${GREEN} ✓ Finder 已重启刷新${NC}"
 fi
 
 echo -e "\n${GREEN}=================================================="

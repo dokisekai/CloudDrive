@@ -2,7 +2,7 @@
 //  FileOperationContext.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  文件操作执行上下文（依赖注入容器）

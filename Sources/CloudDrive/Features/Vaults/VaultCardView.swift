@@ -2,17 +2,22 @@
 //  VaultCardView.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
-//  单个保险库卡片组件 (现代 macOS 桌面应用设计，支持多协议与平滑交互)
+//  单个保险库卡片组件（语义化状态、显性主次操作、异步缓存统计）
 //
 
 import SwiftUI
 import AppKit
 import FileProvider
 import CloudDriveCore
+import CloudDriveContracts
+import CloudDriveCache
 import CloudDriveRecovery
+import CloudDriveSystem
+import CloudDriveSync
+import CloudDriveSupport
 
 struct VaultCardView: View {
     let vaultId: String
@@ -21,420 +26,372 @@ struct VaultCardView: View {
     let onRequestDelete: () -> Void
     var onEdit: ((VaultInfo) -> Void)? = nil
     var onChangePassword: ((VaultInfo) -> Void)? = nil
-    
+    var onOpenFileBrowser: ((VaultInfo) -> Void)? = nil
+    var onViewTransfers: ((VaultInfo) -> Void)? = nil
+    var onConsistencyCheck: ((VaultInfo) -> Void)? = nil
+
     @State private var isMounting = false
     @State private var mountErrorMessage: String?
     @State private var showingUnmountAlert = false
+    @State private var showingLegacyAuthorization = false
     @State private var isHovered = false
     @State private var copiedTooltip = false
-    
+    @State private var activeTransferCount: Int = 0
+
     private var vault: VaultInfo? {
         appState.vaults.first { $0.id == vaultId }
     }
-    
+
     var body: some View {
-        guard let vault = vault else {
-            return AnyView(EmptyView())
+        if let vault {
+            cardContent(for: vault)
+                .task(id: vault.id) {
+                    await refreshAsyncStats(for: vault)
+                }
+                .onReceive(NotificationCenter.default.publisher(for: FileProgressPublisher.transferDidUpdateNotification)) { _ in
+                    activeTransferCount = LiveTransferStore.shared.getActiveTransfers()
+                        .filter { $0.vaultId == vault.id }
+                        .count
+                }
+                .onReceive(NotificationCenter.default.publisher(for: FileProgressPublisher.transferDidCompleteNotification)) { _ in
+                    activeTransferCount = LiveTransferStore.shared.getActiveTransfers()
+                        .filter { $0.vaultId == vault.id }
+                        .count
+                }
         }
-        
+    }
+
+    @ViewBuilder
+    private func cardContent(for vault: VaultInfo) -> some View {
         let isMounted = vault.isMounted
         let endpoint = displayEndpoint(for: vault)
-        
-        return AnyView(
-            VStack(alignment: .leading, spacing: 0) {
-                // 1. 卡片主体内容区
-                VStack(alignment: .leading, spacing: 14) {
-                    // 顶部栏：协议图标 + 名称与状态徽章
-                    HStack(alignment: .top, spacing: 12) {
-                        // 协议图标徽章
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            vault.storageType.themeColor.opacity(0.18),
-                                            vault.storageType.themeColor.opacity(0.06)
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
+
+        VStack(alignment: .leading, spacing: 0) {
+            // 1. 紧凑主体信息区
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
+                    // 协议图标底座
+                    ZStack {
+                        RoundedRectangle(cornerRadius: CDRadius.sm + 2)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        vault.storageType.themeColor.opacity(0.18),
+                                        vault.storageType.themeColor.opacity(0.06)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
                                 )
-                                .frame(width: 44, height: 44)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(vault.storageType.themeColor.opacity(0.25), lineWidth: 1)
-                                )
-                            
-                            if isMounting {
-                                ProgressView()
-                                    .scaleEffect(0.7)
-                            } else {
-                                Image(systemName: vault.storageType.iconName)
-                                    .font(.system(size: 20, weight: .semibold))
-                                    .foregroundColor(vault.storageType.themeColor)
-                            }
-                        }
-                        
-                        // 标题与路径
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 8) {
-                                Text(vault.name)
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundColor(.primary)
-                                    .lineLimit(1)
-                                
-                                Spacer(minLength: 4)
-                                
-                                // 状态指示器
-                                HStack(spacing: 5) {
-                                    Circle()
-                                        .fill(isMounted ? Color.green : Color.secondary.opacity(0.4))
-                                        .frame(width: 7, height: 7)
-                                    Text(isMounted ? L("vault_status_mounted") : L("vault_status_unmounted"))
-                                        .font(.system(size: 11, weight: .semibold))
-                                }
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(isMounted ? Color.green.opacity(0.12) : Color.secondary.opacity(0.08))
-                                .foregroundColor(isMounted ? .green : .secondary)
-                                .cornerRadius(6)
-                            }
-                            
-                            // 路径 / 远端地址
-                            HStack(spacing: 5) {
-                                Image(systemName: vault.isLocal ? "internaldrive" : "link")
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.secondary.opacity(0.8))
-                                
-                                Text(endpoint)
-                                    .font(.system(size: 11, design: .monospaced))
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(1)
-                                    .truncationMode(.middle)
-                                
-                                Button {
-                                    copyPath(endpoint)
-                                } label: {
-                                    Image(systemName: copiedTooltip ? "checkmark" : "doc.on.doc")
-                                        .font(.system(size: 9))
-                                        .foregroundColor(copiedTooltip ? .green : .secondary)
-                                }
-                                .buttonStyle(.plain)
-                                .help(L("vault_card_copy_path_tooltip"))
-                            }
+                            )
+                            .frame(width: 42, height: 42)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: CDRadius.sm + 2)
+                                    .stroke(vault.storageType.themeColor.opacity(0.25), lineWidth: 1)
+                            )
+
+                        if isMounting {
+                            ProgressView()
+                                .scaleEffect(0.6)
+                        } else {
+                            Image(systemName: vault.storageType.iconName)
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundColor(vault.storageType.themeColor)
                         }
                     }
-                    
-                    // 中间标签栏 (协议类别、加密方式、自启动挂载)
-                    HStack(spacing: 6) {
-                        // 协议标签
-                        HStack(spacing: 3) {
+
+                    // 名称 + 状态
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .center, spacing: 6) {
+                            Text(vault.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(.primary)
+                                .lineLimit(1).truncationMode(.middle).help(vault.name)
+
+                            Spacer(minLength: 4)
+
+                            statusBadge(for: vault).fixedSize(horizontal: true, vertical: false)
+                        }
+
+                        HStack(spacing: 5) {
                             Text(vault.storageType.localizedName)
-                                .font(.system(size: 10, weight: .medium))
-                        }
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(vault.storageType.themeColor.opacity(0.1))
-                        .foregroundColor(vault.storageType.themeColor)
-                        .cornerRadius(4)
-                        
-                        // 加密保护标签
-                        if vault.isEncrypted {
-                            HStack(spacing: 3) {
-                                Image(systemName: "shield.fill")
-                                    .font(.system(size: 8))
-                                Text(L("badge_secure_aes"))
-                                    .font(.system(size: 10, weight: .medium))
+                            Text("·")
+                            Label(vault.isEncrypted ? L("ui.encrypted_vault.8ded8ea4ad") : L("ui.direct_mount_plaintext.486ca326b8"),
+                                  systemImage: vault.isEncrypted ? "lock.shield" : "folder")
+                                .foregroundStyle(.secondary)
+                                .layoutPriority(1)
+                            if activeTransferCount > 0 {
+                                Text("·")
+                                Text(L("ui.1_active.ad92d35478", "\(activeTransferCount)"))
+                                    .foregroundStyle(Color.accentColor)
                             }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.blue.opacity(0.1))
-                            .foregroundColor(.blue)
-                            .cornerRadius(4)
-                        } else {
-                            HStack(spacing: 3) {
-                                Image(systemName: "arrow.triangle.2.circlepath")
-                                    .font(.system(size: 8))
-                                Text(L("badge_direct_mode"))
-                                    .font(.system(size: 10, weight: .medium))
+                            if FileSlotTimelineFeature.isLiveFixtureAdmissionCompiled &&
+                                FileSlotTimelineFeature.isLiveFixtureVault(vault.id) {
+                                Text("·")
+                                Label(L("ui.test_vault.9c4c229e36"), systemImage: "flask")
+                                    .foregroundStyle(CDColor.Status.locked)
                             }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.blue.opacity(0.1))
-                            .foregroundColor(.blue)
-                            .cornerRadius(4)
                         }
-                        
-                        // 自动挂载标签
-                        Button {
-                            appState.toggleAutoMount(for: vault.id)
-                        } label: {
-                            HStack(spacing: 3) {
-                                Image(systemName: vault.isAutoMount ? "bolt.circle.fill" : "bolt.slash.circle")
-                                    .font(.system(size: 9))
-                                Text(vault.isAutoMount ? L("card_auto_mount_on") : L("card_auto_mount_off"))
-                                    .font(.system(size: 10, weight: .medium))
-                            }
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(vault.isAutoMount ? Color.purple.opacity(0.1) : Color.secondary.opacity(0.08))
-                            .foregroundColor(vault.isAutoMount ? .purple : .secondary)
-                            .cornerRadius(4)
-                        }
-                        .buttonStyle(.plain)
-                        .help(vault.isAutoMount ? L("vault_edit_auto_mount_desc") : L("vault_edit_auto_mount"))
-                        
-                        Spacer()
-                        
-                        Text(L("vault_card_added_on", vault.createdAt.formatted(date: .abbreviated, time: .omitted)))
-                            .font(.system(size: 10))
-                            .foregroundColor(.secondary.opacity(0.7))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+
                     }
                 }
-                .padding(16)
-                
-                Divider()
-                
-                // 2. 底部操作按钮栏
-                HStack(spacing: 8) {
+
+            }
+            .padding(12)
+
+            Divider()
+
+            // 2. 文本化主要操作；危险配置动作归入更多菜单。
+            HStack(spacing: 6) {
+                if !vault.isStorageEnabled {
+                    Text(vault.storageType == .baidupan ? L("baidu_direct_disabled") : L("storage_disabled"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                     if isMounted {
-                        // 已挂载状态：【在访达中打开】 + 【卸载】
-                        Button {
-                            openInFinder(vault: vault)
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "folder.fill")
-                                    .font(.system(size: 11))
-                                Text(L("vault_card_open_in_finder"))
-                                    .font(.system(size: 12, weight: .medium))
-                            }
+                        Button { triggerUnmount(vault) } label: {
+                            Image(systemName: "eject.fill")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                        
-                        Button {
-                            triggerUnmount(vault)
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "eject.fill")
-                                    .font(.system(size: 10))
-                                Text(L("vault_card_unmount"))
-                                    .font(.system(size: 12))
-                            }
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.regular)
-                    } else {
-                        // 未挂载状态：【挂载】 + 【删除】
-                        Button {
-                            doMount(vault)
-                        } label: {
-                            HStack(spacing: 5) {
-                                if isMounting {
-                                    ProgressView()
-                                        .scaleEffect(0.6)
-                                        .frame(width: 12, height: 12)
-                                    Text(L("vault_card_mounting"))
-                                        .font(.system(size: 12, weight: .medium))
-                                } else {
-                                    Image(systemName: "play.fill")
-                                        .font(.system(size: 10))
-                                    Text(L("vault_card_mount"))
-                                        .font(.system(size: 12, weight: .medium))
-                                }
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                        .disabled(isMounting)
-                        
-                        Button(action: onRequestDelete) {
-                            Image(systemName: "trash")
-                                .font(.system(size: 11))
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.regular)
-                        .help(L("vault_card_remove_tooltip"))
+                        .help(L("vault_card_unmount_menu"))
                     }
-                    
-                    Spacer()
-                    
-                    // 更多选项菜单按钮
-                    Menu {
-                        if isMounted {
-                            Button {
-                                openInFinder(vault: vault)
-                            } label: {
-                                Label(L("vault_card_open_in_finder"), systemImage: "folder")
-                            }
-                            Button {
-                                triggerUnmount(vault)
-                            } label: {
-                                Label(L("vault_card_unmount_menu"), systemImage: "eject")
-                            }
-                        } else {
-                            Button {
-                                doMount(vault)
-                            } label: {
-                                Label(L("vault_card_mount_menu"), systemImage: "play")
-                            }
-                        }
-                        
-                        Divider()
-                        
-                        Button {
-                            onEdit?(vault)
-                        } label: {
-                            Label(L("vault_card_edit_menu"), systemImage: "pencil")
-                        }
-                        
-                        if vault.isEncrypted {
-                            Button {
-                                onChangePassword?(vault)
-                            } label: {
-                                Label(L("menu_change_vault_password"), systemImage: "key.horizontal")
-                            }
-                        }
-                        
-                        Button {
-                            copyPath(endpoint)
-                        } label: {
-                            Label(L("vault_card_copy_path_tooltip"), systemImage: "doc.on.doc")
-                        }
-                        
-                        Divider()
-                        
-                        Button(role: .destructive, action: onRequestDelete) {
-                            Label(L("vault_card_remove_tooltip"), systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.secondary)
-                            .frame(width: 24, height: 24)
-                            .contentShape(Rectangle())
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .frame(width: 24, height: 24)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Color(NSColor.controlBackgroundColor).opacity(0.4))
-                
-                // 3. 挂载错误提示条
-                if let err = mountErrorMessage {
-                    HStack(spacing: 8) {
-                        Image(systemName: "exclamationmark.circle.fill")
-                            .foregroundColor(.red)
-                            .font(.system(size: 12))
-                        Text(err)
-                            .font(.system(size: 11))
-                            .foregroundColor(.red)
-                            .lineLimit(2)
-                        Spacer()
-                        Button {
-                            mountErrorMessage = nil
-                        } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 10))
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(Color.red.opacity(0.08))
-                }
-            }
-            .background(Color(NSColor.controlBackgroundColor))
-            .cornerRadius(14)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(
-                        isHovered
-                            ? vault.storageType.themeColor.opacity(0.4)
-                            : (isMounted ? Color.green.opacity(0.2) : Color(NSColor.separatorColor).opacity(0.35)),
-                        lineWidth: isHovered ? 1.5 : 1
-                    )
-            )
-            .shadow(
-                color: isHovered ? Color.black.opacity(0.08) : Color.black.opacity(0.02),
-                radius: isHovered ? 8 : 2,
-                x: 0,
-                y: isHovered ? 3 : 1
-            )
-            .scaleEffect(isHovered ? 1.008 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isHovered)
-            .onHover { hovering in
-                isHovered = hovering
-            }
-            .contextMenu {
-                if isMounted {
+                } else if isMounted {
                     Button {
                         openInFinder(vault: vault)
                     } label: {
-                        Label(L("vault_card_open_in_finder"), systemImage: "folder")
+                        Label(L("card_reveal_finder"), systemImage: "folder.fill")
+                            .font(.system(size: 11, weight: .medium))
                     }
-                    Button {
-                        triggerUnmount(vault)
-                    } label: {
-                        Label(L("vault_card_unmount_menu"), systemImage: "eject")
-                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .help(L("vault_card_open_in_finder"))
+
+
                 } else {
                     Button {
                         doMount(vault)
                     } label: {
-                        Label(L("vault_card_mount_menu"), systemImage: "play")
+                        Group {
+                            if isMounting {
+                                ProgressView()
+                                    .scaleEffect(0.55)
+                            } else {
+                                Label(L("popover_quick_mount"), systemImage: "play.fill")
+                                    .font(.system(size: 11))
+                            }
+                        }
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .disabled(isMounting)
+                    .help(L("vault_card_mount"))
                 }
-                
-                Divider()
-                
-                Button {
-                    onEdit?(vault)
-                } label: {
-                    Label(L("vault_card_edit_menu"), systemImage: "pencil")
+
+                if let onOpenFileBrowser, isMounted && vault.isStorageEnabled {
+                    Button { onOpenFileBrowser(vault) } label: {
+                        Label(L("ui.view_files.a5586a28f4"), systemImage: "doc.text.magnifyingglass")
+                            .font(.system(size: 11))
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .help(L("ui.view_the_remote_file_list_read_only_use_finder_for_f.80a119e50d"))
                 }
-                
-                if vault.isEncrypted {
+                Spacer(minLength: 0)
+                // Mount/unmount are frequent primary actions for either library
+                // kind. Use the existing confirmation-aware path for unmount.
+                if isMounted && vault.isStorageEnabled {
+                    Button { triggerUnmount(vault) } label: {
+                        Image(systemName: "eject")
+                            .font(.system(size: 13, weight: .medium))
+                            .frame(width: 24, height: 21)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help(L("vault_card_unmount"))
+                    .accessibilityLabel(L("vault_card_unmount"))
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(CDColor.Surface.elevated.opacity(0.5))
+
+            // 3. 挂载错误提示条
+            if let err = mountErrorMessage {
+                HStack(spacing: CDSpacing.sm) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(CDColor.Status.error)
+                        .font(.system(size: 12))
+                    Text(err)
+                        .font(.system(size: 11))
+                        .foregroundColor(CDColor.Status.error)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
+                        .help(err)
+                    Spacer()
+                    Button(L("vault_card_retry")) {
+                        mountErrorMessage = nil
+                        doMount(vault)
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.system(size: 11, weight: .medium))
+
                     Button {
-                        onChangePassword?(vault)
+                        mountErrorMessage = nil
                     } label: {
-                        Label(L("menu_change_vault_password"), systemImage: "key.horizontal")
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
                     }
+                    .buttonStyle(.plain)
                 }
-                
-                Button {
-                    appState.toggleAutoMount(for: vault.id)
-                } label: {
-                    Label(vault.isAutoMount ? L("vault_status_automount") : L("vault_status_manual"), systemImage: vault.isAutoMount ? "bolt.circle" : "bolt.slash.circle")
-                }
-                
-                Button {
-                    copyPath(endpoint)
-                } label: {
-                    Label(L("vault_card_copy_path_tooltip"), systemImage: "doc.on.doc")
-                }
-                
-                Divider()
-                
-                Button(role: .destructive, action: onRequestDelete) {
-                    Label(L("vault_card_remove_tooltip"), systemImage: "trash")
-                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(CDColor.Status.error.opacity(0.08))
             }
-            .alert(L("alert_confirm_unmount"), isPresented: $showingUnmountAlert) {
-                Button(L("cancel"), role: .cancel) { }
-                Button(L("vault_card_unmount"), role: .destructive) {
-                    appState.unmountVault(vault)
-                }
-            } message: {
-                Text(L("alert_confirm_unmount_msg", vault.name))
-            }
+        }
+        .cdCard(
+            cornerRadius: CDRadius.lg,
+            borderColor: isHovered
+                ? vault.storageType.themeColor.opacity(0.45)
+                : CDColor.Border.subtle,
+            borderWidth: isHovered ? 1.5 : 1,
+            shadowOpacity: 0,
+            shadowRadius: isHovered ? 8 : 2,
+            shadowY: isHovered ? 3 : 1
         )
+        .onHover { isHovered = $0 }
+        .contextMenu {
+            cardMenuItems(for: vault, endpoint: endpoint)
+        }
+        .sheet(isPresented: $showingLegacyAuthorization) {
+            LegacyVaultAuthorizationSheet(vault: vault, appState: appState)
+        }
+        .alert(L("alert_confirm_unmount"), isPresented: $showingUnmountAlert) {
+            Button(L("cancel"), role: .cancel) { }
+            Button(L("vault_card_unmount"), role: .destructive) {
+                appState.unmountVault(vault)
+            }
+        } message: {
+            Text(L("alert_confirm_unmount_msg", vault.name))
+        }
     }
-    
+
+    // MARK: - 辅助组件
+
+    @ViewBuilder
+    private func statusBadge(for vault: VaultInfo) -> some View {
+        if !vault.isStorageEnabled {
+            StatusBadge(L("storage_disabled"), kind: .unmounted)
+        } else if isMounting {
+            StatusBadge(L("ui.mounting.6a86559161"), kind: .syncing, showProgress: true)
+        } else if vault.isMounted {
+            // 无锁定态：挂载即运行
+            StatusBadge(L("sidebar_mounted"), kind: .mounted)
+        } else {
+            StatusBadge(L("status_unmounted"), kind: .unmounted)
+        }
+    }
+
+    private func tagPill(icon: String? = nil, text: String, color: Color) -> some View {
+        HStack(spacing: 3) {
+            if let icon {
+                Image(systemName: icon)
+                    .font(.system(size: 8))
+            }
+            Text(text)
+                .font(.system(size: 10, weight: .medium))
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(color.opacity(0.1))
+        .foregroundColor(color)
+        .cornerRadius(CDRadius.sm - 2)
+    }
+
+    @ViewBuilder
+    private func cardMenuItems(for vault: VaultInfo, endpoint: String) -> some View {
+        // 1. 主要动作
+        if !vault.isStorageEnabled {
+            if vault.isMounted {
+                Button { triggerUnmount(vault) } label: { Label(L("popover_quick_unmount"), systemImage: "eject") }
+            }
+        } else if vault.isMounted {
+            Button {
+                openInFinder(vault: vault)
+            } label: {
+                Label(L("card_reveal_finder"), systemImage: "folder")
+            }
+
+            if let onOpenFileBrowser {
+                Button { onOpenFileBrowser(vault) } label: {
+                    Label(L("ui.view_files_read_only.2f7b1c526f"), systemImage: "doc.text.magnifyingglass")
+                }
+            }
+
+            Button {
+                triggerUnmount(vault)
+            } label: {
+                Label(L("popover_quick_unmount"), systemImage: "eject")
+            }
+        } else {
+            Button {
+                doMount(vault)
+            } label: {
+                Label(L("popover_quick_mount"), systemImage: "play")
+            }
+        }
+
+        Divider()
+
+        if let onViewTransfers {
+            Button { onViewTransfers(vault) } label: {
+                Label(L("ui.view_transfers_and_issues.864e9bd07e"), systemImage: "arrow.up.arrow.down.circle")
+            }
+        }
+        if let onConsistencyCheck {
+            Button { onConsistencyCheck(vault) } label: {
+                Label(L("ui.consistency_check.165061e444"), systemImage: "stethoscope")
+            }
+            .disabled(!vault.isMounted || !vault.isStorageEnabled)
+        }
+        Divider()
+
+        // 2. 配置与信息
+        Button {
+            onEdit?(vault)
+        } label: {
+            Label(vault.isEncrypted ? L("ui.edit_encrypted_vault.0e8faa33a8") : L("ui.edit_direct_mount.14100df0db"), systemImage: "pencil")
+        }
+
+        if vault.isEncrypted && vault.isStorageEnabled {
+            Button {
+                onChangePassword?(vault)
+            } label: {
+                Label(L("ui.change_password.f0f414199e"), systemImage: "key.horizontal")
+            }
+        }
+
+        Button {
+            copyPath(endpoint)
+        } label: {
+            Label(L("ui.copy_path.d614a7144e"), systemImage: "doc.on.doc")
+        }
+
+        Divider()
+
+        // 3. 危险操作（必须先卸载）
+        Button(role: .destructive, action: onRequestDelete) {
+            Label(vault.isMounted ? L("ui.delete_local_vault_unmount_first.4634923a70") : L("ui.delete_local_vault.4e97595199"), systemImage: "trash")
+        }
+        .disabled(vault.isMounted)
+    }
+
+    // MARK: - 操作逻辑
+
+    private func refreshAsyncStats(for vault: VaultInfo) async {
+        activeTransferCount = LiveTransferStore.shared.getActiveTransfers()
+            .filter { $0.vaultId == vault.id }
+            .count
+
+    }
+
     private func triggerUnmount(_ vault: VaultInfo) {
         if AppSettings.shared.confirmBeforeUnmount {
             showingUnmountAlert = true
@@ -442,19 +399,20 @@ struct VaultCardView: View {
             appState.unmountVault(vault)
         }
     }
-    
+
     private func displayEndpoint(for vault: VaultInfo) -> String {
         if let config = vault.storageConfig {
             switch config {
             case .webdav(let c): return c.baseURL
+            case .baidupan(let c): return L("ui.baidu_netdisk_apps_1.93d8e30c20", "\(c.appFolderName)")
             case .s3(let c): return "\(c.bucket) @ \(c.endpoint)"
             case .smb(let c): return "smb://\(c.host)/\(c.share)"
-            case .ftp(let c): return "ftp://\(c.host):\(c.port)\(c.path)"
+            case .ftp(let c): return "\(c.scheme)://\(c.host):\(c.port)\(c.path)"
+            case .nfs(let c): return "nfs://\(c.host):\(c.port)\(c.export)"
             case .pan123(let c):
-                let root = c.rootFolderID == 0 ? "根目录" : "ID: \(c.rootFolderID)"
-                return "123云盘 (\(root))"
+                let root = c.rootFolderID == 0 ? L("ui.root_folder.c9aff86589") : "ID: \(c.rootFolderID)"
+                return L("ui.123_cloud_drive_1.103b6463d1", "\(root)")
             case .local(let c): return c.path
-            case .baidupan(let c): return "百度网盘 (/apps/\(c.appFolderName))"
             }
         }
         if let url = vault.webdavURL, !url.isEmpty {
@@ -462,11 +420,7 @@ struct VaultCardView: View {
         }
         return vault.storagePath
     }
-    
-    private func iconName(for vault: VaultInfo) -> String {
-        return vault.isMounted ? "externaldrive.fill.badge.checkmark" : "arrow.triangle.2.circlepath"
-    }
-    
+
     private func copyPath(_ text: String) {
         let pb = NSPasteboard.general
         pb.clearContents()
@@ -478,40 +432,24 @@ struct VaultCardView: View {
             copiedTooltip = false
         }
     }
-    
+
     private func doMount(_ vault: VaultInfo) {
-        // 加密库若无保存密码，直接弹出输入密码窗口
-        if vault.isEncrypted && appState.getVaultPassword(for: vault.id) == nil {
-            appState.selectedVaultForUnlock = vault
-            appState.showUnlockVault = true
+        if RegistryDB.shared.getString("legacy_config_only_" + vault.id) == "1",
+           RegistryDB.shared.getString("legacy_authorized_" + vault.id) != "1" {
+            showingLegacyAuthorization = true
             return
         }
-        
+        // 无解锁 UI：密码持久化于加密 db，直接静默挂载；
+        // 密码缺失属于异常态，以错误提示条呈现（非解锁入口）。
         isMounting = true
         mountErrorMessage = nil
-        
+
         Task {
             do {
                 try await appState.remountVault(vault)
             } catch {
-                let desc = error.localizedDescription
-                let needsCredentials =
-                    desc.contains("无法获取保险库加密密码") ||
-                    desc.contains("Unable to obtain vault encryption password") ||
-                    desc == L("err_cannot_get_password") ||
-                    desc.contains("无法获取 WebDAV 密码") ||
-                    desc.contains("Unable to obtain WebDAV password") ||
-                    desc == L("err_cannot_get_webdav_password")
-                
-                if needsCredentials {
-                    await MainActor.run {
-                        appState.selectedVaultForUnlock = vault
-                        appState.showUnlockVault = true
-                    }
-                } else {
-                    await MainActor.run {
-                        mountErrorMessage = desc
-                    }
+                await MainActor.run {
+                    mountErrorMessage = UIError(error)
                 }
             }
             await MainActor.run {
@@ -519,50 +457,56 @@ struct VaultCardView: View {
             }
         }
     }
-    
-    private func openInFinder(vault: VaultInfo) {
-        if let manager = FileProviderDomainService.shared.getManager(for: vault) {
-            manager.getUserVisibleURL(for: NSFileProviderItemIdentifier.rootContainer) { url, error in
-                DispatchQueue.main.async {
-                    if let url = url {
-                        NSWorkspace.shared.open(url)
-                        return
-                    }
-                    fallbackOpenInFinder(vault: vault)
-                }
+
+    static func revealFolderInFinder(_ url: URL) {
+        // 沙盒内不得用 NSWorkspace.open([url], withApplicationAt:) 或直接扫描 ~/Library/CloudStorage；
+        // 改为在取得 security-scoped 访问权后，通过 activateFileViewerSelecting 交由 Finder 定位目标。
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer {
+            if accessed {
+                url.stopAccessingSecurityScopedResource()
             }
-        } else {
-            fallbackOpenInFinder(vault: vault)
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+        OperationAuditLog.record(
+            op: .list,
+            file: url.lastPathComponent,
+            path: url.path,
+            crypto: "-",
+            result: .ok,
+            detail: "revealInFinder(activateFileViewerSelecting scoped=\(accessed))"
+        )
+    }
+
+    private func revealFolderInFinder(_ url: URL) {
+        Self.revealFolderInFinder(url)
+    }
+
+    static func openRegisteredVaultInFinder(_ vault: VaultInfo) {
+        func unavailable() {
+            OperationAuditLog.record(
+                op: .list, file: vault.name, path: "rootContainer", crypto: "-",
+                result: .skip, detail: "System mount path unavailable; Finder path was not inferred from display name", vaultId: vault.id
+            )
+            let alert = NSAlert()
+            alert.messageText = L("ui.unable_to_open_this_vault_in_finder.dcbfcbdf1b")
+            alert.informativeText = L("ui.mount_this_vault_and_try_again_clouddrive_will_not_o.20b695b8bc")
+            alert.addButton(withTitle: L("ok"))
+            alert.runModal()
+        }
+        guard let manager = FileProviderDomainService.shared.getManager(for: vault) else {
+            unavailable()
+            return
+        }
+        manager.getUserVisibleURL(for: NSFileProviderItemIdentifier.rootContainer) { url, _ in
+            DispatchQueue.main.async {
+                guard let url else { unavailable(); return }
+                revealFolderInFinder(url)
+            }
         }
     }
-    
-    private func fallbackOpenInFinder(vault: VaultInfo) {
-        let cloudStorageURL = CloudDrivePaths.cloudStorageDirectory
-        
-        let candidates = [
-            cloudStorageURL.appendingPathComponent("CloudDrive-\(vault.name)"),
-            cloudStorageURL.appendingPathComponent("CloudDrive-\(vault.id)"),
-            cloudStorageURL.appendingPathComponent(vault.name)
-        ]
-        
-        for candidate in candidates {
-            if FileManager.default.fileExists(atPath: candidate.path) {
-                NSWorkspace.shared.open(candidate)
-                return
-            }
-        }
-        
-        // Dynamic search in ~/Library/CloudStorage for any matching vault directory
-        if let contents = try? FileManager.default.contentsOfDirectory(at: cloudStorageURL, includingPropertiesForKeys: nil) {
-            if let matched = contents.first(where: {
-                $0.lastPathComponent.localizedCaseInsensitiveContains(vault.name) ||
-                $0.lastPathComponent.localizedCaseInsensitiveContains(vault.id)
-            }) {
-                NSWorkspace.shared.open(matched)
-                return
-            }
-        }
-        
-        NSWorkspace.shared.open(cloudStorageURL)
+
+    private func openInFinder(vault: VaultInfo) {
+        Self.openRegisteredVaultInFinder(vault)
     }
 }

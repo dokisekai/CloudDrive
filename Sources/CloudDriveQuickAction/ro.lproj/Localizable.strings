@@ -1,0 +1,12 @@
+/* DRAFT ONLY — română; necesită verificare contextuală și lingvistică finală. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Operațiunea de sincronizare nu a răspuns la timp. Verifică CloudDrive înainte de a reîncerca.";
+"Select one file in a CloudDrive mounted library." = "Selectează un fișier într-o bibliotecă montată prin CloudDrive.";
+"No selected file URL." = "Nu s-a primit adresa URL a fișierului selectat.";
+"No selected file representation." = "Nu s-au putut obține informațiile necesare pentru a accesa fișierul selectat.";
+"Finder did not provide the original file location." = "Finder nu a furnizat locația originală a fișierului.";
+"The selected item is not in a CloudDrive library." = "Elementul selectat nu se află într-o bibliotecă CloudDrive.";
+"CloudDrive service unavailable." = "Serviciul CloudDrive nu este disponibil.";
+"Provider connection interrupted." = "Conexiunea cu furnizorul de fișiere a fost întreruptă.";
+"Provider connection closed." = "Conexiunea cu furnizorul de fișiere s-a închis.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Acțiunea de sincronizare nu a răspuns la timp. Verifică CloudDrive înainte de a reîncerca.";
+"Toggle CloudDrive Sync" = "Include/exclude de la sincronizarea CloudDrive";

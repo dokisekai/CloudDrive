@@ -1,0 +1,13 @@
+{
+  "locale": "ca",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted translation and terminology review, full 1399 shared +51 native +12 CLDR families. Real UI/native editorial acceptance pending.",
+  "security_review": "Reviewed local removal, unmount, irreversible local state and preserved cloud files; new-password masterkey/local Keychain; no direct encrypted-vault mount; display completed transfers; Ignore/Resume actions and exclusion toggle.",
+  "identical_strings_review": "Reviewed legitimate brand, protocol, path and technical terms; no English template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

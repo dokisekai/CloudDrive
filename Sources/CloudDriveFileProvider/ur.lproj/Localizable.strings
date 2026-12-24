@@ -1,0 +1,20 @@
+// Urdu contextual localization draft. Not release-approved.
+"Keep Downloaded" = "ڈاؤن لوڈ برقرار رکھیں";
+"Stop Keeping Downloaded" = "ڈاؤن لوڈ برقرار رکھنا بند کریں";
+"Excluded from Sync" = "ہم وقت سازی سے خارج";
+"Warning" = "انتباہ";
+"Waiting to Upload" = "اپ لوڈ کا انتظار";
+"Move in progress" = "منتقلی جاری ہے";
+"Wait for remote confirmation before making changes." = "تبدیلی کرنے سے پہلے ریموٹ اسٹوریج پر منتقلی مکمل ہونے کی تصدیق کا انتظار کریں۔";
+"Protected vault file" = "محفوظ خانے کی زیرِ تحفظ فائل";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "یہ آئٹم Cryptomator کے محفوظ خانے کی ساخت کا حصہ ہے اور Finder میں حذف نہیں کیا جا سکتا۔";
+"Close" = "بند کریں";
+"Use the Ignore Sync action" = "”ہم وقت سازی سے خارج کریں“ کا عمل استعمال کریں۔";
+"Exclusion must not delete the remote file." = "ہم وقت سازی سے خارج کرنے پر ریموٹ فائل حذف نہیں ہونی چاہیے۔";
+"Permanently delete cloud files" = "کلاؤڈ فائلیں مستقل طور پر حذف کریں";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive ان فائلوں کو مستقل طور پر حذف کرتا ہے؛ ان کی بحالی کے لیے کوئی کوڑے دان دستیاب نہیں ہے۔";
+"Delete Permanently" = "مستقل طور پر حذف کریں";
+"Cancel" = "منسوخ کریں";
+"Ignore Sync" = "ہم وقت سازی سے خارج کریں";
+"Resume Sync" = "ہم وقت سازی دوبارہ شروع کریں";
+"quick_sync_toggle_unavailable" = "فی الحال اس آئٹم کی ہم وقت سازی سے اخراج کی ترتیب تبدیل نہیں کی جا سکتی۔ اخراج کے عمومی قواعد اور منتقلی کی حالت دیکھیں، یا Finder میں «%1$@» یا «%2$@» کا اختیار استعمال کریں۔";

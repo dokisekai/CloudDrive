@@ -1,0 +1,13 @@
+{
+  "locale": "sv",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted Swedish translation plus glossary and structural review; latest native delta complete. Native human editorial and real GUI acceptance pending.",
+  "security_review": "Verified local removal/unmount, preserved cloud files, new password and local Keychain, no direct mount on encrypted vault, show completed history; new ignore/resume sync and exclusion toggle semantics separate.",
+  "identical_strings_review": "Reviewed legitimate brands, protocols, cognates and technical labels; no English-template activation.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

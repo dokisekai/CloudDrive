@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d eitem</string>
+			<key>other</key>
+			<string>%d o eitemau</string>
+			<key>zero</key>
+			<string>%d o eitemau</string>
+			<key>two</key>
+			<string>%d eitem</string>
+			<key>few</key>
+			<string>%d eitem</string>
+			<key>many</key>
+			<string>%d eitem</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gwrthdrawiad yn aros i'w ddatrys</string>
+			<key>other</key>
+			<string>%d o wrthdrawiadau'n aros i'w datrys</string>
+			<key>zero</key>
+			<string>%d o wrthdrawiadau'n aros i'w datrys</string>
+			<key>two</key>
+			<string>%d wrthdrawiad yn aros i'w datrys</string>
+			<key>few</key>
+			<string>%d gwrthdrawiad yn aros i'w datrys</string>
+			<key>many</key>
+			<string>%d gwrthdrawiad yn aros i'w datrys</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gwrthdrawiad</string>
+			<key>other</key>
+			<string>%d o wrthdrawiadau</string>
+			<key>zero</key>
+			<string>%d o wrthdrawiadau</string>
+			<key>two</key>
+			<string>%d wrthdrawiad</string>
+			<key>few</key>
+			<string>%d gwrthdrawiad</string>
+			<key>many</key>
+			<string>%d gwrthdrawiad</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gwrthdrawiad arall heb ei ddangos</string>
+			<key>other</key>
+			<string>%d o wrthdrawiadau eraill heb eu dangos</string>
+			<key>zero</key>
+			<string>%d o wrthdrawiadau eraill heb eu dangos</string>
+			<key>two</key>
+			<string>%d wrthdrawiad arall heb eu dangos</string>
+			<key>few</key>
+			<string>%d gwrthdrawiad arall heb eu dangos</string>
+			<key>many</key>
+			<string>%d gwrthdrawiad arall heb eu dangos</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gladdgell</string>
+			<key>other</key>
+			<string>%d o gladdgelloedd</string>
+			<key>zero</key>
+			<string>%d o gladdgelloedd</string>
+			<key>two</key>
+			<string>%d gladdgell</string>
+			<key>few</key>
+			<string>%d chladdgell</string>
+			<key>many</key>
+			<string>%d chladdgell</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d eitem)</string>
+			<key>other</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d o eitemau)</string>
+			<key>zero</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d o eitemau)</string>
+			<key>two</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d eitem)</string>
+			<key>few</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d eitem)</string>
+			<key>many</key>
+			<string>Gweld y rhestr eithrio ymgorfforedig (%d eitem)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Allforir %d cofnod log</string>
+			<key>other</key>
+			<string>Allforir %d o gofnodion log</string>
+			<key>zero</key>
+			<string>Allforir %d o gofnodion log</string>
+			<key>two</key>
+			<string>Allforir %d gofnod log</string>
+			<key>few</key>
+			<string>Allforir %d chofnod log</string>
+			<key>many</key>
+			<string>Allforir %d chofnod log</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d cofnod</string>
+			<key>other</key>
+			<string>%d o gofnodion</string>
+			<key>zero</key>
+			<string>%d o gofnodion</string>
+			<key>two</key>
+			<string>%d gofnod</string>
+			<key>few</key>
+			<string>%d chofnod</string>
+			<key>many</key>
+			<string>%d chofnod</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d gladdgell</string>
+			<key>other</key>
+			<string>%d o gladdgelloedd</string>
+			<key>zero</key>
+			<string>%d o gladdgelloedd</string>
+			<key>two</key>
+			<string>%d gladdgell</string>
+			<key>few</key>
+			<string>%d chladdgell</string>
+			<key>many</key>
+			<string>%d chladdgell</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Wrthi'n cysoni (%d dasg)</string>
+			<key>other</key>
+			<string>Wrthi'n cysoni (%d o dasgau)</string>
+			<key>zero</key>
+			<string>Wrthi'n cysoni (%d o dasgau)</string>
+			<key>two</key>
+			<string>Wrthi'n cysoni (%d dasg)</string>
+			<key>few</key>
+			<string>Wrthi'n cysoni (%d thasg)</string>
+			<key>many</key>
+			<string>Wrthi'n cysoni (%d thasg)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d munud</string>
+			<key>other</key>
+			<string>%d o funudau</string>
+			<key>zero</key>
+			<string>%d o funudau</string>
+			<key>two</key>
+			<string>%d funud</string>
+			<key>few</key>
+			<string>%d munud</string>
+			<key>many</key>
+			<string>%d munud</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Wrthi'n cysoni %d ffeil</string>
+			<key>other</key>
+			<string>Wrthi'n cysoni %d o ffeiliau</string>
+			<key>zero</key>
+			<string>Wrthi'n cysoni %d o ffeiliau</string>
+			<key>two</key>
+			<string>Wrthi'n cysoni %d ffeil</string>
+			<key>few</key>
+			<string>Wrthi'n cysoni %d ffeil</string>
+			<key>many</key>
+			<string>Wrthi'n cysoni %d ffeil</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

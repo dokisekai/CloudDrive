@@ -2,7 +2,7 @@
 //  WebDAVFormView.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  WebDAV 配置表单组件（带实时 URL 格式校验与字段图标）
@@ -31,8 +31,10 @@ struct WebDAVFormView: View {
                     .foregroundColor(.teal)
                     .frame(width: 16)
                 TextField(L("field_webdav_url"), text: $url)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .multilineTextAlignment(.leading)
                     .disabled(isConnecting)
-                    .help("e.g. https://pan.example.com/webdav")
+                    .help(L("ui.e_g_https_pan_example_com_webdav.d944de7c0d"))
                 
                 if !url.isEmpty {
                     Image(systemName: isURLValid ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
@@ -60,12 +62,11 @@ struct WebDAVFormView: View {
         }
         
         // 密码
-        HStack(spacing: 8) {
-            Image(systemName: "key.fill")
-                .foregroundColor(.secondary)
-                .frame(width: 16)
-            SecureField(L("field_password"), text: $password)
-                .disabled(isConnecting)
-        }
+        SecureInputField(
+            placeholder: L("field_password"),
+            text: $password,
+            icon: "key.fill",
+            disabled: isConnecting
+        )
     }
 }

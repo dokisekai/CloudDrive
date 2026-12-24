@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  DirectoryRepository.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  目录仓储数据访问层
@@ -44,12 +44,15 @@ public final class DirectoryRepository: Sendable {
         stmt.bindDouble((modifiedAt ?? Date()).timeIntervalSince1970, at: 7)
         if let date = modifiedAt { stmt.bindDouble(date.timeIntervalSince1970, at: 8) } else { stmt.bindNull(at: 8) }
         
-        if stmt.step() != SQLITE_DONE {
+        // DEF-098: 捕获真实 step 返回码，禁止硬编码 SQLITE_ERROR 覆盖真实故障码（BUSY/CONSTRAINT/CORRUPT）
+        let rc = stmt.step()
+        if rc != SQLITE_DONE {
             let msg = String(cString: sqlite3_errmsg(db))
-            throw DatabaseError.stepFailed(sql: sql, code: SQLITE_ERROR, message: msg)
+            stmt.reset()
+            throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
         }
     }
-    
+
     public func getDirectory(id: String) throws -> VirtualDirectory? {
         let db = try connection.getHandle()
         
@@ -60,7 +63,9 @@ public final class DirectoryRepository: Sendable {
         let stmt = try SQLiteStatement(db: db, sql: sql)
         stmt.bindText(id, at: 1)
         
-        if stmt.step() == SQLITE_ROW {
+        // DEF-098: 读路径三分支——ROW→返回目录 / DONE→nil（真不存在）/ 其余→throw（禁止 fail-open 把出错伪装成不存在）
+        let rc = stmt.step()
+        if rc == SQLITE_ROW {
             return VirtualDirectory(
                 id: stmt.columnText(at: 0),
                 name: stmt.columnText(at: 1),
@@ -70,13 +75,20 @@ public final class DirectoryRepository: Sendable {
                 modifiedAt: Date(timeIntervalSince1970: stmt.columnDouble(at: 5))
             )
         }
-        return nil
+        if rc == SQLITE_DONE {
+            return nil
+        }
+        let msg = String(cString: sqlite3_errmsg(db))
+        stmt.reset()
+        throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
     }
     
     /// 递归获取目录下所有子孙文件的 ID (使用 SQLite WITH RECURSIVE CTE 毫秒级返回)
-    public func getAllDescendantFileIds(directoryId: String) -> [String] {
-        guard let db = try? connection.getHandle() else { return [] }
-        
+    public func getAllDescendantFileIds(directoryId: String) throws -> [String] {
+        // AD-17 裁决 2 / DEF-098: 签名改 throws——消除三重 fail-open（getHandle try? 吞 [] / while 出错返部分 / catch 全吞 []）。
+        // 删保检查路径（DirectMapping/Encrypted 删除前 dirty 检查）出错返 [] 会放行删除含未同步修改目录，fail-closed 必须上抛。
+        let db = try connection.getHandle()
+
         let sql = """
         WITH RECURSIVE Subtree AS (
             SELECT id FROM directories WHERE id = ?
@@ -85,19 +97,25 @@ public final class DirectoryRepository: Sendable {
         )
         SELECT f.id FROM files f JOIN Subtree s ON f.parent_id = s.id;
         """
-        
-        do {
-            let stmt = try SQLiteStatement(db: db, sql: sql)
-            stmt.bindText(directoryId, at: 1)
-            
-            var result: [String] = []
-            while stmt.step() == SQLITE_ROW {
+
+        let stmt = try SQLiteStatement(db: db, sql: sql)
+        stmt.bindText(directoryId, at: 1)
+
+        var result: [String] = []
+        // DEF-098: 循环仅在 ROW 时累加；退出码非 DONE 即 throw（禁止返回部分列表伪装空/部分）
+        var rc: Int32 = 0
+        repeat {
+            rc = stmt.step()
+            if rc == SQLITE_ROW {
                 result.append(stmt.columnText(at: 0))
             }
-            return result
-        } catch {
-            return []
+        } while rc == SQLITE_ROW
+        if rc != SQLITE_DONE {
+            let msg = String(cString: sqlite3_errmsg(db))
+            stmt.reset()
+            throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
         }
+        return result
     }
     
     public func deleteDirectory(id: String) throws {
@@ -108,13 +126,18 @@ public final class DirectoryRepository: Sendable {
                         subtree + "DELETE FROM directories WHERE id IN (SELECT id FROM subtree);"] {
                 let stmt = try SQLiteStatement(db: db, sql: sql)
                 stmt.bindText(id, at: 1)
-                guard stmt.step() == SQLITE_DONE else { throw DatabaseError.stepFailed(sql: sql, code: SQLITE_ERROR, message: String(cString: sqlite3_errmsg(db))) }
+                let rc = stmt.step()
+                guard rc == SQLITE_DONE else {
+                    let msg = String(cString: sqlite3_errmsg(db))
+                    stmt.reset()
+                    throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
+                }
             }
         }
     }
 
     public func moveDirectory(oldId: String, newId: String, newName: String, newParentId: String, newRemotePath: String) throws {
-        guard let oldDirectory = try getDirectory(id: oldId) else { throw DatabaseError.notOpened }
+        guard let oldDirectory = try getDirectory(id: oldId) else { throw DatabaseError.recordNotFound(table: .directories, id: oldId) }
         try connection.withTransaction {
             let db = try connection.getHandle()
             func rewrite(table: String, column: String, old: String, new: String) throws {
@@ -126,7 +149,12 @@ public final class DirectoryRepository: Sendable {
                 stmt.bindText(prefix, at: 2)
                 stmt.bindText(prefix, at: 3)
                 stmt.bindText(prefix, at: 4)
-                guard stmt.step() == SQLITE_DONE else { throw DatabaseError.stepFailed(sql: sql, code: SQLITE_ERROR, message: String(cString: sqlite3_errmsg(db))) }
+                let rc = stmt.step()
+                guard rc == SQLITE_DONE else {
+                    let msg = String(cString: sqlite3_errmsg(db))
+                    stmt.reset()
+                    throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
+                }
             }
             if oldId != newId {
                 for table in ["files", "directories"] {
@@ -135,7 +163,12 @@ public final class DirectoryRepository: Sendable {
                     try rewrite(table: table, column: "remote_path", old: oldDirectory.remotePath, new: newRemotePath)
                     let stmt = try SQLiteStatement(db: db, sql: "UPDATE \(table) SET parent_id=? WHERE parent_id=?;")
                     stmt.bindText(newId, at: 1); stmt.bindText(oldId, at: 2)
-                    guard stmt.step() == SQLITE_DONE else { throw DatabaseError.stepFailed(sql: "move descendants", code: SQLITE_ERROR, message: String(cString: sqlite3_errmsg(db))) }
+                    let rc = stmt.step()
+                    guard rc == SQLITE_DONE else {
+                        let msg = String(cString: sqlite3_errmsg(db))
+                        stmt.reset()
+                        throw DatabaseError.stepFailed(sql: "move descendants", code: rc, message: msg)
+                    }
                 }
             }
             let sql = "UPDATE directories SET id=?, name=?, parent_id=?, remote_path=?, modified_at=? WHERE id=?;"
@@ -143,7 +176,12 @@ public final class DirectoryRepository: Sendable {
             stmt.bindText(newId, at: 1); stmt.bindText(newName, at: 2)
             stmt.bindText(newParentId, at: 3); stmt.bindText(newRemotePath, at: 4)
             stmt.bindDouble(Date().timeIntervalSince1970, at: 5); stmt.bindText(oldId, at: 6)
-            guard stmt.step() == SQLITE_DONE else { throw DatabaseError.stepFailed(sql: sql, code: SQLITE_ERROR, message: String(cString: sqlite3_errmsg(db))) }
+            let rc = stmt.step()
+            guard rc == SQLITE_DONE else {
+                let msg = String(cString: sqlite3_errmsg(db))
+                stmt.reset()
+                throw DatabaseError.stepFailed(sql: sql, code: rc, message: msg)
+            }
         }
     }
 }

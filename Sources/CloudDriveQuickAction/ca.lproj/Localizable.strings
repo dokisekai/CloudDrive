@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "L’operació de sincronització no ha respost a temps. Comprova CloudDrive abans de tornar-ho a provar.";
+"Select one file in a CloudDrive mounted library." = "Selecciona un fitxer en una biblioteca muntada amb CloudDrive.";
+"No selected file URL." = "El Finder no ha proporcionat l’URL del fitxer seleccionat.";
+"No selected file representation." = "El Finder no ha proporcionat el fitxer seleccionat.";
+"Finder did not provide the original file location." = "El Finder no ha proporcionat la ubicació original del fitxer.";
+"The selected item is not in a CloudDrive library." = "L’ítem seleccionat no pertany a cap biblioteca de CloudDrive.";
+"CloudDrive service unavailable." = "El servei de CloudDrive no està disponible.";
+"Provider connection interrupted." = "S’ha interromput la connexió amb el proveïdor de fitxers.";
+"Provider connection closed." = "S’ha tancat la connexió amb el proveïdor de fitxers.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "L’acció de sincronització no ha respost a temps. Comprova CloudDrive abans de tornar-ho a provar.";
+"Toggle CloudDrive Sync" = "Alterna l’exclusió de la sincronització de CloudDrive";

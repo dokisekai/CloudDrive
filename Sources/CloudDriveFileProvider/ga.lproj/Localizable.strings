@@ -1,0 +1,20 @@
+/* DRAFT ONLY — Gaeilge; athbhreithniú teanga agus comhthéacs de dhíth. */
+"Keep Downloaded" = "Coinnigh ar an Mac";
+"Stop Keeping Downloaded" = "Ná coinnigh ar an Mac a thuilleadh";
+"Excluded from Sync" = "Eisiata ón sioncronú";
+"Warning" = "Rabhadh";
+"Waiting to Upload" = "Ag fanacht le huaslódáil";
+"Move in progress" = "Bogadh ar siúl";
+"Wait for remote confirmation before making changes." = "Fan le deimhniú ón stóras cianda sula ndéanfaidh tú athruithe.";
+"Protected vault file" = "Comhad taisceadáin faoi chosaint";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Tá an mhír seo mar chuid de struchtúr taisceadáin Cryptomator agus ní féidir í a scriosadh in Finder.";
+"Close" = "Dún";
+"Use the Ignore Sync action" = "Úsáid an gníomh “Eisiaigh ón sioncronú”.";
+"Exclusion must not delete the remote file." = "Ní ceadmhach an comhad cianda a scriosadh de bharr eisiaimh.";
+"Permanently delete cloud files" = "Scrios comhaid sa néal go buan";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "Scriosann CloudDrive na comhaid seo go buan seachas iad a chur i mBruscar ónar féidir iad a aisghabháil.";
+"Delete Permanently" = "Scrios go buan";
+"Cancel" = "Cealaigh";
+"Ignore Sync" = "Eisiaigh ón sioncronú";
+"Resume Sync" = "Atosaigh an sioncronú";
+"quick_sync_toggle_unavailable" = "Ní féidir stádas eisiata an mhíre seo ón sioncronú a athrú faoi láthair. Seiceáil na rialacha ginearálta eisiata agus stádas an aistrithe, nó bain úsáid as an ngníomh “%1$@” nó “%2$@” in Finder.";

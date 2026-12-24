@@ -2,7 +2,7 @@
 //  AppState.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  应用状态管理
@@ -10,6 +10,7 @@
 
 import SwiftUI
 import CloudDriveCore
+import CloudDriveSupport
 import CloudDriveSystem
 import FileProvider
 import Network
@@ -22,37 +23,44 @@ class AppState: ObservableObject {
     @Published var vaults: [VaultInfo] = []
     @Published var isVaultUnlocked = false
     @Published var currentVault: VaultInfo?
+    /// 百度网盘掉线（token 失效需重新授权），由定期轮换器聚合 needs_reauth 得出
+    @Published var isBaiduOffline = false
+    /// REQ001-F.2.1（AD-75 R-1 全局聚合）：限流退避重试时间（MIN over all baidupan vaults）。
+    /// nil = 空闲（无退避任务）；非 nil 且 > Date() = 退避中（popover 展示限流横幅+秒级倒计时）。
+    /// 由 refreshRateLimitState() 跨 vault 聚合（10s 轮询，popover 打开时 1s Timer 刷新倒计时）。
+    @Published var rateLimitRetryAt: Date? = nil
+    /// 统一抽象层限流快照（包含受影响库名、等待任务数、原因详情与统一分类）
+    @Published var rateLimitInfo: StorageRateLimitInfo? = nil
+    @Published var finderDownloadIncident: FinderDownloadIncident?
+    @Published var finderSharedStateUnavailable = false
+    /// token 轮换失败计数（按 vid 维度；AD-17 R-5：内存字典，重启重置无副作用，不扩 schema）
+    var rotationFailureCounts: [String: Int] = [:]
     
-    @Published var showCreateVault = false
-    @Published var showUnlockVault = false
-    @Published var selectedVaultForUnlock: VaultInfo?
-    
-    let vfs = VirtualFileSystem.shared
+    var vfs = VirtualFileSystem.shared
     let userDefaults = UserDefaults.standard
     let vaultsKey = "savedVaults"
     
     let refreshScheduler = AppRefreshScheduler()
-    
-    private var lastActivityTime: Date = Date()
-    private var localEventMonitor: Any?
-    private var autoLockTimer: Timer?
 
     init() {
         NSLog("🚀 AppState: Initializing...")
         loadVaults()
-        BaiduPanTokenStore().broadcastExistingTokens()
+        // 优先发起系统 FileProvider 域查询，减少启动时挂载状态闪烁等待
         refreshMountedDomains()
-        startAutoRefreshEngine()
-        setupAutoLockEngine()
-        NotificationCenter.default.addObserver(
-            forName: .vaultDidLock,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.refreshMountedDomains()
+        if StorageType.baidupan.isAvailable { BaiduPanTokenStore().broadcastExistingTokens() }
+        // 清理历史残留：锁定功能已移除（挂载即解锁），
+        // 且 UserDefaults 明文 token 副本通道已废弃（统一走加密 db）
+        let sharedDefaults = UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive")
+        sharedDefaults?.removeObject(forKey: "lockedVaultId")
+        if let dict = sharedDefaults?.dictionaryRepresentation() {
+            for key in dict.keys where key.hasPrefix("baidupan_token_") {
+                sharedDefaults?.removeObject(forKey: key)
             }
         }
+        startAutoRefreshEngine()
+        if StorageType.baidupan.isAvailable { startBaiduTokenRotation() }
+        // REQ001-F.2.1（AD-75 R-2 不补推送=轮询维持周期级）：启动限流退避状态聚合轮询（10s 周期）。
+        startRateLimitPolling()
         DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name("net.aabg.CloudDrive.requestUnlock"),
             object: nil,
@@ -76,10 +84,14 @@ class AppState: ObservableObject {
                 NSLog("ℹ️ AppState: Auto-mount on launch is disabled in AppSettings")
                 return
             }
-            for vault in self.vaults {
-                if vault.isAutoMount && vault.isStorageEnabled {
+            for vault in self.vaults where vault.isAutoMount {
+                // 显式卸载保留配置和待同步数据，且重启后也不应自动访问旧存储源。
+                if vault.isStorageEnabled {
                     if vault.isMounted && (!vault.isEncrypted || vault.isUnlocked) {
-                        try? await self.registerFileProviderDomain(for: vault)
+                        // 域已在系统持久注册（挂载时完成），此处不做任何操作。
+                        // 此前每次启动都重新注册域：NSFileProviderManager.add 对已存在域
+                        // 会走 516 → remove + re-add，导致扩展重启、访达盘符重演挂载
+                        // （用户感知为"每次打开软件都要重新挂载一下"）。
                         continue
                     }
                     NSLog("📂 AppState: Auto-mounting eligible vault: \(vault.name)")
@@ -94,68 +106,29 @@ class AppState: ObservableObject {
         }
     }
     
-    // MARK: - 响应 Finder 侧边栏访问受保护库的解锁请求
+    // MARK: - 响应 Finder 侧边栏访问的解锁请求（纯静默，无解锁 UI）
     func handleRequestUnlock(vaultId: String?) {
         guard let vaultId = vaultId,
               let vault = vaults.first(where: { $0.id == vaultId }),
+              vault.isStorageEnabled,
               vault.isEncrypted,
               !vault.isUnlocked else { return }
         
-        NSLog("🔓 AppState: Received requestUnlock notification for vault: \(vault.name)")
-        self.selectedVaultForUnlock = vault
-        self.showUnlockVault = true
-        NSApp.activate(ignoringOtherApps: true)
-    }
-    
-    // MARK: - 自动锁定引擎 (依据 AppSettings.shared.autoLock & autoLockTimeout)
-    
-    private func setupAutoLockEngine() {
-        lastActivityTime = Date()
-        
-        // 监听本地用户操作（按键、点击、滚轮）以刷新活跃时间
-        localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown, .scrollWheel]) { [weak self] event in
-            self?.lastActivityTime = Date()
-            return event
-        }
-        
-        // 监听系统休眠 / 锁屏通知
-        NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.willSleepNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self = self, AppSettings.shared.autoLock else { return }
-            NSLog("🔒 AppState: System will sleep, locking active vault...")
-            Task { @MainActor in
-                self.lockVault()
-            }
-        }
-        
-        NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.screensDidSleepNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self = self, AppSettings.shared.autoLock else { return }
-            NSLog("🔒 AppState: Screen did sleep, locking active vault...")
-            Task { @MainActor in
-                self.lockVault()
-            }
-        }
-        
-        // 启动后台定时器，周期性检测闲置超时 (每 30 秒轮询一次)
-        autoLockTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            guard let self = self else { return }
-            Task { @MainActor in
-                guard AppSettings.shared.autoLock, self.isVaultUnlocked else { return }
-                let idleSeconds = Date().timeIntervalSince(self.lastActivityTime)
-                let timeoutSeconds = AppSettings.shared.autoLockTimeout * 60
-                if idleSeconds >= timeoutSeconds {
-                    NSLog("🔒 AppState: Auto-locking vault due to inactivity (\(Int(idleSeconds))s >= \(Int(timeoutSeconds))s)")
-                    self.lockVault()
+        // 系统默认一直解锁：密码在创建/载入时已持久化到加密 db，
+        // 此处静默取用并解锁。密码失效仅在远端库被重新加密等极端场景发生，
+        // 此时仅记录日志，不提供任何解锁 UI（锁定概念已从系统中移除）。
+        if let password = getVaultPassword(for: vaultId), !password.isEmpty {
+            NSLog("🔓 AppState: Auto-unlocking silently with stored credential for vault: \(vault.name)")
+            Task { @MainActor [weak self] in
+                do {
+                    try await self?.unlockVault(vaultId: vaultId, password: password)
+                } catch {
+                    NSLog("⚠️ AppState: Silent unlock failed for \(vault.name): \(error.localizedDescription)")
                 }
             }
+            return
         }
+        NSLog("⚠️ AppState: requestUnlock for \(vault.name) but no stored credential; skipping (no unlock UI)")
     }
     
     // MARK: - 系统级挂载 / 卸载通知 (依据 AppSettings.shared.showNotifications)

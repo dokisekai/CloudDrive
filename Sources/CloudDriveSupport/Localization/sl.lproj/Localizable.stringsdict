@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>cache_pinned_items_unit</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d element</string>
+			<key>other</key>
+			<string>%d elementov</string>
+			<key>two</key>
+			<string>%d elementa</string>
+			<key>few</key>
+			<string>%d elementi</string>
+		</dict>
+	</dict>
+	<key>conflict_banner_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d spor čaka na rešitev</string>
+			<key>other</key>
+			<string>%d sporov čaka na rešitev</string>
+			<key>two</key>
+			<string>%d spora čakata na rešitev</string>
+			<key>few</key>
+			<string>%d spori čakajo na rešitev</string>
+		</dict>
+	</dict>
+	<key>conflict_count_summary</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d spor</string>
+			<key>other</key>
+			<string>%d sporov</string>
+			<key>two</key>
+			<string>%d spora</string>
+			<key>few</key>
+			<string>%d spori</string>
+		</dict>
+	</dict>
+	<key>conflict_more_truncated</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d dodatni spor ni prikazan</string>
+			<key>other</key>
+			<string>%d dodatnih sporov ni prikazanih</string>
+			<key>two</key>
+			<string>%d dodatna spora nista prikazana</string>
+			<key>few</key>
+			<string>%d dodatni spori niso prikazani</string>
+		</dict>
+	</dict>
+	<key>drives_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d trezor</string>
+			<key>other</key>
+			<string>%d trezorjev</string>
+			<key>two</key>
+			<string>%d trezorja</string>
+			<key>few</key>
+			<string>%d trezorji</string>
+		</dict>
+	</dict>
+	<key>ignore_builtin_list_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Prikaži vgrajeni seznam izključitev (%d element)</string>
+			<key>other</key>
+			<string>Prikaži vgrajeni seznam izključitev (%d elementov)</string>
+			<key>two</key>
+			<string>Prikaži vgrajeni seznam izključitev (%d elementa)</string>
+			<key>few</key>
+			<string>Prikaži vgrajeni seznam izključitev (%d elementi)</string>
+		</dict>
+	</dict>
+	<key>log_export_count_desc</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Izvozil se bo %d dnevniški zapis</string>
+			<key>other</key>
+			<string>Izvozilo se bo %d dnevniških zapisov</string>
+			<key>two</key>
+			<string>Izvozila se bosta %d dnevniška zapisa</string>
+			<key>few</key>
+			<string>Izvozili se bodo %d dnevniški zapisi</string>
+		</dict>
+	</dict>
+	<key>log_records_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d zapis</string>
+			<key>other</key>
+			<string>%d zapisov</string>
+			<key>two</key>
+			<string>%d zapisa</string>
+			<key>few</key>
+			<string>%d zapisi</string>
+		</dict>
+	</dict>
+	<key>nav_subtitle_vault_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d trezor</string>
+			<key>other</key>
+			<string>%d trezorjev</string>
+			<key>two</key>
+			<string>%d trezorja</string>
+			<key>few</key>
+			<string>%d trezorji</string>
+		</dict>
+	</dict>
+	<key>popover_syncing_title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Sinhroniziranje (%d opravilo)</string>
+			<key>other</key>
+			<string>Sinhroniziranje (%d opravil)</string>
+			<key>two</key>
+			<string>Sinhroniziranje (%d opravili)</string>
+			<key>few</key>
+			<string>Sinhroniziranje (%d opravila)</string>
+		</dict>
+	</dict>
+	<key>settings_lock_timeout_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d minuta</string>
+			<key>other</key>
+			<string>%d minut</string>
+			<key>two</key>
+			<string>%d minuti</string>
+			<key>few</key>
+			<string>%d minute</string>
+		</dict>
+	</dict>
+	<key>sidebar_syncing_files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Sinhroniziranje: %d datoteka</string>
+			<key>other</key>
+			<string>Sinhroniziranje: %d datotek</string>
+			<key>two</key>
+			<string>Sinhroniziranje: %d datoteki</string>
+			<key>few</key>
+			<string>Sinhroniziranje: %d datoteke</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

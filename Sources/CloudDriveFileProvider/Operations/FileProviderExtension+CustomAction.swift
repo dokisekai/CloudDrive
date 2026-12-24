@@ -11,10 +11,32 @@ import FileProvider
 import CloudDriveCore
 import CloudDriveSupport
 
+/// Edit only the selected exact rule, preserving unrelated bytes and terminal
+/// newline style. Repeated exclude/resume must not grow blank lines.
+enum FinderIgnoreDocumentEdit {
+    static func contains(_ rule: String, in content: String) -> Bool {
+        content.components(separatedBy: "\n").contains { $0.trimmingCharacters(in: .whitespacesAndNewlines) == rule }
+    }
+    static func update(_ content: String, rule: String, excluding: Bool) -> String {
+        var lines = content.components(separatedBy: "\n")
+        let crlf = content.contains("\r\n")
+        let endsWithNewline = content.hasSuffix("\n")
+        lines.removeAll { $0.trimmingCharacters(in: .whitespacesAndNewlines) == rule }
+        if excluding {
+            let line = crlf ? rule + "\r" : rule
+            if endsWithNewline && lines.last == "" { lines.insert(line, at: lines.count - 1) }
+            else if lines == [""] { lines = [rule] }
+            else { lines.append(rule) }
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
 extension FileProviderExtension {
 
+    public static let actionPermanentDelete = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.permanentDelete")
+    public static let actionOpenForDeletion = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.openForDeletion")
     public static let actionSecureEvict = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.secureEvict")
-    public static let actionLockVault = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.lockVault")
     public static let actionSanitizeVault = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.sanitizeVault")
     public static let actionSyncNow = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.syncNow")
     public static let actionExcludeFromSync = NSFileProviderExtensionActionIdentifier("net.aabg.CloudDrive.action.excludeFromSync")
@@ -31,42 +53,45 @@ extension FileProviderExtension {
 
         let task = Task { [weak self] in
             guard let self = self else {
-                completionHandler(NSFileProviderError(.noSuchItem))
+                completionHandler(NSFileProviderError(.serverUnreachable))
                 return
             }
 
+            defer { self.resumeRetentionDelivery(force: true) }
             do {
                 try Task.checkCancellation()
                 try await self.ensureVaultUnlocked()
 
+                // Four expressly admitted actions; never resurrect legacy
+                // destructive or duplicate sync/eviction actions.
+                _ = try self.verifiedNamespaceAdmissionVaultId()
                 switch actionIdentifier {
-                case Self.actionSecureEvict:
-                    try await self.performSecureEvict(itemIdentifiers: itemIdentifiers, progress: progress)
-                case Self.actionPin:
-                    try await self.performPin(itemIdentifiers: itemIdentifiers, progress: progress)
-                case Self.actionUnpin:
-                    try await self.performUnpin(itemIdentifiers: itemIdentifiers, progress: progress)
-                case Self.actionLockVault:
-                    try await self.performLockVault()
-                case Self.actionSanitizeVault:
-                    try await self.performSanitizeVault(itemIdentifiers: itemIdentifiers)
-                case Self.actionSyncNow:
-                    try await self.performSyncNow(itemIdentifiers: itemIdentifiers, progress: progress)
+                case Self.actionPin, Self.actionUnpin:
+                    let targets = try self.validateRetentionSelection(itemIdentifiers)
+                    if actionIdentifier == Self.actionPin {
+                        try await self.performPin(itemIdentifiers: targets, progress: progress)
+                    } else {
+                        try await self.performUnpin(itemIdentifiers: targets, progress: progress)
+                    }
                 case Self.actionExcludeFromSync:
                     try await self.performExcludeFromSync(itemIdentifiers: itemIdentifiers, progress: progress)
                 case Self.actionResumeSync:
                     try await self.performResumeSync(itemIdentifiers: itemIdentifiers, progress: progress)
                 default:
-                    logWarning(.fileOps, "Unknown custom action identifier: \(actionIdentifier.rawValue)")
+                    throw CocoaError(.featureUnsupported)
                 }
-
                 progress.completedUnitCount = progress.totalUnitCount
                 completionHandler(nil)
             } catch {
-                let mapped: Error = error is CancellationError
-                    ? CocoaError(.userCancelled)
-                    : (error as? NSFileProviderError ?? NSFileProviderError(.serverUnreachable))
-                completionHandler(mapped)
+                if error is CancellationError || (error as? CocoaError)?.code == .userCancelled {
+                    completionHandler(CocoaError(.userCancelled))
+                } else if let error = error as? NSFileProviderError {
+                    completionHandler(error)
+                } else if let error = error as? CocoaError {
+                    completionHandler(error)
+                } else {
+                    completionHandler(mapToFileProviderError(error))
+                }
             }
         }
 
@@ -83,90 +108,46 @@ extension FileProviderExtension {
         progress: Progress
     ) async throws {
         logInfo(.fileOps, "🛡️ Performing Secure Evict / Free Space for \(itemIdentifiers.count) items")
-        let manager = NSFileProviderManager(for: self.domain)
+        guard let manager = NSFileProviderManager(for: self.domain) else {
+            throw NSFileProviderError(.providerNotFound)
+        }
 
-        func evictSingleFile(fileId: String, itemIdentifier: NSFileProviderItemIdentifier) {
-            self.cacheManager.unpinFile(fileId: fileId)
-            let cachePath = self.cacheManager.localPath(for: fileId)
+        func evictSingleFile(fileId: String, itemIdentifier: NSFileProviderItemIdentifier) async throws {
+            // CacheService performs the authoritative protection check while
+            // holding the eviction lease, then persists cloudOnly only after
+            // the physical cache is gone. Never unpin or damage bytes here.
+            try self.cacheManager.secureEvictFile(fileId: fileId)
 
-            if FileManager.default.fileExists(atPath: cachePath.path) {
-                // 安全覆写：先用 0 字节覆写磁盘文件，彻底杜绝数据恢复
-                if let handle = try? FileHandle(forWritingTo: cachePath),
-                   let attrs = try? FileManager.default.attributesOfItem(atPath: cachePath.path),
-                   let size = attrs[.size] as? Int, size > 0 {
-                    let zeroBuffer = Data(repeating: 0, count: min(size, 1024 * 1024))
-                    var written = 0
-                    while written < size {
-                        let toWrite = min(zeroBuffer.count, size - written)
-                        try? handle.write(contentsOf: zeroBuffer.prefix(toWrite))
-                        written += toWrite
+            // A cache-level success is not a successful custom action until the
+            // File Provider has accepted the corresponding eviction request.
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                manager.evictItem(identifier: itemIdentifier) { error in
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume(returning: ())
                     }
-                    try? handle.synchronize()
-                    try? handle.close()
                 }
-
-                // 移除本地缓存文件
-                try? self.cacheManager.evictFile(fileId: fileId)
             }
-
-            // 更新状态机元数据为云端占位状态
-            if var metadata = self.syncManager.getMetadata(fileId: fileId) {
-                metadata.syncStatus = .cloudOnly
-                metadata.downloadProgress = 0.0
-                metadata.localPath = nil
-                self.syncManager.updateMetadata(metadata)
-            }
-
-            // 通知 macOS 文件系统回收本地块并变回云朵占位图标
-            manager?.evictItem(identifier: itemIdentifier) { _ in }
         }
 
         for identifier in itemIdentifiers {
             try Task.checkCancellation()
-            let fileId = identifier.rawValue
-            self.cacheManager.unpinFile(fileId: fileId)
+            let item = try self.findItem(identifier: identifier.rawValue)
 
-            if let item = try? self.vfs.getItem(id: fileId), item.isDirectory {
-                let children = (try? self.vfs.listDirectory(directoryId: fileId)) ?? []
+            if item.isDirectory {
+                let children = try self.vfs.listDirectory(directoryId: item.id)
                 for child in children where !child.isDirectory {
-                    evictSingleFile(fileId: child.id, itemIdentifier: NSFileProviderItemIdentifier(child.id))
+                    try await evictSingleFile(fileId: child.id, itemIdentifier: try self.fileProviderIdentifier(for: child.id))
                 }
             } else {
-                evictSingleFile(fileId: fileId, itemIdentifier: identifier)
+                try await evictSingleFile(fileId: item.id, itemIdentifier: try self.fileProviderIdentifier(for: item.id))
             }
 
-            if let item = try? self.vfs.getItem(id: fileId) {
-                self.signalEnumeratorDebounced(for: item.parentId == "ROOT" ? .rootContainer : NSFileProviderItemIdentifier(item.parentId))
-            }
+            self.signalEnumeratorAfterCommittedChange(parentId: item.parentId)
             progress.completedUnitCount += 1
         }
 
-        self.signalEnumeratorDebounced(for: .workingSet)
-    }
-
-    // MARK: - 2. 立即锁定保险库 (Lock Vault)
-    private func performLockVault() async throws {
-        logInfo(.system, "🔒 Locking vault on user action")
-        
-        // 1. 锁定 VFS 并擦除内存中的密钥
-        self.vfs.lock()
-
-        // 2. 清除所有已物化文件的本地缓存与明文数据
-        for fileId in self.materializedIds {
-            try? self.cacheManager.evictFile(fileId: fileId)
-        }
-
-        // 3. 广播保险库锁定通知
-        let center = DistributedNotificationCenter.default()
-        center.postNotificationName(
-            NSNotification.Name("net.aabg.CloudDrive.vaultLocked"),
-            object: nil,
-            userInfo: ["vaultId": self.vaultInfo?.id ?? self.domain.identifier.rawValue],
-            deliverImmediately: true
-        )
-
-        // 4. 通知 Finder 刷新目录树
-        self.signalEnumeratorDebounced(for: .rootContainer)
         self.signalEnumeratorDebounced(for: .workingSet)
     }
 
@@ -174,7 +155,12 @@ extension FileProviderExtension {
     private func performSanitizeVault(itemIdentifiers: [NSFileProviderItemIdentifier]) async throws {
         logInfo(.system, "🩺 Starting Cryptomator Vault integrity check")
         // 遍历选定目录或根目录，验证 dir.c9r 与文件加密有效性
-        let targetId = itemIdentifiers.first?.rawValue ?? "ROOT"
+        let targetId: String
+        if let identifier = itemIdentifiers.first, identifier != .rootContainer {
+            targetId = try self.findItem(identifier: identifier.rawValue).id
+        } else {
+            targetId = "ROOT"
+        }
         _ = try await self.vfs.listDirectoryFromWebDAVAsync(directoryId: targetId)
         logSuccess(.system, "✅ Cryptomator Vault integrity check completed without errors")
     }
@@ -204,7 +190,7 @@ extension FileProviderExtension {
                 } else {
                     let parentId = item.parentId
                     _ = try? await self.vfs.listDirectoryFromWebDAVAsync(directoryId: parentId)
-                    containersToSignal.insert(parentId == "ROOT" || parentId == "/" ? .rootContainer : NSFileProviderItemIdentifier(parentId))
+                    containersToSignal.insert(try self.fileProviderParentIdentifier(for: parentId))
                 }
             }
             progress.completedUnitCount += 1
@@ -217,186 +203,382 @@ extension FileProviderExtension {
         logSuccess(.sync, "✅ Sync Now completed")
     }
 
-    // MARK: - 5. 从同步中排除 (.nosync)
+    /// Validate the current item from its authenticated stable identity, not
+    /// an old Finder menu or a raw-path lookup. Quick Action is a compatibility
+    /// entry point only and must obey the same rules as explicit Finder actions.
+    private func ignoreActionItem(_ identifier: NSFileProviderItemIdentifier) throws -> (VirtualFileItem, FileProviderItem) {
+        _ = try verifiedNamespaceAdmissionVaultId()
+        guard vfs.isEncrypted, identifier != .rootContainer,
+              identifier != .workingSet, identifier != .trashContainer else {
+            throw CocoaError(.featureUnsupported)
+        }
+        let item = try retentionItem(identifier: identifier)
+        guard !item.isDirectory, try !vfs.isManagedSystemItem(item) else {
+            throw CocoaError(.fileWriteNoPermission)
+        }
+        try syncManager.requireTransferWritable(item.id)
+        return (item, try makeItem(vfsItem: item, isEncrypted: true))
+    }
+
+    func toggleSyncForQuickAction(identifier: NSFileProviderItemIdentifier) async throws {
+        try await ensureVaultUnlocked()
+        let (_, presentation) = try ignoreActionItem(identifier)
+        let excluding: Bool
+        if presentation.userInfo?["ignore.canExclude"] as? Bool == true {
+            excluding = true
+        } else if presentation.userInfo?["ignore.canResume"] as? Bool == true {
+            excluding = false
+        } else {
+            // A globally ignored, busy, directory or stale item cannot be
+            // "toggled" into an ambiguous or misleading state.
+            let bundle = Bundle.main
+            let format = bundle.localizedString(forKey: "quick_sync_toggle_unavailable", value: "Sync exclusion cannot be changed for this item right now. Check the global ignore rules and transfer status, or use Finder’s “%1$@” or “%2$@” action.", table: "Localizable")
+            let ignoreAction = bundle.localizedString(forKey: "Ignore Sync", value: "Ignore Sync", table: "Localizable")
+            let resumeAction = bundle.localizedString(forKey: "Resume Sync", value: "Resume Sync", table: "Localizable")
+            let message = String(format: format, locale: Locale.current, arguments: [ignoreAction, resumeAction])
+            throw NSError(domain: NSCocoaErrorDomain, code: CocoaError.featureUnsupported.rawValue,
+                          userInfo: [NSLocalizedDescriptionKey: message])
+        }
+        try await performExcludeFromSync(itemIdentifiers: [identifier],
+            progress: Progress(totalUnitCount: 1), excluding: excluding)
+    }
+
+    // A native ExcludeFromSync request is indistinguishable from deleteItem.
+    // Use one explicit action instead; it changes only the existing ignore
+    // document and never changes the selected remote object or its name.
+    func exactIgnorePath(name: String, parentId: String) throws -> String {
+        var components = [name]
+        var parent = parentId
+        var seen = Set<String>()
+        while parent != "ROOT" && parent != "/" && !parent.isEmpty {
+            guard seen.insert(parent).inserted,
+                  let directory = try vfs.getItem(id: parent), directory.isDirectory else {
+                throw NSFileProviderError(.noSuchItem)
+            }
+            components.insert(directory.name, at: 0)
+            parent = directory.parentId
+        }
+        return components.joined(separator: "/")
+    }
+
     private func performExcludeFromSync(
         itemIdentifiers: [NSFileProviderItemIdentifier],
-        progress: Progress
+        progress: Progress, excluding: Bool = true
     ) async throws {
-        logInfo(.sync, "🚫 Performing Exclude from Sync for \(itemIdentifiers.count) items")
-        
-        for identifier in itemIdentifiers {
+        guard itemIdentifiers.count == 1, vfs.isEncrypted else { throw CocoaError(.featureUnsupported) }
+        let vaultID = currentVaultIdentifier
+        let protectedNames: Set<String> = [".clouddriveignore", "masterkey.cryptomator", "masterkey.bkup", "vault.cryptomator", "dirid.c9r"]
+        var selections: [(id: String, parent: String, path: String, rule: String, metadata: FileMetadata)] = []
+        for identifier in Set(itemIdentifiers) {
             try Task.checkCancellation()
-            let fileId = identifier.rawValue
-            guard let item = try? self.findItem(identifier: fileId) else {
-                progress.completedUnitCount += 1
-                continue
+            let (item, presentation) = try ignoreActionItem(identifier)
+            let actionKey = excluding ? "ignore.canExclude" : "ignore.canResume"
+            guard presentation.userInfo?[actionKey] as? Bool == true else { throw CocoaError(.fileWriteNoPermission) }
+            // Directory exclusion requires separate subtree/materialization
+            // safety, not a broad name/glob rule. Do not silently apply it.
+            guard !item.isDirectory, !protectedNames.contains(item.name.lowercased()),
+                  !syncManager.hasPendingOperation(fileId: item.id),
+                  !syncManager.hasUnresolvedWALOperation(objectIds: [item.id]),
+                  let metadata = try syncManager.getMetadataPersistent(fileId: item.id),
+                  [.cloudOnly, .synced, .localOnly].contains(metadata.syncStatus) else {
+                throw CocoaError(.fileWriteNoPermission)
             }
-            
-            let originalName = item.name
-            guard !originalName.hasSuffix(".nosync") else {
-                progress.completedUnitCount += 1
-                continue
+            let path = try exactIgnorePath(name: item.name, parentId: item.parentId)
+            guard let rule = IgnoreRuleEngine.exactFileRule(path: path) else {
+                throw CocoaError(.fileWriteInvalidFileName)
             }
-            
-            let newName = "\(originalName).nosync"
-            
-            // 1. 取消待上传队列中可能存在的任务
-            self.syncManager.removePendingUploads(for: item.id)
-            self.syncManager.removePendingUploads(for: fileId)
-            
-            // 2. 在 VFS 中重命名并添加 .nosync 后缀
-            let movedItem = try await self.vfs.moveItem(
-                itemId: item.id,
-                newParentId: item.parentId,
-                newName: newName
-            )
-            
-            // 3. 将同步状态设置为本地独占 (.localOnly)
-            var meta = self.syncManager.getMetadata(fileId: movedItem.id) ?? FileMetadata(
-                fileId: movedItem.id,
-                name: newName,
-                parentId: item.parentId,
-                isDirectory: item.isDirectory,
-                syncStatus: .localOnly,
-                localPath: movedItem.localPath,
-                size: movedItem.size
-            )
-            meta.syncStatus = .localOnly
-            self.syncManager.updateMetadata(meta)
-            
-            // 4. 记录到用户排除引擎
-            let relativePath = item.parentId == "ROOT" ? newName : "\(item.parentId)/\(newName)"
-            IgnoreRuleEngine.shared.setUserExcluded(vaultId: self.currentVaultIdentifier, path: relativePath, isExcluded: true)
-            
-            let parentId = item.parentId
-            self.signalEnumeratorDebounced(for: parentId == "ROOT" || parentId == "/" ? .rootContainer : NSFileProviderItemIdentifier(parentId))
+            selections.append((item.id, item.parentId, path, rule, metadata))
+        }
+        // Read the current remote ignore document, never overwrite a stale
+        // local settings snapshot or create a second ignore file.
+        let entries = try await vfs.listOnlineDirectory(directoryId: "ROOT")
+        let matches = entries.filter { $0.name == VaultIgnoreManager.ignoreFileName }
+        guard matches.count <= 1 else { throw NSFileProviderError(.filenameCollision) }
+        let local = FileManager.default.temporaryDirectory.appendingPathComponent("ignore-\(UUID().uuidString).txt")
+        defer { try? FileManager.default.removeItem(at: local) }
+        var content = "# CloudDrive Vault Ignore Rules\n"
+        var expectedETag: String?
+        if let item = matches.first {
+            guard !item.isDirectory, item.size <= 2 * 1024 * 1024,
+                  let remote = item.remotePath, !remote.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+            let delivered = try await vfs.downloadConflictContent(fileId: item.id, remotePath: remote, to: local,
+                                                                 expectedETag: ContentRevision.canonicalStrongETag(item.etag))
+            guard let revision = ContentRevision.canonicalStrongETag(delivered),
+                  item.etag == nil || ContentRevision.sameStrongETag(item.etag, revision) else {
+                throw NSFileProviderError(.versionNoLongerAvailable)
+            }
+            expectedETag = revision
+            content = try String(contentsOf: local, encoding: .utf8)
+        }
+        var updated = content
+        for selection in selections {
+            // Preview the *current remote document*, not the cached version
+            // used by the menu. Never claim recovery when another rule still
+            // ignores the file, and never edit unrelated rules to force it.
+            if IgnoreRuleEngine.shared.wouldIgnoreAfterRemovingExactFileRule(path: selection.path,
+                    name: selection.metadata.name, vaultId: vaultID, vaultRuleContent: content) {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            if !excluding && !FinderIgnoreDocumentEdit.contains(selection.rule, in: updated) && selection.metadata.syncStatus != .localOnly {
+                throw NSFileProviderError(.versionNoLongerAvailable)
+            }
+            // Make the precise rule the final matching rule, overriding a
+            // previous negation; preserve every unrelated line and comment.
+            updated = FinderIgnoreDocumentEdit.update(updated, rule: selection.rule, excluding: excluding)
+        }
+        try updated.write(to: local, atomically: true, encoding: .utf8)
+        try Task.checkCancellation()
+        guard try verifiedNamespaceAdmissionVaultId() == vaultID else { throw NSFileProviderError(.deletionRejected) }
+        // Re-check after remote I/O. A Finder selection can be renamed,
+        // transfer-locked, replaced, or modified while the document is read.
+        for identifier in itemIdentifiers {
+            let (item, presentation) = try ignoreActionItem(identifier)
+            let actionKey = excluding ? "ignore.canExclude" : "ignore.canResume"
+            guard let selection = selections.first, item.id == selection.id,
+                  try exactIgnorePath(name: item.name, parentId: item.parentId) == selection.path,
+                  presentation.userInfo?[actionKey] as? Bool == true,
+                  let current = try syncManager.getMetadataPersistent(fileId: item.id),
+                  current.syncStatus == selection.metadata.syncStatus,
+                  current.localModifiedAt == selection.metadata.localModifiedAt,
+                  current.localPath == selection.metadata.localPath,
+                  current.size == selection.metadata.size,
+                  current.etag == selection.metadata.etag,
+                  current.remoteETag == selection.metadata.remoteETag else {
+                throw NSFileProviderError(.versionNoLongerAvailable)
+            }
+        }
+        // This is the only remote write in the action; conditional create or
+        // replace refuses a concurrently modified rule file. An interrupted
+        // resume whose exact line is already gone still needs local recovery.
+        if updated != content {
+            _ = try await vfs.uploadFileForSync(localURL: local, name: VaultIgnoreManager.ignoreFileName,
+                                                parentId: "ROOT", expectedETag: expectedETag, progress: nil)
+        }
+        try VaultIgnoreManager.shared.applyLocalRulesEdit(vaultId: vaultID, content: updated)
+        syncManager.notifyIgnoreRulesChanged(vaultId: vaultID)
+        for selection in selections {
+            if !excluding {
+                guard !IgnoreRuleEngine.shared.shouldIgnore(path: selection.path, name: selection.metadata.name,
+                      isDirectory: false, vaultId: vaultID) else { throw CocoaError(.fileWriteNoPermission) }
+                if selection.metadata.syncStatus == .localOnly {
+                    try queueResumedLocalFile(selection.metadata, vaultID: vaultID)
+                }
+            }
+            // Ignore membership only affects presentation, not the file's
+            // content revision. Explicitly publish an updated item to Finder.
+            do {
+                if try !syncManager.recordFinderPresentationChange(objectId: selection.id) {
+                    let container = try fileProviderParentIdentifier(for: selection.parent)
+                    try stateStore.requestPolicyRefresh(container: container.rawValue)
+                    try stateStore.requestPolicyRefresh(container: NSFileProviderItemIdentifier.workingSet.rawValue)
+                }
+            } catch {
+                // Durable ignore rules succeeded; failed decoration delivery
+                // must not pretend the content mutation failed or retry it.
+                if let container = try? fileProviderParentIdentifier(for: selection.parent) {
+                    try? stateStore.requestPolicyRefresh(container: container.rawValue)
+                }
+                logWarning(.fileOps, "Ignore policy changed; Finder presentation refresh deferred")
+            }
+            signalEnumeratorAfterCommittedChange(parentId: selection.parent)
             progress.completedUnitCount += 1
         }
-        
-        self.signalEnumeratorDebounced(for: .workingSet)
-        logSuccess(.sync, "✅ Exclude from sync completed")
+        if !excluding { syncManager.processSyncQueue() }
+        signalEnumeratorDebounced(for: .workingSet)
+        logInfo(.sync, "Explicit ignore rules updated; selected remote files unchanged")
     }
 
     // MARK: - 6. 恢复同步 (Resume Sync)
-    private func performResumeSync(
-        itemIdentifiers: [NSFileProviderItemIdentifier],
-        progress: Progress
-    ) async throws {
-        logInfo(.sync, "🔄 Performing Resume Sync for \(itemIdentifiers.count) items")
-        
-        for identifier in itemIdentifiers {
-            try Task.checkCancellation()
-            let fileId = identifier.rawValue
-            guard let item = try? self.findItem(identifier: fileId) else {
-                progress.completedUnitCount += 1
-                continue
+    private func performResumeSync(itemIdentifiers: [NSFileProviderItemIdentifier], progress: Progress) async throws {
+        try await performExcludeFromSync(itemIdentifiers: itemIdentifiers, progress: progress, excluding: false)
+    }
+
+    private func queueResumedLocalFile(_ baseline: FileMetadata, vaultID: String) throws {
+        try syncManager.withJournalCommit {
+            guard let current = try syncManager.getMetadataPersistent(fileId: baseline.fileId),
+                  current.syncStatus == .localOnly, current.localModifiedAt == baseline.localModifiedAt,
+                  current.localPath == baseline.localPath, current.size == baseline.size,
+                  let remotePath = current.remotePath, !remotePath.isEmpty,
+                  !syncManager.hasPendingOperation(fileId: current.fileId) else {
+                throw NSFileProviderError(.versionNoLongerAvailable)
             }
-            
-            let originalName = item.name
-            let newName: String
-            if originalName.hasSuffix(".nosync") {
-                newName = String(originalName.dropLast(7))
-            } else {
-                newName = originalName
-            }
-            
-            // 1. 从用户排除清单中移除
-            let oldRelPath = item.parentId == "ROOT" ? originalName : "\(item.parentId)/\(originalName)"
-            let newRelPath = item.parentId == "ROOT" ? newName : "\(item.parentId)/\(newName)"
-            IgnoreRuleEngine.shared.setUserExcluded(vaultId: self.currentVaultIdentifier, path: oldRelPath, isExcluded: false)
-            IgnoreRuleEngine.shared.setUserExcluded(vaultId: self.currentVaultIdentifier, path: newRelPath, isExcluded: false)
-            
-            // 2. 如果名称发生了改变，在 VFS 中重命名还原
-            let restoredItem: VirtualFileItem
-            if newName != originalName {
-                restoredItem = try await self.vfs.moveItem(
-                    itemId: item.id,
-                    newParentId: item.parentId,
-                    newName: newName
-                )
-            } else {
-                restoredItem = item
-            }
-            
-            // 3. 将同步状态重置为待上传 (.pendingUpload)
-            var meta = self.syncManager.getMetadata(fileId: restoredItem.id) ?? FileMetadata(
-                fileId: restoredItem.id,
-                name: newName,
-                parentId: restoredItem.parentId,
-                isDirectory: restoredItem.isDirectory,
-                syncStatus: .pendingUpload,
-                localPath: restoredItem.localPath,
-                size: restoredItem.size
-            )
-            meta.syncStatus = .pendingUpload
-            self.syncManager.updateMetadata(meta)
-            
-            // 4. 将其入队上传队列
-            if !restoredItem.isDirectory {
-                let cacheURL = self.cacheManager.localPath(for: restoredItem.id)
-                if FileManager.default.fileExists(atPath: cacheURL.path) {
-                    let staged = try PendingContentStager(vaultId: self.currentVaultIdentifier).stage(cacheURL, filename: newName)
-                    meta.localPath = staged.path
-                    try self.syncManager.updateMetadataPersistent(meta)
-                    if self.vfs.isEncrypted {
-                        try self.syncManager.enqueuePersistent(.encryptedUpload(
-                            fileId: restoredItem.id,
-                            fileName: newName,
-                            parentId: restoredItem.parentId,
-                            localPath: staged.path,
-                            vaultId: self.currentVaultIdentifier
-                        ))
-                    } else {
-                        let remotePath = restoredItem.parentId == "ROOT" ? "/\(newName)" : "\(restoredItem.parentId)/\(newName)"
-                        try self.syncManager.enqueuePersistent(.upload(
-                            fileId: restoredItem.id,
-                            localPath: staged.path,
-                            remotePath: remotePath
-                        ))
-                    }
-                }
-            }
-            
-            let parentId = restoredItem.parentId
-            self.signalEnumeratorDebounced(for: parentId == "ROOT" || parentId == "/" ? .rootContainer : NSFileProviderItemIdentifier(parentId))
-            progress.completedUnitCount += 1
+            let etag = ContentRevision.canonicalStrongETag(current.etag)
+            if current.etag != nil && etag == nil { throw NSFileProviderError(.versionNoLongerAvailable) }
+            guard let staged = try withAcceptedLocalRead(fileID: current.fileId, metadata: current, pending: [], { source in
+                try PendingContentStager(vaultId: vaultID).stage(source, filename: current.name)
+            }) else { throw CocoaError(.fileReadCorruptFile) }
+            var accepted = current
+            accepted.syncStatus = .pendingUpload
+            accepted.localPath = staged.path
+            let operation = SyncOperation.encryptedUpload(fileId: current.fileId, fileName: current.name,
+                parentId: current.parentId, localPath: staged.path, vaultId: vaultID)
+            let sourceID = try syncManager.uploadSourceStableIdentifier(for: operation)
+            _ = try syncManager.commitGeneration(payloadURL: staged, objectId: current.fileId,
+                parentId: current.parentId, name: current.name, isDirectory: false,
+                remotePath: remotePath, operationType: etag == nil ? "createFile" : "modifyContent",
+                expectedBaseETag: etag, currentETag: etag, size: current.size,
+                sourceStableId: sourceID, localModifiedAt: current.localModifiedAt)
+            try syncManager.acceptSavePersistent(metadata: accepted, operation: operation,
+                expectedETag: etag, sourceStableId: sourceID) {}
         }
-        
-        self.syncManager.processSyncQueue()
-        self.signalEnumeratorDebounced(for: .workingSet)
-        logSuccess(.sync, "✅ Resume sync completed")
     }
 
     // MARK: - 7. 始终保留在此 Mac 上 (Pin)
+    /// Resolve the complete selection before writing any local policy. Reject
+    /// virtual roots, retired aliases and non-syncing/system items, and preserve
+    /// transfer protection. No raw-ID fallback or arbitrary caller paths.
+    private func validateRetentionSelection(_ selections: [NSFileProviderItemIdentifier]) throws -> [NSFileProviderItemIdentifier] {
+        guard !selections.isEmpty else { throw CocoaError(.featureUnsupported) }
+        let targets = Array(Set(selections)).sorted { $0.rawValue < $1.rawValue }
+        for identifier in targets {
+            try Task.checkCancellation()
+            guard identifier != .rootContainer, identifier != .workingSet, identifier != .trashContainer else {
+                throw CocoaError(.featureUnsupported)
+            }
+            let item = try retentionItem(identifier: identifier)
+            guard try fileProviderIdentifier(for: item.id) == identifier else { throw NSFileProviderError(.noSuchItem) }
+            try syncManager.requireTransferWritable(item.id)
+            let presentation = try makeItem(vfsItem: item, isEncrypted: vfs.isEncrypted)
+            guard presentation.userInfo?["retention.allowed"] as? Bool == true else { throw CocoaError(.fileWriteNoPermission) }
+        }
+        return targets
+    }
+
+    // Retention is a local metadata operation. Do not fall back to remote
+    // enumeration/recursive searches from a Finder click.
+    private func retentionItem(identifier: NSFileProviderItemIdentifier) throws -> VirtualFileItem {
+        let resolved = try vfs.resolveItemIdentifier(identifier.rawValue)
+        guard let item = try vfs.getItem(id: resolved),
+              try fileProviderIdentifier(for: item.id) == identifier else {
+            throw NSFileProviderError(.serverUnreachable)
+        }
+        return item
+    }
+
+    // A durable delivery marker is written before changing the local policy.
+    // If the extension dies between the two commits, recovery compares the
+    // actual policy and never applies a policy that did not commit.
+    func acceptRetention(identifier: NSFileProviderItemIdentifier, fileId: String,
+                         pinned: Bool, requestNativeDownload: Bool) throws {
+        _ = try verifiedNamespaceAdmissionVaultId()
+        try retentionDeliveryLock.withLock {
+            guard !retentionDeliveryInvalidated else { throw NSFileProviderError(.serverUnreachable) }
+            let store = stateStore
+            // Native callbacks may repeat an already committed policy while
+            // enumerators refresh; do not turn that into a notification loop.
+            if !requestNativeDownload,
+               try cacheManager.isDirectlyPinnedPersistent(fileId: fileId) == pinned,
+               try store.pendingRetentionDeliveries()[identifier.rawValue] == nil { return }
+            let prepared = try store.prepareRetentionDelivery(identifier: identifier.rawValue,
+                pinned: pinned, requestNativeDownload: requestNativeDownload)
+            let committed = pinned
+                ? cacheManager.pinFile(fileId: fileId, publishPresentation: false)
+                : cacheManager.unpinFile(fileId: fileId, publishPresentation: false)
+            guard committed else {
+                try? store.finishRetentionDelivery(identifier: identifier.rawValue,
+                    token: prepared.current.token, restore: prepared.previous)
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }
+    }
+
+    // Restartable, per-vault background delivery. The system owns hydration;
+    // the journal holds only identifiers and policy intent, never file bytes.
+    func resumeRetentionDelivery(force: Bool = false) {
+        retentionDeliveryLock.withLock {
+            guard !retentionDeliveryInvalidated, retentionDeliveryTask == nil,
+                  force || !retentionRecoveryChecked,
+                  let vaultId = try? verifiedNamespaceAdmissionVaultId() else { return }
+            let store = stateStore
+            guard let pending = try? store.pendingRetentionDeliveries() else { return }
+            retentionRecoveryChecked = true
+            guard !pending.isEmpty else { return }
+            retentionDeliveryTask = Task(priority: .utility) { [weak self] in
+                guard let self else { return }
+                await self.deliverRetention(vaultId: vaultId, store: store)
+            }
+        }
+    }
+
+    private func deliverRetention(vaultId: String, store: FileProviderStateStore) async {
+        while !Task.isCancelled {
+            let pending: [String: FileProviderStateStore.RetentionDelivery]
+            do {
+                pending = try retentionDeliveryLock.withLock {
+                    guard !retentionDeliveryInvalidated, (try? verifiedNamespaceAdmissionVaultId()) == vaultId else {
+                        retentionDeliveryTask = nil
+                        return [:]
+                    }
+                    let work = try store.pendingRetentionDeliveries()
+                    if work.isEmpty { retentionDeliveryTask = nil }
+                    return work
+                }
+            } catch {
+                logWarning(.fileOps, "Retention delivery journal unavailable: \(error.localizedDescription)")
+                retentionDeliveryLock.withLock { retentionRecoveryChecked = false }
+                break
+            }
+            if pending.isEmpty { return }
+            var failed = false
+            for (raw, work) in pending.sorted(by: { $0.key < $1.key }) {
+                guard !Task.isCancelled, (try? verifiedNamespaceAdmissionVaultId()) == vaultId else { break }
+                do {
+                    let identifier = NSFileProviderItemIdentifier(rawValue: raw)
+                    let item = try retentionItem(identifier: identifier)
+                    // A newer unpin/repin wins. An uncommitted policy is never
+                    // enacted during recovery, and no path alias is trusted.
+                    let current = try retentionDeliveryLock.withLock {
+                        try store.pendingRetentionDeliveries()[raw]?.token == work.token
+                            && cacheManager.isDirectlyPinnedPersistent(fileId: item.id) == work.pinned
+                    }
+                    if current {
+                        cacheManager.refreshRetentionPresentation(fileId: item.id)
+                        signalEnumeratorAfterCommittedChange(parentId: item.parentId)
+                        signalEnumeratorDebounced(for: .workingSet)
+                        if work.requestNativeDownload {
+                            let stillPinned = try retentionDeliveryLock.withLock {
+                                try store.pendingRetentionDeliveries()[raw]?.token == work.token
+                                    && cacheManager.isDirectlyPinnedPersistent(fileId: item.id)
+                            }
+                            if stillPinned {
+                                guard let manager = NSFileProviderManager(for: domain) else {
+                                    throw NSFileProviderError(.providerNotFound)
+                                }
+                                try await manager.requestDownloadForItem(withIdentifier: identifier)
+                            }
+                        }
+                    }
+                    try store.finishRetentionDelivery(identifier: raw, token: work.token)
+                } catch ItemIdentityError.retired {
+                    // Only a proved retired stable identity may drop its request;
+                    // an unavailable lookup or system request is retried.
+                    try? store.finishRetentionDelivery(identifier: raw, token: work.token)
+                } catch {
+                    failed = true
+                    logWarning(.fileOps, "Retention delivery deferred: \(error.localizedDescription)")
+                }
+            }
+            if failed {
+                // Keep the marker across failures/restarts; avoid a tight loop.
+                do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { break }
+            }
+        }
+        retentionDeliveryLock.withLock { retentionDeliveryTask = nil }
+    }
+
     private func performPin(
         itemIdentifiers: [NSFileProviderItemIdentifier],
         progress: Progress
     ) async throws {
-        logInfo(.fileOps, "📌 Performing Pin (Keep Local) for \(itemIdentifiers.count) items")
-
+        logInfo(.fileOps, "Performing Pin (Keep Local) for \(itemIdentifiers.count) items")
+        guard NSFileProviderManager(for: domain) != nil else { throw NSFileProviderError(.providerNotFound) }
         for identifier in itemIdentifiers {
             try Task.checkCancellation()
-            let fileId = identifier.rawValue
-            self.cacheManager.pinFile(fileId: fileId)
-
-            if let item = try? self.findItem(identifier: fileId) {
-                if !item.isDirectory {
-                    // 如果文件尚未下载到本机缓存，后台立即按需下载
-                    if !self.cacheManager.isCached(fileId: item.id) {
-                        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-                        defer { try? FileManager.default.removeItem(at: tempURL) }
-                        try? await self.vfs.downloadFile(fileId: item.id, to: tempURL) { _ in }
-                        try? self.cacheManager.cacheFile(fileId: item.id, from: tempURL, policy: .pinned)
-                    }
-                }
-                let parentId = item.parentId
-                self.signalEnumeratorDebounced(for: parentId == "ROOT" || parentId == "/" ? .rootContainer : NSFileProviderItemIdentifier(parentId))
-            }
+            let item = try retentionItem(identifier: identifier)
+            try acceptRetention(identifier: identifier, fileId: item.id, pinned: true, requestNativeDownload: true)
             progress.completedUnitCount += 1
         }
-
-        self.signalEnumeratorDebounced(for: .workingSet)
-        logSuccess(.fileOps, "✅ Pin completed")
+        logSuccess(.fileOps, "Pin policy committed; native hydration queued")
     }
 
     // MARK: - 8. 取消始终保留在此 Mac 上 (Unpin)
@@ -408,13 +590,8 @@ extension FileProviderExtension {
 
         for identifier in itemIdentifiers {
             try Task.checkCancellation()
-            let fileId = identifier.rawValue
-            self.cacheManager.unpinFile(fileId: fileId)
-
-            if let item = try? self.findItem(identifier: fileId) {
-                let parentId = item.parentId
-                self.signalEnumeratorDebounced(for: parentId == "ROOT" || parentId == "/" ? .rootContainer : NSFileProviderItemIdentifier(parentId))
-            }
+            let item = try retentionItem(identifier: identifier)
+            try acceptRetention(identifier: identifier, fileId: item.id, pinned: false, requestNativeDownload: false)
             progress.completedUnitCount += 1
         }
 

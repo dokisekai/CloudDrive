@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件怎样受到保护？ · CloudDrive</title><meta name="description" content="了解加密能保护什么、出现冲突或误删时能做什么，以及项目实际验证过的文件操作。">
+<link rel="canonical" href="https://clouddrive.aabg.net/security/"><link rel="alternate" hreflang="zh-CN" href="https://clouddrive.aabg.net/security/"><link rel="alternate" hreflang="en" href="https://clouddrive.aabg.net/en/security/"><link rel="alternate" hreflang="x-default" href="https://clouddrive.aabg.net/security/">
+<meta property="og:image" content="https://clouddrive.aabg.net/share.png"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/style.css?v=20261224-lang1"><script defer src="/site.js?v=20261224-lang1"></script>
+</head><body id="home" class="security"><a class="skip" href="#main">跳到正文</a>
+<div class="bar"><nav class="wrap" aria-label="主导航"><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><div id="links"><a href="/">首页</a><a href="/features/">功能</a><a href="/security/" aria-current="page">安全</a><a href="/compare/">产品对比</a><a href="/docs/">帮助</a></div><div class="nav-actions"><a href="/en/security/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a><a href="/download/" class="cta compact">下载</a><button id="menu" aria-expanded="false" aria-controls="links" hidden>菜单</button></div></nav></div>
+<main id="main">
+<header class="intro">
+<div class="wrap"><b>安全与测试</b>
+<h1>文件怎样受到保护？</h1>
+<p>了解加密能保护什么、出现冲突或误删时能做什么，以及项目实际验证过的文件操作。</p>
+<div class="jump"><a href="#privacy">隐私保护</a><a href="#conflicts">冲突处理</a><a href="#recovery">误删恢复</a><a href="#coverage">测试覆盖</a></div></div></header>
+<div class="wrap content">
+<section id="privacy">
+<h2>文件从 Mac 到云端。</h2>
+<div class="cards">
+<article><img src="/icons/laptop.png" width="28" height="28" alt="">
+<h3>在 Mac 上</h3>
+<p>解锁后，应用可以读取文件。请保护本机账户、已下载的内容和备份。</p></article>
+<article><img src="/icons/lock-keyhole.png" width="28" height="28" alt="">
+<h3>传输途中</h3>
+<p>加密库在本机处理文件名与内容。连接服务器时，仍应优先选择 HTTPS 等加密传输方式。</p></article>
+<article><img src="/icons/cloud.png" width="28" height="28" alt="">
+<h3>在云端</h3>
+<p>库内保存密文，库外原件仍保持原样。请独立保管密码和备份。</p></article></div><p class="note">本网站的演示只使用示例数据，不需要网盘密码，也不会访问你的文件。连接信息请在 Mac 应用中填写。</p></section>
+<section id="conflicts">
+<h2>两台 Mac 都改了同一份文件？</h2>
+<p>同步时会检查远端版本。发生写入冲突时，CloudDrive 保留冲突副本。先在「同步冲突中心」查看，再到访达比较两份修改。在确认之前，优先保留双方。</p><a class="more" href="/docs/#transfers">查看任务进度 →</a></section>
+<section id="recovery">
+<h2>误删之后，先看废纸篓。</h2>
+<p>只有连接和实际存储均通过相应校验的加密库才支持访达废纸篓。永久删除或清空后，没有固定的恢复期限。同步会传递删除操作，重要资料请留独立备份。</p><a class="more" href="/docs/#restore">查看恢复步骤 →</a>
+<details><summary>断网时目录突然空了怎么办？</summary>
+<p>连接中断、权限不足或暂时读不到列表，不能据此认定文件已经删除。先恢复网络和权限，查看任务状态，保留本机副本。</p></details></section>
+<section id="coverage" aria-labelledby="coverage-title">
+<div class="matrix-top"><div>
+<div class="eyebrow">文件操作测试 · Build 37</div>
+<h2 id="coverage-title">六种协议，逐项验证。</h2></div>
+<div class="score"><img src="/icons/circle-check.png" alt="" style="aspect-ratio:auto 96/96">216 / 216 <span>场景通过</span></div></div>
+<p>指定配置的加密库。每个协议验证 6 种操作，每种操作分别测试 6 类文件与文件夹组合。</p>
+<div class="matrix">
+<table aria-label="六协议文件操作场景通过数与测试总数"><thead>
+<tr><th scope="col">协议</th><th scope="col">新增 / 导入</th><th scope="col">修改</th><th scope="col">复制</th><th scope="col">重命名</th><th scope="col">移动</th><th scope="col">删除</th><th scope="col">合计</th></tr></thead>
+<tbody>
+<tr><th scope="row">WebDAV</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr>
+<tr><th scope="row">S3</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr>
+<tr><th scope="row">SMB 2/3</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr>
+<tr><th scope="row">FTP</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr>
+<tr><th scope="row">显式 FTPS</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr>
+<tr><th scope="row">NFSv3</th><td data-label="新增 / 导入">6/6</td><td data-label="修改">6/6</td><td data-label="复制">6/6</td><td data-label="重命名">6/6</td><td data-label="移动">6/6</td><td data-label="删除">6/6</td><td data-label="合计">36/36</td></tr></tbody>
+<tfoot>
+<tr><th scope="row">合计</th><td data-label="新增 / 导入">36/36</td><td data-label="修改">36/36</td><td data-label="复制">36/36</td><td data-label="重命名">36/36</td><td data-label="移动">36/36</td><td data-label="删除">36/36</td><td data-label="合计">216/216</td></tr></tfoot></table></div>
+<div class="matrix-meta"><span>项目验收记录 · 2026 年 12 月 24 日</span><a href="/finder-matrix.csv" download><img src="/icons/download.png" alt="" style="aspect-ratio:auto 96/96">下载测试表 CSV</a></div>
+<div class="evidence">
+<div>
+<h3>测试了哪些文件？</h3>
+<p>单文件、单文件夹、多文件、多文件夹、文件与文件夹混选、多层嵌套混选。样本包含空目录、零字节文件、大文件、中文和长文件名。</p></div>
+<div>
+<h3>怎么确认操作成功？</h3>
+<p>核对文件身份、明文 SHA-256 和远端密文清单。复制要保留原件，移动目录要保持子树密文不变，删除则核对远端实际变化。</p></div>
+</div>
+<details><summary>查看两轮实测方式与覆盖范围</summary>
+<p><strong>Build 37</strong>　新增、复制、重命名、移动和删除通过原生访达执行，内容修改通过已安装的 File Provider 挂载路径执行。</p>
+<p><strong>Build 43</strong>　通过命令行对真实挂载路径重测相同的 216 个场景，全部通过。另用原生访达检查 NFS 混选操作和按需下载。</p>
+<p>两轮结果按同一份场景表展示，不重复计数。通过数只反映这些操作组合，不代表代码行覆盖率，也不能保证所有服务器和网络故障组合都已验证。</p>
+</details></section></div></main>
+<footer><div class="wrap foot"><div><a class="brand" href="/"><img src="/app.png" alt="" width="42" height="42">CloudDrive</a><small>为 Mac 打造 · 免费开源</small><a href="/en/security/" class="language" lang="en" hreflang="en" aria-label="Switch to English">English</a></div><div><strong>了解产品</strong><a href="/features/">功能</a><a href="/compare/">产品对比</a><a href="/security/#coverage">文件操作测试</a></div><div><strong>获取帮助</strong><a href="/docs/#start">快速开始</a><a href="/docs/#faq">常见问题</a><a href="https://github.com/dokisekai/CloudDrive/issues">反馈问题 ↗</a></div><div><strong>项目资料</strong><a href="https://github.com/dokisekai/CloudDrive">GitHub ↗</a><a href="https://github.com/dokisekai/CloudDrive/releases">历史版本 ↗</a><a href="https://github.com/dokisekai/CloudDrive/blob/main/LICENSE">AGPLv3 许可 ↗</a><a href="/privacy/">隐私政策</a><a href="/terms/">服务条款</a></div></div></footer>
+<a class="top" href="#home" aria-label="返回顶部" hidden>↑</a></body></html>

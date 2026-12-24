@@ -2,7 +2,7 @@
 //  CacheReconciler.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  磁盘物理文件与元数据对账器
@@ -27,13 +27,29 @@ public final class CacheReconciler: Sendable {
     /// 执行磁盘与元数据对账
     public func reconcile() {
         let diskFiles = storage.listAllDiskFiles()
-        let normalizedDiskFiles = Set(diskFiles.map { $0.hasPrefix("/") ? String($0.dropFirst()) : $0 })
         let currentMetadata = metadataStore.getAllMetadata()
         var updated = false
-        
-        // 1. 扫描磁盘上存在但元数据中缺失的文件：补齐元数据
+        var knownDiskPaths: Set<String> = []
+
+        // 1. 清除元数据中存在但物理磁盘文件已丢失的假元数据（先通过 storage.exists 兼容超长 fileId 的 SHA-256 折叠路径）
+        for (key, meta) in currentMetadata {
+            if storage.exists(fileId: key) {
+                knownDiskPaths.insert(storage.localPath(for: key).standardizedFileURL.path)
+            } else if meta.policy != .pinned {
+                let cleanKey = key.hasPrefix("/") ? String(key.dropFirst()) : key
+                _ = metadataStore.remove(for: key)
+                _ = metadataStore.remove(for: cleanKey)
+                updated = true
+            }
+        }
+
+        // 2. 扫描磁盘上存在但元数据中缺失的文件：补齐元数据
         for fileId in diskFiles {
             let cleanId = fileId.hasPrefix("/") ? String(fileId.dropFirst()) : fileId
+            let diskPath = storage.localPath(for: cleanId).standardizedFileURL.path
+            if knownDiskPaths.contains(diskPath) {
+                continue
+            }
             if currentMetadata[cleanId] == nil && currentMetadata["/\(cleanId)"] == nil {
                 let size = storage.fileSize(for: fileId)
                 let now = Date()
@@ -47,17 +63,7 @@ public final class CacheReconciler: Sendable {
                 updated = true
             }
         }
-        
-        // 2. 清除元数据中存在但物理磁盘文件已丢失的假元数据
-        for (key, meta) in currentMetadata {
-            let cleanKey = key.hasPrefix("/") ? String(key.dropFirst()) : key
-            if !normalizedDiskFiles.contains(cleanKey) && meta.policy != .pinned {
-                _ = metadataStore.remove(for: key)
-                _ = metadataStore.remove(for: cleanKey)
-                updated = true
-            }
-        }
-        
+
         if updated {
             metadataStore.save(immediate: true)
         }

@@ -1,0 +1,12 @@
+// Malay contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Operasi penyegerakan tamat masa. Semak CloudDrive sebelum mencuba semula.";
+"Select one file in a CloudDrive mounted library." = "Pilih satu fail dalam pustaka yang dilekapkan oleh CloudDrive.";
+"No selected file URL." = "URL fail yang dipilih tidak tersedia.";
+"No selected file representation." = "Maklumat fail yang dipilih tidak tersedia.";
+"Finder did not provide the original file location." = "Finder tidak memberikan lokasi asal fail.";
+"The selected item is not in a CloudDrive library." = "Item yang dipilih tidak berada dalam pustaka CloudDrive.";
+"CloudDrive service unavailable." = "Perkhidmatan CloudDrive tidak tersedia.";
+"Provider connection interrupted." = "Sambungan kepada penyedia fail terputus.";
+"Provider connection closed." = "Sambungan kepada penyedia fail telah ditutup.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Tindakan penyegerakan tamat masa. Semak CloudDrive sebelum mencuba semula.";
+"Toggle CloudDrive Sync" = "Sertakan/Kecualikan Item daripada Penyegerakan CloudDrive";

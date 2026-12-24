@@ -9,6 +9,8 @@ public class WebDAVClient {
     private let ownsSession: Bool
     let uploadCoordinator: WebDAVUploadCoordinator
     let uploadSession: URLSession
+    let downloadCoordinator: WebDAVDownloadCoordinator
+    let downloadSession: URLSession
     private(set) var baseURL: URL?
     private(set) var credentials: URLCredential?
     
@@ -24,6 +26,9 @@ public class WebDAVClient {
         let coordinator = WebDAVUploadCoordinator()
         self.uploadCoordinator = coordinator
         self.uploadSession = URLSession(configuration: self.session.configuration, delegate: coordinator, delegateQueue: nil)
+        let downloader = WebDAVDownloadCoordinator()
+        self.downloadCoordinator = downloader
+        self.downloadSession = URLSession(configuration: self.session.configuration, delegate: downloader, delegateQueue: nil)
         if let baseURL = baseURL, let username = username, let password = password {
             self.baseURL = baseURL
             self.credentials = URLCredential(user: username, password: password, persistence: .forSession)
@@ -32,6 +37,7 @@ public class WebDAVClient {
     
     deinit {
         uploadSession.invalidateAndCancel()
+        downloadSession.invalidateAndCancel()
         if ownsSession { session.invalidateAndCancel() }
     }
 
@@ -43,6 +49,20 @@ public class WebDAVClient {
         self.credentials = URLCredential(user: username, password: password, persistence: .forSession)
     }
     
+    /// Mutation paths cannot identify the collection itself. Both inputs
+    /// remain logical paths; validate before issuing any network request.
+    func mutationURL(for path: String) throws -> URL {
+        guard !path.split(separator: "/").isEmpty else { throw WebDAVError.invalidPath }
+        let url = try buildURL(for: path)
+        guard let baseURL, url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) != baseURL.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) else { throw WebDAVError.invalidPath }
+        return url
+    }
+
+    func mutationPair(from source: String, to destination: String) throws -> (URL, URL) {
+        let a = try mutationURL(for: source), b = try mutationURL(for: destination)
+        guard a.path != b.path, !b.path.hasPrefix(a.path + "/"), !a.path.hasPrefix(b.path + "/") else { throw WebDAVError.invalidPath }
+        return (a, b)
+    }
     public func buildURL(for path: String) throws -> URL {
         try WebDAVPathResolver.buildURL(for: path, baseURL: baseURL)
     }

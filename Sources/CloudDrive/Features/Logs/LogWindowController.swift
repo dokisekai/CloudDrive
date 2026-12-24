@@ -2,7 +2,7 @@
 //  LogWindowController.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  日志窗口控制器 - 支持多窗口
@@ -16,6 +16,7 @@ class LogWindowController: ObservableObject {
     static let shared = LogWindowController()
     
     @Published var openWindows: [LogWindowInfo] = []
+    private var windows: [String: NSWindow] = [:]
     private var windowDelegates: [String: LogWindowDelegate] = [:]
     
     private init() {
@@ -31,13 +32,17 @@ class LogWindowController: ObservableObject {
     private func updateWindowTitles() {
         for windowInfo in openWindows {
             let newTitle = "\(windowInfo.category.displayName) \(L("tab_logs"))"
-            if let window = NSApp.windows.first(where: { $0.frameAutosaveName == "LogWindow-\(windowInfo.category.rawValue)" || $0.title == windowInfo.title }) {
-                window.title = newTitle
-            }
+            windows[windowInfo.id]?.title = newTitle
         }
     }
     
     func openLogWindow(for category: Logger.Category) {
+        if let existingInfo = openWindows.first(where: { $0.category == category }),
+           let existingWindow = windows[existingInfo.id] {
+            existingWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+
         let windowInfo = LogWindowInfo(
             id: UUID().uuidString,
             category: category,
@@ -50,30 +55,50 @@ class LogWindowController: ObservableObject {
             backing: .buffered,
             defer: false
         )
-        
+        // ARC 托管 NSWindow 必须关闭 isReleasedWhenClosed，避免 close 后 autorelease pool 二次释放导致 SIGSEGV
+        window.isReleasedWhenClosed = false
         window.title = windowInfo.title
         window.center()
         window.setFrameAutosaveName("LogWindow-\(category.rawValue)")
         
         let logView = LogWindowView(category: category, windowInfo: windowInfo)
-        let hostingController = NSHostingController(rootView: logView)
+        let hostingController = NSHostingController(rootView: LocalizedHost(content: logView))
         
         window.contentViewController = hostingController
         
-        window.makeKeyAndOrderFront(nil)
-        
-        DispatchQueue.main.async {
-            self.openWindows.append(windowInfo)
-        }
-        
         let delegate = LogWindowDelegate(windowInfo: windowInfo, controller: self)
+        windows[windowInfo.id] = window
         windowDelegates[windowInfo.id] = delegate
         window.delegate = delegate
+        openWindows.append(windowInfo)
+        
+        window.makeKeyAndOrderFront(nil)
+    }
+    
+    func closeWindow(for category: Logger.Category) {
+        let targets = openWindows.filter { $0.category == category }
+        for info in targets {
+            windows[info.id]?.close()
+        }
+    }
+    
+    func closeAllWindows() {
+        let targets = Array(windows.values)
+        for window in targets {
+            window.close()
+        }
     }
     
     func closeWindow(_ windowInfo: LogWindowInfo) {
+        let closingWindow = windows[windowInfo.id]
+        closingWindow?.delegate = nil
         openWindows.removeAll { $0.id == windowInfo.id }
         windowDelegates.removeValue(forKey: windowInfo.id)
+        // 延迟到当前 runloop 结束后释放窗口与 hostingController，避免在 windowWillClose 回调栈内析构导致 EXC_BAD_ACCESS
+        DispatchQueue.main.async { [weak self] in
+            self?.windows.removeValue(forKey: windowInfo.id)
+            _ = closingWindow
+        }
     }
 }
 
@@ -119,16 +144,14 @@ struct LogWindowView: View {
             HStack {
                 Text("\(category.displayName) \(L("tab_logs"))")
                     .font(.headline)
-                    .fontWeight(.bold)
                 
                 Spacer()
                 
-                Button(action: { showOperations.toggle() }) {
+                Toggle(isOn: $showOperations) {
                     Image(systemName: "list.bullet.rectangle")
                 }
+                .toggleStyle(.button)
                 .help(L("log_file_ops_panel_title"))
-                .background(showOperations ? Color.accentColor : Color.clear)
-                .cornerRadius(6)
                 
                 Picker(L("log_level_filter"), selection: $selectedLevel) {
                     ForEach(LogLevelFilter.allCases, id: \.self) { level in
@@ -136,7 +159,9 @@ struct LogWindowView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .frame(width: 120)
+                .labelsHidden()
+                .frame(width: 104)
+                .help(L("log_level_filter"))
                 
                 Button(action: refreshLogs) {
                     if isRefreshing {
@@ -157,6 +182,7 @@ struct LogWindowView: View {
                 Toggle(isOn: $autoScroll) {
                     Image(systemName: "arrow.down")
                 }
+                .toggleStyle(.button)
                 .help(L("log_auto_scroll"))
                 
                 Button(action: { showExportSheet = true }) {
@@ -164,7 +190,8 @@ struct LogWindowView: View {
                 }
                 .help(L("log_export"))
             }
-            .padding()
+            .controlSize(.small)
+            .padding(.horizontal, 12).padding(.vertical, 7)
             .background(Color(NSColor.controlBackgroundColor))
             
             Divider()
@@ -184,26 +211,29 @@ struct LogWindowView: View {
                 TextField(L("log_search_placeholder"), text: $searchText)
                     .textFieldStyle(.plain)
                 
-                Spacer()
-                
+                if !searchText.isEmpty {
+                    Button { searchText = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                        .buttonStyle(.plain).help(L("ui.clear_search.3f4dec6fdc"))
+                }
+                Spacer(minLength: 8)
                 Text(L("log_records_count", filteredLogEntries.count))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
             .padding(.horizontal)
-            .padding(.vertical, 8)
+            .padding(.vertical, 5)
             .background(Color(NSColor.controlBackgroundColor))
             
             Divider()
             
             if filteredLogEntries.isEmpty {
-                VStack(spacing: 20) {
+                VStack(spacing: 8) {
                     Image(systemName: "doc.text.magnifyingglass")
-                        .font(.system(size: 80))
+                        .font(.system(size: 32))
                         .foregroundColor(.secondary)
                     
                     Text(L("log_not_found"))
-                        .font(.title2)
+                        .font(.callout)
                         .foregroundColor(.secondary)
                     
                     if isRefreshing {
@@ -314,12 +344,16 @@ struct LogWindowView: View {
         }
     }
     
+    private static let logLineRegex: NSRegularExpression? = {
+        try? NSRegularExpression(pattern: #"^\[([^\]]+)\] \[([^\]]+)\] (.+)$"#)
+    }()
+    private static let logISOFormatter = ISO8601DateFormatter()
+
     private func parseLogLine(_ line: String) -> LogEntry? {
         guard !line.isEmpty else { return nil }
         
-        let pattern = #"^\[([^\]]+)\] \[([^\]]+)\] (.+)$"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) else {
+        guard let regex = Self.logLineRegex,
+              let match = regex.firstMatch(in: line, range: NSRange(location: 0, length: line.utf16.count)) else {
             return LogEntry(
                 id: UUID().uuidString,
                 timestamp: Date(),
@@ -328,12 +362,12 @@ struct LogWindowView: View {
             )
         }
         
-        let timestampStr = (line as NSString).substring(with: match.range(at: 1))
-        let levelStr = (line as NSString).substring(with: match.range(at: 2))
-        let message = (line as NSString).substring(with: match.range(at: 3))
+        let nsLine = line as NSString
+        let timestampStr = nsLine.substring(with: match.range(at: 1))
+        let levelStr = nsLine.substring(with: match.range(at: 2))
+        let message = nsLine.substring(with: match.range(at: 3))
         
-        let formatter = ISO8601DateFormatter()
-        let timestamp = formatter.date(from: timestampStr) ?? Date()
+        let timestamp = Self.logISOFormatter.date(from: timestampStr) ?? Date()
         
         return LogEntry(
             id: UUID().uuidString,
@@ -345,7 +379,8 @@ struct LogWindowView: View {
     
     private func filterLogs() {
         filteredLogEntries = logEntries.filter { entry in
-            if selectedLevel != .all && entry.level != selectedLevel.rawValue {
+            // 日志级别字符串带 emoji 前缀（如 "ℹ️ INFO"），使用 localizedCaseInsensitiveContains 避免筛选永远为空
+            if selectedLevel != .all && !entry.level.localizedCaseInsensitiveContains(selectedLevel.rawValue) {
                 return false
             }
             
@@ -379,49 +414,44 @@ struct LogWindowView: View {
 
 struct LogEntryRow: View {
     let entry: LogEntry
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(entry.levelIcon)
-                    .font(.system(size: 14))
-                
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: levelSymbol)
+                .foregroundStyle(levelColor)
+                .frame(width: 16)
+                .accessibilityLabel(entry.level)
+            VStack(alignment: .leading, spacing: 1) {
                 Text(entry.timestamp, style: .time)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
-                
-                Spacer()
-                
                 Text(entry.timestamp, style: .date)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
             }
-            
+            .font(.system(.caption2, design: .monospaced))
+            .foregroundStyle(.secondary)
+            .frame(width: 90, alignment: .leading)
             Text(entry.message)
-                .font(.system(size: 13, weight: .regular))
-                .foregroundColor(.primary)
+                .font(.system(.callout, design: .monospaced))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .lineSpacing(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 14)
-        .background(rowBackgroundColor)
-        .cornerRadius(8)
+        .padding(.vertical, 5).padding(.horizontal, 12)
+        .background(levelColor.opacity(entry.level.contains("ERROR") || entry.level.contains("WARNING") ? 0.055 : 0))
+        .overlay(alignment: .bottom) { Divider().opacity(0.45) }
     }
-    
-    private var rowBackgroundColor: Color {
-        switch entry.level {
-        case "❌ ERROR":
-            return Color.red.opacity(0.08)
-        case "⚠️ WARNING":
-            return Color.orange.opacity(0.08)
-        case "✅ SUCCESS":
-            return Color.green.opacity(0.08)
-        case "🔍 DEBUG":
-            return Color.blue.opacity(0.05)
-        default:
-            return Color.clear
-        }
+
+    private var levelSymbol: String {
+        if entry.level.contains("ERROR") { return "xmark.circle" }
+        if entry.level.contains("WARNING") { return "exclamationmark.triangle" }
+        if entry.level.contains("SUCCESS") { return "checkmark.circle" }
+        if entry.level.contains("DEBUG") { return "ant" }
+        return "info.circle"
+    }
+
+    private var levelColor: Color {
+        if entry.level.contains("ERROR") { return .red }
+        if entry.level.contains("WARNING") { return .orange }
+        if entry.level.contains("SUCCESS") { return .green }
+        return .secondary
     }
 }
 
@@ -612,7 +642,8 @@ struct FileOperationsPanel: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 280)
+                .labelsHidden().controlSize(.small)
+                .frame(width: 240)
                 
                 Button(action: { operationManager.clearAllOperations() }) {
                     Image(systemName: "trash")
@@ -626,13 +657,13 @@ struct FileOperationsPanel: View {
             Divider()
             
             if filteredOperations.isEmpty {
-                VStack(spacing: 20) {
+                VStack(spacing: 8) {
                     Image(systemName: "tray")
-                        .font(.system(size: 60))
+                        .font(.system(size: 24))
                         .foregroundColor(.secondary)
                     
                     Text(L("log_file_ops_empty"))
-                        .font(.title3)
+                        .font(.callout)
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: 200)
@@ -716,7 +747,7 @@ struct FileOperationRow: View {
         case .completed:
             if let completedAt = operation.completedAt {
                 let duration = completedAt.timeIntervalSince(operation.createdAt)
-                return L("file_op_status_completed_duration", String(format: "%.1f", duration))
+                return L("file_op_status_completed_duration", localizedNumber(duration, digits: 1))
             }
             return L("file_op_status_completed")
         case .failed:

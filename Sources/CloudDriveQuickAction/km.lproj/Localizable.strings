@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ប្រតិបត្តិការសមកាលកម្មមិនឆ្លើយតបទាន់ពេល។ ពិនិត្យ CloudDrive មុនព្យាយាមម្តងទៀត។";
+"Select one file in a CloudDrive mounted library." = "ជ្រើសរើសឯកសារមួយក្នុងបណ្ណាល័យដែលបានភ្ជាប់ដោយ CloudDrive។";
+"No selected file URL." = "គ្មាន URL ឯកសារដែលបានជ្រើសរើស។";
+"No selected file representation." = "គ្មានទម្រង់តំណាងឯកសារដែលបានជ្រើសរើស។";
+"Finder did not provide the original file location." = "Finder មិនបានផ្តល់ទីតាំងដើមរបស់ឯកសារ។";
+"The selected item is not in a CloudDrive library." = "ធាតុដែលបានជ្រើសរើសមិនស្ថិតក្នុងបណ្ណាល័យ CloudDrive ទេ។";
+"CloudDrive service unavailable." = "សេវាកម្ម CloudDrive មិនអាចប្រើបាន។";
+"Provider connection interrupted." = "ការតភ្ជាប់ជាមួយអ្នកផ្តល់សេវាត្រូវបានរំខាន។";
+"Provider connection closed." = "ការតភ្ជាប់អ្នកផ្តល់សេវាត្រូវបានបិទ។";
+"Sync action did not return in time. Check CloudDrive before retrying." = "សកម្មភាពសមកាលកម្មមិនឆ្លើយតបទាន់ពេល។ ពិនិត្យ CloudDrive មុនព្យាយាមម្តងទៀត។";
+"Toggle CloudDrive Sync" = "ប្តូរស្ថានភាពដកចេញពីសមកាលកម្ម CloudDrive";

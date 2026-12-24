@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Kitendo cha usawazishaji hakikujibu kwa wakati. Kagua CloudDrive kabla ya kujaribu tena.";
+"Select one file in a CloudDrive mounted library." = "Chagua faili moja kwenye maktaba iliyounganishwa ya CloudDrive.";
+"No selected file URL." = "Finder haikutoa URL ya faili iliyochaguliwa.";
+"No selected file representation." = "Finder haikutoa faili iliyochaguliwa.";
+"Finder did not provide the original file location." = "Finder haikutoa eneo asili la faili.";
+"The selected item is not in a CloudDrive library." = "Kipengee kilichochaguliwa hakiko kwenye maktaba ya CloudDrive.";
+"CloudDrive service unavailable." = "Huduma ya CloudDrive haipatikani.";
+"Provider connection interrupted." = "Muunganisho wa mtoa faili umekatizwa.";
+"Provider connection closed." = "Muunganisho wa mtoa faili umefungwa.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Kitendo cha usawazishaji hakikujibu kwa wakati. Kagua CloudDrive kabla ya kujaribu tena.";
+"Toggle CloudDrive Sync" = "Badili hali ya kutengwa na usawazishaji wa CloudDrive";

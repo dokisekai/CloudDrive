@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Umsebenzi wokuvumelanisa awuphendulanga ngesikhathi. Hlola i-CloudDrive ngaphambi kokuzama futhi.";
+"Select one file in a CloudDrive mounted library." = "Khetha ifayela elilodwa kulabhulali ye-CloudDrive exhunywe ku-Finder.";
+"No selected file URL." = "I-Finder ayinikezanga i-URL yefayela elikhethiwe.";
+"No selected file representation." = "I-Finder ayinikezanga ifayela elikhethiwe.";
+"Finder did not provide the original file location." = "I-Finder ayizange inikeze indawo yokuqala yefayela.";
+"The selected item is not in a CloudDrive library." = "Into ekhethiwe ayikho kulabhulali ye-CloudDrive.";
+"CloudDrive service unavailable." = "Isevisi ye-CloudDrive ayitholakali.";
+"Provider connection interrupted." = "Ukuxhumeka kumhlinzeki wamafayela kuphazamisekile.";
+"Provider connection closed." = "Ukuxhumeka kumhlinzeki wamafayela kuvaliwe.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Isenzo sokuvumelanisa asiphendulanga ngesikhathi. Hlola i-CloudDrive ngaphambi kokuzama futhi.";
+"Toggle CloudDrive Sync" = "Shintsha isimo sokukhishwa ekuvumelaniseni kwe-CloudDrive";

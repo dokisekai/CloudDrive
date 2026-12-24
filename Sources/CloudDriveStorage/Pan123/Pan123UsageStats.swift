@@ -1,7 +1,6 @@
 import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
-import SQLite3
 import CloudDrivePersistence
 
 public struct Pan123UsageStats: Codable, Sendable {

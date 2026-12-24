@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  DatabaseError.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  数据库结构化错误枚举
@@ -24,17 +24,17 @@ public enum DatabaseError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .notOpened:
-            return "数据库未打开"
+            return "Database is not open"
         case .connectionFailed(let path, let code, let msg):
-            return "数据库连接失败 [\(path)]: (\(code)) \(msg)"
+            return "Database connection failed [\(path)]: (\(code)) \(msg)"
         case .prepareFailed(let sql, let code, let msg):
-            return "SQL 预编译失败 [\(sql)]: (\(code)) \(msg)"
+            return "SQL preparation failed [\(sql)]: (\(code)) \(msg)"
         case .stepFailed(let sql, let code, let msg):
-            return "SQL 执行失败 [\(sql)]: (\(code)) \(msg)"
+            return "SQL execution failed [\(sql)]: (\(code)) \(msg)"
         case .recordNotFound(let table, let id):
-            return "数据未找到 [表 \(table.rawValue), ID: \(id)]"
+            return "Record not found [table \(table.rawValue), ID: \(id)]"
         case .corrupted(let path, let backup):
-            return "数据库损坏 [\(path)], 备份至: \(backup ?? "无")"
+            return "Database corrupted [\(path)], backup: \(backup ?? "none")"
         }
     }
 }

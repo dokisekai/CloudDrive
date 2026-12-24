@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Синк хийх үйлдлийн хариу хугацаандаа ирсэнгүй. Дахин оролдохоос өмнө CloudDrive-г шалгана уу.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive-аар холбосон файлын сангаас нэг файл сонгоно уу.";
+"No selected file URL." = "Finder сонгосон файлын URL хаягийг өгөөгүй.";
+"No selected file representation." = "Finder сонгосон файлыг өгөөгүй.";
+"Finder did not provide the original file location." = "Finder файлын анхны байршлыг өгөөгүй.";
+"The selected item is not in a CloudDrive library." = "Сонгосон зүйл CloudDrive файлын санд байхгүй.";
+"CloudDrive service unavailable." = "CloudDrive үйлчилгээ боломжгүй байна.";
+"Provider connection interrupted." = "Файл нийлүүлэгчтэй холболт тасарсан.";
+"Provider connection closed." = "Файл нийлүүлэгчтэй холболт хаагдсан.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Синк үйлдлийн хариу хугацаандаа ирсэнгүй. Дахин оролдохоос өмнө CloudDrive-г шалгана уу.";
+"Toggle CloudDrive Sync" = "CloudDrive синкээс хасах төлөвийг солих";

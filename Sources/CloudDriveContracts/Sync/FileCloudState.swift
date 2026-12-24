@@ -14,7 +14,7 @@ public struct FileCloudState: Equatable, Sendable {
     public let downloadProgress: Double
 
     public init(metadata: FileMetadata?, remoteETag: String?, hasLocalBytes: Bool,
-                isDirectory: Bool, isExcluded: Bool, metadataAvailable: Bool = true) {
+                isDirectory: Bool, isExcluded: Bool, metadataAvailable: Bool = true, hasVerifiedRemoteBytes: Bool? = nil, hasVerifiedLocalEditBytes: Bool? = nil) {
         let status = metadata?.syncStatus
         let errorHasLocalEdits = status == .error && (
             metadata?.localModifiedAt.map { $0 > (metadata?.lastSyncTime ?? .distantPast) } == true ||
@@ -22,13 +22,10 @@ public struct FileCloudState: Equatable, Sendable {
         let dirtyContent = status == .pendingUpload || status == .uploading || status == .partialUpload || status == .localOnly || status == .conflict || errorHasLocalEdits
         let baseline = metadata?.etag?.trimmingCharacters(in: .whitespacesAndNewlines)
         let current = (metadata?.remoteETag ?? remoteETag)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matchesRemote: Bool
-        if let current, !current.isEmpty {
-            matchesRemote = baseline == current
-        } else {
-            matchesRemote = baseline?.isEmpty == false || metadata?.lastSyncTime != nil
-        }
-        let bytesAreCurrent = hasLocalBytes && (isExcluded || dirtyContent || matchesRemote)
+        let matchesRemote = ContentRevision.sameStrongETag(baseline, current)
+        let bytesAreCurrent = hasLocalBytes && (
+            dirtyContent ? (hasVerifiedLocalEditBytes ?? true)
+            : ((isExcluded && (hasVerifiedLocalEditBytes ?? true)) || (matchesRemote && (hasVerifiedRemoteBytes ?? true))))
         isDownloaded = isDirectory || hasLocalBytes
         isMostRecentVersionDownloaded = isDirectory || bytesAreCurrent
         isUploading = !isExcluded && status == .uploading

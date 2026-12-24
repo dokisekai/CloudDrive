@@ -19,11 +19,8 @@ extension AppState {
         print("   Remote path: \(remotePath)")
         
         guard let url = URL(string: webdavURL) else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_invalid_webdav_url")])
+            throw appPresentationError("err_invalid_webdav_url")
         }
-        
-        // 1. 配置 WebDAV
-        vfs.configureWebDAV(baseURL: url, username: username, password: webdavPassword)
         
         // 配置 SyncManager
         let webdavClient = WebDAVClient(baseURL: url, username: username, password: webdavPassword)
@@ -32,7 +29,7 @@ extension AppState {
         // 测试连接
         let connected = try await webdavClient.testConnection()
         guard connected else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_cannot_connect_webdav")])
+            throw appPresentationError("err_cannot_connect_webdav")
         }
         
         // 2. 规范化远端路径
@@ -48,10 +45,28 @@ extension AppState {
             }
         }
         
-        // 3. 生成保险库唯一 ID
-        let folderName = cleanPath == "/" ? "root" : (URL(fileURLWithPath: cleanPath).lastPathComponent)
-        let sanitizedFolderName = folderName.filter { $0.isLetter || $0.isNumber }
-        let vaultId = "vault_\(sanitizedFolderName.isEmpty ? "v" : sanitizedFolderName)_\(UUID().uuidString.prefix(6).lowercased())"
+        // 3. 真正唯一性校验（防重复载入）+ 同名跨源兼容展示名
+        if let existing = findExistingVault(
+            storageType: .webdav,
+            configuration: nil,
+            webdavURL: webdavURL,
+            webdavUsername: username,
+            remotePath: cleanPath,
+            isEncrypted: true
+        ) {
+            throw appPresentationError(existing.isMounted ? "err_duplicate_vault_mounted" : "err_duplicate_vault_unmounted", code: -409, arguments: [existing.name])
+        }
+        let displayName = resolveUniqueDisplayName(
+            baseName: name,
+            storageType: .webdav,
+            configuration: nil,
+            webdavURL: webdavURL
+        )
+
+        // 4. 生成保险库唯一 ID
+        let vaultId = UUID().uuidString
+        let vfs = VirtualFileSystem()
+        vfs.configureWebDAV(baseURL: url, username: username, password: webdavPassword)
         print("🆔 AppState: Generated vault ID: \(vaultId)")
         
         // 4. 尝试解锁验证密码及格式
@@ -60,15 +75,15 @@ extension AppState {
         print("✅ AppState: Password verified successfully, vault unlocked!")
         
         // 5. 保存密码到 Keychain
-        saveWebDAVPassword(webdavPassword, for: vaultId)
-        saveVaultPassword(vaultPassword, for: vaultId)
-        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: vaultPassword)
+        saveWebDAVPassword(webdavPassword, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
+        saveVaultPassword(vaultPassword, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
+        saveCredentialsToAppGroup(vaultId: vaultId, webdavPassword: webdavPassword, vaultPassword: vaultPassword) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         print("🔑 AppState: Credentials saved to Keychain and AppGroup")
         
         // 6. 保存保险库信息
         let vaultInfo = VaultInfo(
             id: vaultId,
-            name: name,
+            name: displayName,
             storagePath: cleanPath,
             createdAt: Date(),
             webdavURL: webdavURL,
@@ -87,9 +102,10 @@ extension AppState {
             print("❌ AppState: File Provider domain registration failed: \(error)")
         }
         
-        vaults.append(vaultInfo)
+        upsertVaultByIdentity(vaultInfo)
         saveVaults()
         
+        self.vfs = vfs
         currentVault = vaultInfo
         isVaultUnlocked = true
         

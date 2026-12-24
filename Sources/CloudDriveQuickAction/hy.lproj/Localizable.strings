@@ -1,0 +1,12 @@
+/* DRAFT ONLY — հայերեն; լեզվական և կիրառական ստուգումը դեռ անհրաժեշտ է։ */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Համաժամացման գործողության պատասխանը ժամանակին չի ստացվել։ Նորից փորձելուց առաջ ստուգեք CloudDrive-ը։";
+"Select one file in a CloudDrive mounted library." = "Ընտրեք մեկ ֆայլ CloudDrive-ով միակցված գրադարանում։";
+"No selected file URL." = "Ընտրված ֆայլի URL-ը չի ստացվել։";
+"No selected file representation." = "Չհաջողվեց ստանալ ընտրված ֆայլի տվյալները։";
+"Finder did not provide the original file location." = "Finder-ը չի տրամադրել ֆայլի սկզբնական գտնվելու վայրը։";
+"The selected item is not in a CloudDrive library." = "Ընտրված տարրը CloudDrive-ի գրադարանում չէ։";
+"CloudDrive service unavailable." = "CloudDrive ծառայությունն անհասանելի է։";
+"Provider connection interrupted." = "File Provider-ի հետ կապն ընդհատվել է։";
+"Provider connection closed." = "File Provider-ի հետ կապը փակված է։";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Համաժամացման գործողության պատասխանը ժամանակին չի ստացվել։ Նորից փորձելուց առաջ ստուգեք CloudDrive-ը։";
+"Toggle CloudDrive Sync" = "Փոխարկել CloudDrive համաժամացման բացառումը";

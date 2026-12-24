@@ -2,7 +2,7 @@
 //  VaultLifecycleService.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  保险库生命周期总控服务 (创建/挂载/解锁/锁定/注销)
@@ -28,10 +28,12 @@ public final class VaultLifecycleService: @unchecked Sendable {
         storagePassword: String,
         vaultPassword: String
     ) async throws -> VaultInfo {
-        guard storageConfig.type.isAvailable else { throw StorageError.notSupported("Only WebDAV is enabled") }
+        guard storageConfig.isEnabled else { throw StorageError.notSupported("Only WebDAV is enabled") }
         vfs.configureStorage(configuration: storageConfig)
         
-        let vaultId = try await vfs.initializeVault(name: name, password: vaultPassword, storagePath: "/")
+        // DEF-060 子项1（方案C）：显式传 UUID，与 AppState+CreateVault:60 安全路径对齐，
+        // 消除 service 层 name-as-id 反模式脚枪（belt-and-suspenders，配合方案 B 缺省回退 UUID）。
+        let vaultId = try await vfs.initializeVault(name: name, password: vaultPassword, storagePath: "/", vaultId: UUID().uuidString)
         
         credentialStore.saveStoragePassword(storagePassword, for: vaultId)
         credentialStore.saveVaultPassword(vaultPassword, for: vaultId)
@@ -67,7 +69,7 @@ public final class VaultLifecycleService: @unchecked Sendable {
         remotePath: String,
         vaultPassword: String
     ) async throws -> VaultInfo {
-        guard storageConfig.type.isAvailable else { throw StorageError.notSupported("Only WebDAV is enabled") }
+        guard storageConfig.isEnabled else { throw StorageError.notSupported("Only WebDAV is enabled") }
         vfs.configureStorage(configuration: storageConfig)
         
         var cleanPath = remotePath.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -119,7 +121,7 @@ public final class VaultLifecycleService: @unchecked Sendable {
         guard vault.isStorageEnabled else { throw StorageError.notSupported("Only WebDAV is enabled") }
         let storagePassword = credentialStore.getStoragePassword(for: vault.id) ?? ""
         let storageConfig = StorageClientFactory.createConfiguration(from: vault, password: storagePassword)
-        guard storageConfig.type.isAvailable else { throw StorageError.notSupported("Only WebDAV is enabled") }
+        guard storageConfig.isEnabled else { throw StorageError.notSupported("Only WebDAV is enabled") }
         vfs.configureStorage(configuration: storageConfig)
         
         try await vfs.unlockVault(password: vaultPassword, storagePath: vault.storagePath, vaultId: vault.id)
@@ -129,7 +131,10 @@ public final class VaultLifecycleService: @unchecked Sendable {
     /// 修改加密保险库主密码 (重加密云端 masterkey.cryptomator 并更新本地钥匙串)
     public func changeVaultPassword(vault: VaultInfo, oldPassword: String, newPassword: String) async throws {
         guard vault.isStorageEnabled else { throw StorageError.notSupported("Only WebDAV is enabled") }
-        let storagePassword = credentialStore.getStoragePassword(for: vault.id) ?? ""
+        // DEF-068：存储密码缺失时 fail-closed——禁空串继续流入 createConfiguration（凭据红线）。
+        guard let storagePassword = credentialStore.getStoragePassword(for: vault.id), !storagePassword.isEmpty else {
+            throw StorageError.notConfigured
+        }
         let storageConfig = StorageClientFactory.createConfiguration(from: vault, password: storagePassword)
         let client = StorageClientFactory.createClient(configuration: storageConfig)
         

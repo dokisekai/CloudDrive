@@ -1,109 +1,134 @@
 import Foundation
 import CloudDriveContracts
-import CloudDriveSupport
-import CryptoKit
-import UniformTypeIdentifiers
 
 extension S3StorageClient {
-    public func move(from sourcePath: String, to destinationPath: String) async throws {
-        try await move(from: sourcePath, to: destinationPath, expectedETag: nil)
+    public var supportsSourceScopedDirectoryMovePlan: Bool { true }
+    /// S3 has no atomic MOVE. A conditional, source-scoped lease outside the
+    /// vault lets cooperating clients resume the same pointer migration, while
+    /// a different destination cannot create a second live directory link.
+    public func prepareDirectoryPointerMove(from source: String, to destination: String, expectedETag: String,
+                                            transactionPath: String) async throws {
+        _ = try await acquireDirectoryPointerPlan(from: source, to: destination, expectedETag: expectedETag,
+                                                transactionPath: transactionPath)
     }
-    
+
+    private func acquireDirectoryPointerPlan(from source: String, to destination: String, expectedETag: String,
+                                             transactionPath: String) async throws -> (String, Bool) {
+        guard let revision = ContentRevision.canonicalStrongETag(expectedETag) else {
+            throw StorageError.serverError(statusCode: 412, message: "S3 directory pointer requires strong revision")
+        }
+        let data = try JSONEncoder().encode([source, destination, revision])
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        try data.write(to: temporary)
+        var acquired = false
+        if try await remoteFileProbe(path: transactionPath) == nil {
+            guard try await remoteFileProbe(path: destination) == nil else {
+                throw StorageError.serverError(statusCode: 412, message: "S3 directory pointer destination exists without a move plan")
+            }
+            do {
+                _ = try await uploadFile(localURL: temporary, to: transactionPath, mode: .createIfAbsent) { _ in }
+                acquired = true
+            } catch let error as StorageError where error.isPreconditionFailure {
+                // Check the exact persisted plan instead of stealing a lease.
+            }
+        }
+        guard let leaseTag = try await verifyUploadedContent(localURL: temporary, remotePath: transactionPath),
+              ContentRevision.canonicalStrongETag(leaseTag) != nil else {
+            throw StorageError.serverError(statusCode: 423, message: "S3 directory pointer move has another active transaction")
+        }
+        guard let original = try await remoteFileProbe(path: source),
+              ContentRevision.sameStrongETag(original.etag, revision) else {
+            if acquired, try await remoteFileProbe(path: destination) == nil {
+                try await delete(path: transactionPath, expectedETag: leaseTag)
+            }
+            throw StorageError.serverError(statusCode: 412, message: "S3 directory pointer changed")
+        }
+        return (leaseTag, acquired)
+    }
+
+    public func moveDirectoryPointer(from source: String, to destination: String, expectedETag: String,
+                                     transactionPath: String) async throws {
+        let (leaseTag, acquired) = try await acquireDirectoryPointerPlan(from: source, to: destination,
+            expectedETag: expectedETag, transactionPath: transactionPath)
+        guard let revision = ContentRevision.canonicalStrongETag(expectedETag) else { throw StorageError.invalidOperation }
+        if try await remoteFileProbe(path: destination) != nil {
+            if acquired {
+                try await delete(path: transactionPath, expectedETag: leaseTag)
+                throw StorageError.serverError(statusCode: 412, message: "S3 directory pointer destination exists")
+            }
+            // Only a persisted matching plan may finish a partially copied
+            // pointer. Prove full bytes against the pinned original first.
+            let snapshot = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: snapshot) }
+            _ = try await downloadFile(path: source, to: snapshot, expectedETag: revision, maximumBytes: 64) { _ in }
+            guard try await verifyUploadedContent(localURL: snapshot, remotePath: destination) != nil else {
+                throw StorageError.indeterminateMutation("S3 directory pointer destination differs; both retained")
+            }
+            try await delete(path: source, expectedETag: revision)
+        } else {
+            _ = try await moveWithRevision(from: source, to: destination, expectedETag: revision)
+        }
+        guard try await remoteFileProbe(path: source) == nil,
+              try await remoteFileProbe(path: destination) != nil else {
+            throw StorageError.indeterminateMutation("S3 directory pointer migration not confirmed")
+        }
+        // The common layer must prove directory identity and finish old wrapper
+        // cleanup before releasing this lease.
+    }
+
+    public func finishDirectoryPointerMove(from source: String, to destination: String,
+                                           transactionPath: String) async throws {
+        guard let lease = try await remoteFileProbe(path: transactionPath),
+              let leaseTag = lease.etag else { return }
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        _ = try await downloadFile(path: transactionPath, to: temporary, expectedETag: leaseTag,
+                                   maximumBytes: 8192) { _ in }
+        let plan = try JSONDecoder().decode([String].self, from: Data(contentsOf: temporary))
+        guard plan.count == 3, plan[0] == source, plan[1] == destination,
+              try await remoteFileProbe(path: source) == nil,
+              try await remoteFileProbe(path: destination) != nil else {
+            throw StorageError.indeterminateMutation("S3 directory pointer lease cannot be retired")
+        }
+        try await delete(path: transactionPath, expectedETag: leaseTag)
+    }
+
+    public func move(from sourcePath: String, to destinationPath: String) async throws {
+        _ = try await moveWithRevision(from: sourcePath, to: destinationPath, expectedETag: nil)
+    }
     public func move(from sourcePath: String, to destinationPath: String, expectedETag: String?) async throws {
-        let srcKey = resolveKey(sourcePath)
-        let dstKey = resolveKey(destinationPath)
-        if srcKey == dstKey { return }
-        
-        if let expected = expectedETag {
-            let (srcURL, srcHost) = try buildURL(key: srcKey)
-            var headReq = URLRequest(url: srcURL)
-            headReq.httpMethod = "HEAD"
-            signRequest(&headReq, host: srcHost)
-            let (_, headResp) = try await session.data(for: headReq)
-            if let http = headResp as? HTTPURLResponse {
-                let remoteETag = http.value(forHTTPHeaderField: "ETag")?.trimmingCharacters(in: CharacterSet(charactersIn: "\""))
-                guard remoteETag == expected else {
-                    throw StorageError.serverError(statusCode: 412, message: "Precondition Failed: expected ETag \(expected), got \(remoteETag ?? "none")")
-                }
+        _ = try await moveWithRevision(from: sourcePath, to: destinationPath, expectedETag: expectedETag)
+    }
+    public func moveWithRevision(from sourcePath: String, to destinationPath: String, expectedETag: String?) async throws -> String? {
+        guard sourcePath != destinationPath else { throw StorageError.invalidOperation }
+        if let before = try await remoteFileProbe(path: sourcePath) {
+            guard let revision = try StorageContentVerification.mutationETag(expectedETag, required: true), before.etag == revision else {
+                throw StorageError.serverError(statusCode: 412, message: "S3 source revision unavailable or changed")
             }
+            let tag = try await copyPinnedObject(from: sourcePath, to: destinationPath, revision: revision, size: before.size, mode: .createIfAbsent)
+            do { try await delete(path: sourcePath, expectedETag: revision) }
+            catch { throw StorageError.indeterminateMutation("S3 destination exists; source delete uncertain or rejected; reconcile before retry") }
+            return tag
         }
-        
-        // 检查源是否含有子对象（目录移动）
-        var subKeysToMove: [String] = []
-        var continuationToken: String? = nil
-        repeat {
-            var query = [
-                URLQueryItem(name: "list-type", value: "2"),
-                URLQueryItem(name: "prefix", value: srcKey + "/")
-            ]
-            if let token = continuationToken, !token.isEmpty {
-                query.append(URLQueryItem(name: "continuation-token", value: token))
-            }
-            let (listURL, listHost) = try buildURL(key: "", queryItems: query)
-            var listReq = URLRequest(url: listURL)
-            listReq.httpMethod = "GET"
-            signRequest(&listReq, host: listHost)
-            if let (data, resp) = try? await session.data(for: listReq),
-               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                let page = parseS3ListObjectsV2Page(xmlData: data, prefix: srcKey + "/")
-                for r in page.resources {
-                    let k = resolveKey(r.path)
-                    if !k.isEmpty { subKeysToMove.append(k) }
-                }
-                continuationToken = (page.isTruncated ? page.nextContinuationToken : nil)
-            } else {
-                continuationToken = nil
-            }
-        } while continuationToken != nil
-        
-        if !subKeysToMove.isEmpty {
-            // 目录移动：递归移动所有子对象
-            for oldKey in subKeysToMove {
-                let relative = String(oldKey.dropFirst(srcKey.count))
-                let newKey = dstKey + relative
-                
-                let (dstURL, dstHost) = try buildURL(key: newKey)
-                var copyReq = URLRequest(url: dstURL)
-                copyReq.httpMethod = "PUT"
-                let encodedSrc = "/\(config.bucket)/\(oldKey)".addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "/\(config.bucket)/\(oldKey)"
-                copyReq.setValue(encodedSrc, forHTTPHeaderField: "x-amz-copy-source")
-                let empty = Data()
-                signRequest(&copyReq, host: dstHost, payloadData: empty)
-                copyReq.httpBody = empty
-                
-                let (data, resp) = try await session.data(for: copyReq)
-                guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                    let msg = String(data: data, encoding: .utf8) ?? "Copy subkey failed: \(oldKey)"
-                    throw StorageError.serverError(statusCode: (resp as? HTTPURLResponse)?.statusCode ?? 500, message: msg)
-                }
-                
-                let (oldURL, oldHost) = try buildURL(key: oldKey)
-                var del = URLRequest(url: oldURL)
-                del.httpMethod = "DELETE"
-                signRequest(&del, host: oldHost)
-                _ = try? await session.data(for: del)
-            }
+        guard expectedETag == nil, try await exists(path: sourcePath) else { throw StorageError.notFound }
+        let original = try await snapshotPrefix(sourcePath)
+        try await copyPrefix(from: sourcePath, to: destinationPath, captured: original)
+        // Verify the source tree is unchanged before deleting known members.
+        let latest = try await snapshotPrefix(sourcePath)
+        func signatures(_ values: [StorageResource]) -> [String] {
+            values.map { "\($0.path.utf8.count):\($0.path)|\($0.isDirectory)|\($0.contentLength)|\($0.etag ?? "")" }.sorted()
         }
-        
-        // S3 拷贝对象: PUT dstKey, x-amz-copy-source: /bucket/srcKey
-        let (dstURL, dstHost) = try buildURL(key: dstKey)
-        var copyReq = URLRequest(url: dstURL)
-        copyReq.httpMethod = "PUT"
-        
-        let encodedSrc = "/\(config.bucket)/\(srcKey)".addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "/\(config.bucket)/\(srcKey)"
-        copyReq.setValue(encodedSrc, forHTTPHeaderField: "x-amz-copy-source")
-        
-        let empty = Data()
-        signRequest(&copyReq, host: dstHost, payloadData: empty)
-        copyReq.httpBody = empty
-        
-        let (data, resp) = try await session.data(for: copyReq)
-        if let http = resp as? HTTPURLResponse, !(200...299).contains(http.statusCode) && subKeysToMove.isEmpty {
-            let msg = String(data: data, encoding: .utf8) ?? "Copy failed"
-            throw StorageError.serverError(statusCode: (resp as? HTTPURLResponse)?.statusCode ?? 500, message: msg)
+        guard signatures(original) == signatures(latest) else {
+            throw StorageError.indeterminateMutation("S3 directory copied; source changed and retained")
         }
-        
-        // 删除源文件
-        try await delete(path: sourcePath)
+        do {
+            for item in original.reversed() {
+                if item.isDirectory { try await deleteEmptyMarker(item.path) }
+                else { try await delete(path: item.path, expectedETag: item.etag) }
+            }
+            try await deleteEmptyMarker(sourcePath)
+        } catch { throw StorageError.indeterminateMutation("S3 directory move is non-atomic; destination copied, source removal requires reconciliation") }
+        return nil
     }
 }

@@ -1,0 +1,20 @@
+/* DRAFT ONLY — latviešu valoda; nepieciešama konteksta un valodas pārbaude. */
+"Keep Downloaded" = "Saglabāt lejupielādētu";
+"Stop Keeping Downloaded" = "Pārtraukt saglabāšanu lejupielādētā veidā";
+"Excluded from Sync" = "Izslēgts no sinhronizācijas";
+"Warning" = "Brīdinājums";
+"Waiting to Upload" = "Gaida augšupielādi";
+"Move in progress" = "Notiek pārvietošana";
+"Wait for remote confirmation before making changes." = "Pirms izmaiņu veikšanas jāsagaida apstiprinājums no attālās krātuves.";
+"Protected vault file" = "Aizsargāts seifa fails";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Šis vienums ir daļa no Cryptomator seifa struktūras, un to nevar izdzēst Finder.";
+"Close" = "Aizvērt";
+"Use the Ignore Sync action" = "Izmantojiet darbību “Izslēgt no sinhronizācijas”.";
+"Exclusion must not delete the remote file." = "Izslēdzot no sinhronizācijas, attālo failu nedrīkst dzēst.";
+"Permanently delete cloud files" = "Neatgriezeniski dzēst mākoņa failus";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive neatgriezeniski dzēš šos failus, nevis pārvieto uz atkritni, no kuras tos varētu atjaunot.";
+"Delete Permanently" = "Dzēst neatgriezeniski";
+"Cancel" = "Atcelt";
+"Ignore Sync" = "Izslēgt no sinhronizācijas";
+"Resume Sync" = "Atsākt sinhronizāciju";
+"quick_sync_toggle_unavailable" = "Pašlaik nevar mainīt šī vienuma izslēgšanu no sinhronizācijas. Pārbaudiet vispārējos izslēgšanas noteikumus un pārsūtīšanas statusu vai programmā Finder izmantojiet darbību “%1$@” vai “%2$@”.";

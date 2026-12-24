@@ -1,0 +1,12 @@
+// Portuguese (Portugal) contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "A operação de sincronização excedeu o tempo limite. Verifique o CloudDrive antes de tentar novamente.";
+"Select one file in a CloudDrive mounted library." = "Selecione um ficheiro numa biblioteca montada pelo CloudDrive.";
+"No selected file URL." = "Não foi possível obter o URL do ficheiro selecionado.";
+"No selected file representation." = "Não foi possível obter os dados necessários para aceder ao ficheiro selecionado.";
+"Finder did not provide the original file location." = "O Finder não forneceu a localização original do ficheiro.";
+"The selected item is not in a CloudDrive library." = "O elemento selecionado não pertence a uma biblioteca do CloudDrive.";
+"CloudDrive service unavailable." = "O serviço CloudDrive está indisponível.";
+"Provider connection interrupted." = "A ligação ao fornecedor de ficheiros foi interrompida.";
+"Provider connection closed." = "A ligação ao fornecedor de ficheiros foi fechada.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "A ação de sincronização excedeu o tempo limite. Verifique o CloudDrive antes de tentar novamente.";
+"Toggle CloudDrive Sync" = "Incluir/excluir da sincronização do CloudDrive";

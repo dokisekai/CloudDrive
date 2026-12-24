@@ -15,25 +15,25 @@ public enum StorageError: Error, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return "存储未配置"
+            return "Storage not configured"
         case .notFound:
-            return "文件或目录不存在"
+            return "File or directory not found"
         case .invalidOperation:
-            return "无效的操作"
+            return "Invalid operation"
         case .fileSystemError(let msg):
-            return "文件系统错误: \(msg)"
+            return "File system error: \(msg)"
         case .permissionDenied:
-            return "权限被拒绝"
+            return "Permission denied"
         case .authenticationFailed:
-            return "身份认证失败，请检查账号密码或密钥"
+            return "Authentication failed; check credentials"
         case .networkError(let msg):
-            return "网络连接错误: \(msg)"
+            return "Network error: \(msg)"
         case .serverError(let code, let msg):
-            return "服务器返回错误 (状态码 \(code)): \(msg)"
+            return "Server error (status \(code)): \(msg)"
         case .notSupported(let msg):
-            return "当前存储类型不支持该功能: \(msg)"
+            return "Unsupported storage operation: \(msg)"
         case .indeterminateMutation(let msg):
-            return "操作状态不确定: \(msg)"
+            return "Mutation outcome uncertain: \(msg)"
         }
     }
     
@@ -60,6 +60,59 @@ public extension StorageError {
             return 401
         default:
             return nil
+        }
+    }
+}
+
+/// Safe failure metadata for activity logs. No response bodies, URLs, tokens
+/// or arbitrary localized error text are needed for the structured row.
+public struct StorageAuditFailure: Sendable {
+    public let reason: String
+    public let status: Int?
+    public init(_ error: Error) {
+        func classify(_ status: Int) -> String {
+            switch status {
+            case 401: return "authentication"
+            case 403: return "permission"
+            case 404: return "notFound"
+            case 408, 504: return "timedOut"
+            case 409, 412: return "revision"
+            case 429: return "rateLimited"
+            default: return "serverError"
+            }
+        }
+        if let storage = error as? StorageError {
+            switch storage {
+            case .serverError(let code, _): reason = classify(code); status = code
+            case .authenticationFailed: reason = "authentication"; status = nil
+            case .permissionDenied: reason = "permission"; status = nil
+            case .notFound: reason = "notFound"; status = nil
+            case .networkError(let text): reason = text.lowercased().contains("timeout") || text.lowercased().contains("timed out") ? "timedOut" : "network"; status = nil
+            case .fileSystemError: reason = "localIO"; status = nil
+            case .notSupported: reason = "unsupported"; status = nil
+            case .invalidOperation: reason = "invalidOperation"; status = nil
+            case .notConfigured: reason = "notConfigured"; status = nil
+            case .indeterminateMutation: reason = "resultUnconfirmed"; status = nil
+            }
+        } else if let dav = error as? WebDAVError {
+            switch dav {
+            case .serverError(let code): reason = classify(code); status = code
+            case .timeout: reason = "timedOut"; status = nil
+            case .notConnectedToInternet: reason = "network"; status = nil
+            case .authenticationFailed: reason = "authentication"; status = nil
+            case .fileNotFound: reason = "notFound"; status = nil
+            case .invalidResponse, .parseError: reason = "invalidResponse"; status = nil
+            default: reason = "invalidOperation"; status = nil
+            }
+        } else if error is CancellationError {
+            reason = "cancelled"; status = nil
+        } else if let url = error as? URLError {
+            reason = url.code == .timedOut ? "timedOut" : url.code == .cancelled ? "cancelled" : "network"
+            status = nil
+        } else if (error as NSError).domain == NSCocoaErrorDomain {
+            reason = "localIO"; status = nil
+        } else {
+            reason = "unknown"; status = nil
         }
     }
 }

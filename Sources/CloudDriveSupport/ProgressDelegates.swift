@@ -2,7 +2,7 @@
 //  ProgressDelegates.swift
 //  CloudDriveSupport
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  异步下载/上传进度回调代理
@@ -34,6 +34,8 @@ public final class AsyncUploadProgressDelegate: NSObject, URLSessionTaskDelegate
         self.onProgress = onProgress
     }
     
+    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
+
     public func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         if totalBytesExpectedToSend > 0 {
             let pct = Double(totalBytesSent) / Double(totalBytesExpectedToSend)

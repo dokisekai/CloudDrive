@@ -2,7 +2,7 @@
 //  SyncConflictStrategy.swift
 //  CloudDriveSync
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  同步冲突处理策略枚举

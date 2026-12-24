@@ -1,0 +1,150 @@
+{
+  "baselineCommit": "810741e6672c5a7e5d0e74dc7a908a9ea214104c",
+  "scope": "27 additional planned locale candidates, independently reviewed contextual AI editorial (not native-human certification).",
+  "reviewedSharedValues": 37773,
+  "reviewedNativeEntries": 1377,
+  "reviewedPluralFamilies": 324,
+  "actualChangedValues": {
+    "shared": 1418,
+    "native": 172,
+    "pluralVariants": 7
+  },
+  "perLocale": {
+    "be": {
+      "shared": 49,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "bg": {
+      "shared": 96,
+      "native": 8,
+      "pluralVariants": 0
+    },
+    "bs": {
+      "shared": 32,
+      "native": 10,
+      "pluralVariants": 0
+    },
+    "ca": {
+      "shared": 36,
+      "native": 10,
+      "pluralVariants": 0
+    },
+    "cs": {
+      "shared": 38,
+      "native": 8,
+      "pluralVariants": 0
+    },
+    "da": {
+      "shared": 53,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "el": {
+      "shared": 83,
+      "native": 2,
+      "pluralVariants": 0
+    },
+    "et": {
+      "shared": 39,
+      "native": 7,
+      "pluralVariants": 0
+    },
+    "fi": {
+      "shared": 27,
+      "native": 10,
+      "pluralVariants": 0
+    },
+    "hr": {
+      "shared": 26,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "hu": {
+      "shared": 31,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "is": {
+      "shared": 45,
+      "native": 10,
+      "pluralVariants": 2
+    },
+    "ka": {
+      "shared": 22,
+      "native": 2,
+      "pluralVariants": 0
+    },
+    "kk": {
+      "shared": 53,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "lt": {
+      "shared": 58,
+      "native": 9,
+      "pluralVariants": 0
+    },
+    "lv": {
+      "shared": 46,
+      "native": 7,
+      "pluralVariants": 0
+    },
+    "mk": {
+      "shared": 67,
+      "native": 8,
+      "pluralVariants": 0
+    },
+    "mn": {
+      "shared": 33,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "nb": {
+      "shared": 55,
+      "native": 4,
+      "pluralVariants": 1
+    },
+    "ro": {
+      "shared": 67,
+      "native": 13,
+      "pluralVariants": 0
+    },
+    "sk": {
+      "shared": 40,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "sl": {
+      "shared": 29,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "sq": {
+      "shared": 48,
+      "native": 10,
+      "pluralVariants": 0
+    },
+    "sr": {
+      "shared": 27,
+      "native": 4,
+      "pluralVariants": 0
+    },
+    "sv": {
+      "shared": 53,
+      "native": 2,
+      "pluralVariants": 0
+    },
+    "sw": {
+      "shared": 215,
+      "native": 14,
+      "pluralVariants": 4
+    },
+    "uz": {
+      "shared": 50,
+      "native": 2,
+      "pluralVariants": 0
+    }
+  },
+  "status": "27 additional locales completed contextual AI editorial review and actual unsigned dual-architecture qualification bundle 10/10, 82 Foundation catalogs, 8,856 plural renderings. Human native and actual graphical release gates remain pending."
+}

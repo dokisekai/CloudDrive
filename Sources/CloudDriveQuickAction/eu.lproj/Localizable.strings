@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Sinkronizazio-eragiketak ez du garaiz erantzun. Egiaztatu CloudDrive berriro saiatu aurretik.";
+"Select one file in a CloudDrive mounted library." = "Hautatu fitxategi bat CloudDrive-n muntatutako liburutegi batean.";
+"No selected file URL." = "Ez dago hautatutako fitxategiaren URLrik.";
+"No selected file representation." = "Ez dago hautatutako fitxategiaren irudikapenik.";
+"Finder did not provide the original file location." = "Finder-ek ez du fitxategiaren jatorrizko kokalekua eman.";
+"The selected item is not in a CloudDrive library." = "Hautatutako elementua ez dago CloudDrive-ren liburutegi batean.";
+"CloudDrive service unavailable." = "CloudDrive zerbitzua ez dago erabilgarri.";
+"Provider connection interrupted." = "Hornitzailearen konexioa eten da.";
+"Provider connection closed." = "Hornitzailearen konexioa itxi da.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Sinkronizazio-ekintzak ez du garaiz erantzun. Egiaztatu CloudDrive berriro saiatu aurretik.";
+"Toggle CloudDrive Sync" = "Gaitu edo desgaitu CloudDrive-ren sinkronizazio-bazterketa";

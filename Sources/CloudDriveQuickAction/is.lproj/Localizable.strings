@@ -1,0 +1,12 @@
+// Icelandic contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Samstillingin svaraði ekki innan tímamarka. Athugaðu CloudDrive áður en þú reynir aftur.";
+"Select one file in a CloudDrive mounted library." = "Veldu eina skrá í safni sem CloudDrive hefur tengt.";
+"No selected file URL." = "Finder gaf ekki upp slóð valinnar skrár.";
+"No selected file representation." = "Finder afhenti ekki völdu skrána.";
+"Finder did not provide the original file location." = "Finder gaf ekki upp upprunalega staðsetningu skrárinnar.";
+"The selected item is not in a CloudDrive library." = "Valið atriði er ekki í CloudDrive-safni.";
+"CloudDrive service unavailable." = "CloudDrive-þjónustan er ekki tiltæk.";
+"Provider connection interrupted." = "Tenging við skráaveitu rofnaði.";
+"Provider connection closed." = "Tengingu við skráaveitu var lokað.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Samstillingaraðgerðin svaraði ekki innan tímamarka. Athugaðu CloudDrive áður en þú reynir aftur.";
+"Toggle CloudDrive Sync" = "Breyta því hvort CloudDrive samstillir valið atriði";

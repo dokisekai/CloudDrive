@@ -1,0 +1,13 @@
+{
+  "locale": "uz",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted language-specific wording and terminology review, shared/native/plural exact parity (1399/51/12). Native human/editorial and real GUI review pending.",
+  "security_review": "Five clarified safety and operation semantics reviewed with separate Ignore/Resume Sync and exclusion toggle; data state irreversibility and preserved cloud data explicitly distinct.",
+  "identical_strings_review": "Brand, protocol and technical terms reviewed; no unchanged English template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

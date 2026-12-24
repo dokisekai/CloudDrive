@@ -2,7 +2,7 @@
 //  AppSettings.swift
 //  CloudDriveSupport
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  软件级别全局配置中心（持久化存放于 App Group 共享存储区中，全 App 及扩展统一读写）
@@ -21,10 +21,13 @@ public enum CacheManagementMode: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// 软件级别全局配置中心
+// 线程约定：@Published 属性 mutation 未持锁，约定所有写入在主线程（UI 绑定）。
+// save()/resetToDefaults() 持 NSRecursiveLock 保护 userDefaults 写盘。
+// appex 进程不访问本单例（走 settings.json + 独立 UserDefaults 实例）。
 public final class AppSettings: ObservableObject, @unchecked Sendable {
     public static let shared = AppSettings()
     
-    private let appGroupSuite = "group.net.aabg.CloudDrive"
+    private let appGroupSuite = "5M96Q46T25.group.net.aabg.CloudDrive"
     private let userDefaults: UserDefaults
     private let lock = NSRecursiveLock()
     
@@ -35,13 +38,11 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         public static let autoMountOnLaunch = "app_auto_mount_on_launch"
         public static let confirmBeforeUnmount = "app_confirm_before_unmount"
         public static let showNotifications = "app_show_notifications"
-        public static let autoLock = "app_auto_lock"
-        public static let autoLockTimeout = "app_auto_lock_timeout"
         public static let maxCacheQuotaBytes = "clouddrive_max_cache_size"
         public static let cacheManagementMode = "app_cache_management_mode"
         public static let smartFreeSpacePercentage = "app_smart_free_space_percentage"
-        public static let enableBuiltinIgnoreRules = "app_enable_builtin_ignore_rules"
-        public static let globalIgnorePatterns = "app_global_ignore_patterns"
+        public static let webDAVUploadConcurrency = "app_webdav_upload_concurrency"
+        public static let webDAVDownloadConcurrency = "app_webdav_download_concurrency"
     }
     
     // MARK: - 响应式配置属性
@@ -71,16 +72,6 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         didSet { save(key: Keys.showNotifications, value: showNotifications) }
     }
     
-    /// 闲置超时自动锁定
-    @Published public var autoLock: Bool {
-        didSet { save(key: Keys.autoLock, value: autoLock) }
-    }
-    
-    /// 自动锁定超时时间（分钟）
-    @Published public var autoLockTimeout: Double {
-        didSet { save(key: Keys.autoLockTimeout, value: autoLockTimeout) }
-    }
-    
     /// 全局最大缓存配额（GB）
     @Published public var maxCacheQuotaGB: Int {
         didSet {
@@ -99,20 +90,48 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         didSet { save(key: Keys.smartFreeSpacePercentage, value: smartFreeSpacePercentage) }
     }
     
-    /// 启用软件内置忽略规则（如 .DS_Store, Thumbs.db 等）
-    @Published public var enableBuiltinIgnoreRules: Bool {
-        didSet { save(key: Keys.enableBuiltinIgnoreRules, value: enableBuiltinIgnoreRules) }
+    /// Maximum concurrent standard-protocol transfers. Legacy WebDAV keys are
+    /// retained for compatibility with existing installations and appex builds.
+    /// Driver mutation serialization and namespace dependencies can lower throughput.
+    public static let defaultWebDAVUploadConcurrency = 4
+    public static func boundedWebDAVUploadConcurrency(_ value:Int) -> Int {
+        min(8,max(1,value))
     }
-    
-    /// 软件全局通用忽略规则列表（对所有加密库生效）
-    @Published public var globalIgnorePatterns: [String] {
-        didSet { save(key: Keys.globalIgnorePatterns, value: globalIgnorePatterns) }
+
+    /// The File Provider extension reads the app-group value directly; never
+    /// instantiate the UI settings singleton from a background worker.
+    public static func readWebDAVUploadConcurrency() -> Int {
+        guard let defaults = UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive"),
+              let value = defaults.object(forKey: Keys.webDAVUploadConcurrency) as? Int else {
+            return defaultWebDAVUploadConcurrency
+        }
+        return boundedWebDAVUploadConcurrency(value)
     }
-    
+
+    public static let defaultWebDAVDownloadConcurrency = 6
+    public static func readWebDAVDownloadConcurrency() -> Int {
+        guard let defaults = UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive"),
+              let value = defaults.object(forKey: Keys.webDAVDownloadConcurrency) as? Int else {
+            return defaultWebDAVDownloadConcurrency
+        }
+        return boundedWebDAVUploadConcurrency(value)
+    }
+    /// Protocol-independent API used by storage drivers and queue scheduling.
+    public static func readUploadConcurrency() -> Int { readWebDAVUploadConcurrency() }
+    public static func readDownloadConcurrency() -> Int { readWebDAVDownloadConcurrency() }
+
+    @Published public var webDAVDownloadConcurrency: Int {
+        didSet { save(key: Keys.webDAVDownloadConcurrency, value: Self.boundedWebDAVUploadConcurrency(webDAVDownloadConcurrency)) }
+    }
+
+    @Published public var webDAVUploadConcurrency: Int {
+        didSet { save(key: Keys.webDAVUploadConcurrency, value: Self.boundedWebDAVUploadConcurrency(webDAVUploadConcurrency)) }
+    }
+
     // MARK: - 初始化与加载
     
     public init() {
-        let defaults = UserDefaults(suiteName: "group.net.aabg.CloudDrive") ?? UserDefaults.standard
+        let defaults = UserDefaults(suiteName: appGroupSuite) ?? UserDefaults.standard
         self.userDefaults = defaults
         
         // 初始值读取（兼容旧版或赋予标准默认值）
@@ -131,12 +150,6 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         self.showNotifications = defaults.object(forKey: Keys.showNotifications) as? Bool
             ?? defaults.object(forKey: "showNotifications") as? Bool ?? true
         
-        self.autoLock = defaults.object(forKey: Keys.autoLock) as? Bool
-            ?? defaults.object(forKey: "autoLock") as? Bool ?? false
-        
-        self.autoLockTimeout = defaults.object(forKey: Keys.autoLockTimeout) as? Double
-            ?? defaults.object(forKey: "autoLockTimeout") as? Double ?? 15.0
-        
         if let bytes = defaults.object(forKey: Keys.maxCacheQuotaBytes) as? Int64, bytes > 0 {
             self.maxCacheQuotaGB = max(1, Int(bytes / (1024 * 1024 * 1024)))
         } else {
@@ -146,17 +159,8 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         let modeRaw = defaults.string(forKey: Keys.cacheManagementMode) ?? CacheManagementMode.smart.rawValue
         self.cacheManagementMode = CacheManagementMode(rawValue: modeRaw) ?? .smart
         self.smartFreeSpacePercentage = defaults.object(forKey: Keys.smartFreeSpacePercentage) as? Int ?? 15
-        
-        self.enableBuiltinIgnoreRules = defaults.object(forKey: Keys.enableBuiltinIgnoreRules) as? Bool ?? true
-        
-        self.globalIgnorePatterns = defaults.stringArray(forKey: Keys.globalIgnorePatterns) ?? [
-            ".DS_Store",
-            "Thumbs.db",
-            "desktop.ini",
-            "._*",
-            ".Spotlight-V100",
-            ".Trashes"
-        ]
+        self.webDAVUploadConcurrency = Self.boundedWebDAVUploadConcurrency(defaults.object(forKey: Keys.webDAVUploadConcurrency) as? Int ?? Self.defaultWebDAVUploadConcurrency)
+        self.webDAVDownloadConcurrency = Self.boundedWebDAVUploadConcurrency(defaults.object(forKey: Keys.webDAVDownloadConcurrency) as? Int ?? Self.defaultWebDAVDownloadConcurrency)
     }
     
     // MARK: - 持久化存储辅助
@@ -165,7 +169,6 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         userDefaults.set(value, forKey: key)
-        userDefaults.synchronize()
     }
     
     /// 重置所有软件设置到出厂默认值
@@ -177,19 +180,10 @@ public final class AppSettings: ObservableObject, @unchecked Sendable {
         autoMountOnLaunch = true
         confirmBeforeUnmount = true
         showNotifications = true
-        autoLock = false
-        autoLockTimeout = 15.0
         maxCacheQuotaGB = 10
         cacheManagementMode = .smart
         smartFreeSpacePercentage = 15
-        enableBuiltinIgnoreRules = true
-        globalIgnorePatterns = [
-            ".DS_Store",
-            "Thumbs.db",
-            "desktop.ini",
-            "._*",
-            ".Spotlight-V100",
-            ".Trashes"
-        ]
+        webDAVUploadConcurrency = Self.defaultWebDAVUploadConcurrency
+        webDAVDownloadConcurrency = Self.defaultWebDAVDownloadConcurrency
     }
 }

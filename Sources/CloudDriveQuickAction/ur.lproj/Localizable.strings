@@ -1,0 +1,12 @@
+// Urdu contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ہم وقت سازی کی کارروائی مقررہ وقت میں مکمل نہیں ہوئی۔ دوبارہ کوشش سے پہلے CloudDrive کی حالت دیکھیں۔";
+"Select one file in a CloudDrive mounted library." = "CloudDrive کے ذریعے ماؤنٹ کی گئی لائبریری میں سے ایک فائل منتخب کریں۔";
+"No selected file URL." = "منتخب فائل کا URL دستیاب نہیں ہے۔";
+"No selected file representation." = "Finder نے منتخب فائل فراہم نہیں کی۔";
+"Finder did not provide the original file location." = "Finder نے فائل کا اصل مقام فراہم نہیں کیا۔";
+"The selected item is not in a CloudDrive library." = "منتخب آئٹم CloudDrive کی کسی لائبریری میں نہیں ہے۔";
+"CloudDrive service unavailable." = "CloudDrive سروس دستیاب نہیں ہے۔";
+"Provider connection interrupted." = "فائل فراہم کنندہ سے رابطہ منقطع ہو گیا۔";
+"Provider connection closed." = "فائل فراہم کنندہ سے رابطہ بند ہو گیا۔";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ہم وقت سازی کا عمل مقررہ وقت میں مکمل نہیں ہوا۔ دوبارہ کوشش سے پہلے CloudDrive کی حالت دیکھیں۔";
+"Toggle CloudDrive Sync" = "CloudDrive کی ہم وقت سازی سے استثنا کی حالت بدلیں";

@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "cldrVersion": "48",
+  "cldrSource": "https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/plurals.xml",
+  "baseLocales": [
+    "en",
+    "zh-Hans"
+  ],
+  "releaseOrder": [
+    "core",
+    "extended",
+    "additional"
+  ],
+  "locales": [
+    {
+      "locale": "zh-CN",
+      "nameZH": "简体中文（中国大陆）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "nameZH": "繁体中文（台湾）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "zh-HK",
+      "nameZH": "繁体中文（香港）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "en-US",
+      "nameZH": "英语（美国）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "en-GB",
+      "nameZH": "英语（英国）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ja",
+      "nameZH": "日语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "ko",
+      "nameZH": "韩语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "de",
+      "nameZH": "德语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "fr",
+      "nameZH": "法语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "it",
+      "nameZH": "意大利语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "es-ES",
+      "nameZH": "西班牙语（西班牙）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "es-419",
+      "nameZH": "西班牙语（拉丁美洲）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "pt-PT",
+      "nameZH": "葡萄牙语（葡萄牙）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "pt-BR",
+      "nameZH": "葡萄牙语（巴西）",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "ru",
+      "nameZH": "俄语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "ar",
+      "nameZH": "阿拉伯语",
+      "tier": "core",
+      "direction": "rtl",
+      "cardinalPluralCategories": [
+        "zero",
+        "one",
+        "two",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "hi",
+      "nameZH": "印地语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "id",
+      "nameZH": "印度尼西亚语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "ms",
+      "nameZH": "马来语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "vi",
+      "nameZH": "越南语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "th",
+      "nameZH": "泰语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "fil",
+      "nameZH": "菲律宾语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "tr",
+      "nameZH": "土耳其语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "nl",
+      "nameZH": "荷兰语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "pl",
+      "nameZH": "波兰语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "uk",
+      "nameZH": "乌克兰语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "fa",
+      "nameZH": "波斯语",
+      "tier": "core",
+      "direction": "rtl",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "bn",
+      "nameZH": "孟加拉语",
+      "tier": "core",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ur",
+      "nameZH": "乌尔都语",
+      "tier": "core",
+      "direction": "rtl",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "he",
+      "nameZH": "希伯来语",
+      "tier": "core",
+      "direction": "rtl",
+      "cardinalPluralCategories": [
+        "one",
+        "two",
+        "other"
+      ]
+    },
+    {
+      "locale": "sv",
+      "nameZH": "瑞典语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "da",
+      "nameZH": "丹麦语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "fi",
+      "nameZH": "芬兰语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "nb",
+      "nameZH": "挪威语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "is",
+      "nameZH": "冰岛语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "cs",
+      "nameZH": "捷克语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "sk",
+      "nameZH": "斯洛伐克语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "hu",
+      "nameZH": "匈牙利语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ro",
+      "nameZH": "罗马尼亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "other"
+      ]
+    },
+    {
+      "locale": "bg",
+      "nameZH": "保加利亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "el",
+      "nameZH": "希腊语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "hr",
+      "nameZH": "克罗地亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "other"
+      ]
+    },
+    {
+      "locale": "sr",
+      "nameZH": "塞尔维亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "other"
+      ]
+    },
+    {
+      "locale": "sl",
+      "nameZH": "斯洛文尼亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "two",
+        "few",
+        "other"
+      ]
+    },
+    {
+      "locale": "lt",
+      "nameZH": "立陶宛语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "lv",
+      "nameZH": "拉脱维亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "zero",
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "et",
+      "nameZH": "爱沙尼亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ca",
+      "nameZH": "加泰罗尼亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "be",
+      "nameZH": "白俄罗斯语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "ka",
+      "nameZH": "格鲁吉亚语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "kk",
+      "nameZH": "哈萨克语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "uz",
+      "nameZH": "乌兹别克语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "mn",
+      "nameZH": "蒙古语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ta",
+      "nameZH": "泰米尔语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "te",
+      "nameZH": "泰卢固语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "mr",
+      "nameZH": "马拉地语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "my",
+      "nameZH": "缅甸语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "km",
+      "nameZH": "高棉语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "ne",
+      "nameZH": "尼泊尔语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "sw",
+      "nameZH": "斯瓦希里语",
+      "tier": "extended",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "lo",
+      "nameZH": "老挝语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "hy",
+      "nameZH": "亚美尼亚语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "az",
+      "nameZH": "阿塞拜疆语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "sq",
+      "nameZH": "阿尔巴尼亚语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "mk",
+      "nameZH": "马其顿语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "bs",
+      "nameZH": "波斯尼亚语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "few",
+        "other"
+      ]
+    },
+    {
+      "locale": "eu",
+      "nameZH": "巴斯克语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "gl",
+      "nameZH": "加利西亚语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ga",
+      "nameZH": "爱尔兰语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "two",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "cy",
+      "nameZH": "威尔士语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "zero",
+        "one",
+        "two",
+        "few",
+        "many",
+        "other"
+      ]
+    },
+    {
+      "locale": "gu",
+      "nameZH": "古吉拉特语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "pa",
+      "nameZH": "旁遮普语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "kn",
+      "nameZH": "卡纳达语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ml",
+      "nameZH": "马拉雅拉姆语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "si",
+      "nameZH": "僧伽罗语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "am",
+      "nameZH": "阿姆哈拉语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "ha",
+      "nameZH": "豪萨语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "yo",
+      "nameZH": "约鲁巴语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "other"
+      ]
+    },
+    {
+      "locale": "zu",
+      "nameZH": "祖鲁语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    },
+    {
+      "locale": "af",
+      "nameZH": "南非荷兰语",
+      "tier": "additional",
+      "direction": "ltr",
+      "cardinalPluralCategories": [
+        "one",
+        "other"
+      ]
+    }
+  ]
+}

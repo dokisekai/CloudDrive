@@ -1,0 +1,4 @@
+// Bulgarian contextual localization draft. Not release-approved.
+"CFBundleDisplayName" = "CloudDrive: изключи от или върни в синхронизирането";
+"NSExtensionServiceFinderPreviewLabel" = "CloudDrive: изключи от или върни в синхронизирането";
+"Toggle CloudDrive Sync" = "CloudDrive: изключи от или върни в синхронизирането";

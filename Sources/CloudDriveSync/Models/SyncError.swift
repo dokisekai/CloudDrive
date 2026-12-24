@@ -2,7 +2,7 @@
 //  SyncError.swift
 //  CloudDriveSync
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  同步子系统错误定义
@@ -21,13 +21,13 @@ public enum SyncError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .storageNotConfigured:
-            return "存储未配置"
+            return "Storage not configured"
         case .networkUnavailable:
-            return "网络不可用"
+            return "Network unavailable"
         case .conflictDetected:
-            return "检测到冲突"
+            return "Conflict detected"
         case .operationFailed(let detail):
-            return "操作失败: \(detail)"
+            return "Operation failed: \(detail)"
         }
     }
 }

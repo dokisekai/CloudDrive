@@ -25,9 +25,8 @@ class KeychainService {
             if lastStatus == errSecItemNotFound {
                 var add = query
                 add[kSecValueData as String] = data
-                if query[kSecUseDataProtectionKeychain as String] != nil {
-                    add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-                }
+                // shared 与 legacy 回退均强制 WhenUnlockedThisDeviceOnly，避免回退路径落回宽松默认 ACL（DEF-021）。
+                add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
                 lastStatus = SecItemAdd(add as CFDictionary, nil)
                 if lastStatus == errSecSuccess { return }
             }
@@ -46,7 +45,7 @@ class KeychainService {
                 guard let data = result as? Data, data.count == 64 else {
                     throw VFSError.fileOperationFailed("Invalid master key in Keychain")
                 }
-                return Masterkey.createFromRaw(rawKey: [UInt8](data))
+                return try Masterkey.createFromRaw(rawKey: [UInt8](data))
             }
         }
         if lastStatus == errSecItemNotFound { return nil }

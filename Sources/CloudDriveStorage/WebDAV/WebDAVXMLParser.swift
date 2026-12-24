@@ -40,16 +40,9 @@ final class WebDAVXMLParser: NSObject, XMLParserDelegate {
             return s
         }
         
-        var normalizedBase = normalize(basePath)
-        if let basePrefix = baseURL?.path, !basePrefix.isEmpty && basePrefix != "/" {
-            let cleanPrefix = normalize(basePrefix)
-            if normalizedBase == "/" {
-                normalizedBase = cleanPrefix
-            } else if normalizedBase != cleanPrefix && !normalizedBase.hasPrefix(cleanPrefix + "/") {
-                normalizedBase = normalize(cleanPrefix + normalizedBase)
-            }
-        }
-        
+        // Convert server-absolute hrefs to logical collection paths exactly
+        // once, after checking the configured origin and root in each href.
+        let normalizedBase = normalize(basePath)
         // A Depth: 1 snapshot must never inject siblings, parents, or descendants.
         var seen = Set<String>()
         for resource in resources {
@@ -134,7 +127,17 @@ final class WebDAVXMLParser: NSObject, XMLParserDelegate {
                 let encodedPath = components.percentEncodedPath
                 guard !encodedPath.lowercased().contains("%2f"), !encodedPath.lowercased().contains("%5c"),
                       encodedPath.removingPercentEncoding != nil else { failure = 502; break }
-                let cleanHref = encodedPath.removingPercentEncoding ?? encodedPath
+                let serverPath = encodedPath.removingPercentEncoding ?? encodedPath
+                guard serverPath.hasPrefix("/") else { failure = 502; break }
+                let root = (baseURL?.path ?? "/").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                let cleanHref: String
+                if root.isEmpty { cleanHref = serverPath }
+                else {
+                    let rootPath = "/" + root
+                    if serverPath == rootPath || serverPath == rootPath + "/" { cleanHref = "/" }
+                    else if serverPath.hasPrefix(rootPath + "/") { cleanHref = String(serverPath.dropFirst(rootPath.count)) }
+                    else { failure = 502; break }
+                }
                 let resource = WebDAVResource(
                     path: cleanHref,
                     displayName: cleanHref.split(separator: "/").last.map(String.init) ?? "",
@@ -143,7 +146,7 @@ final class WebDAVXMLParser: NSObject, XMLParserDelegate {
                     contentType: currentResource["contenttype"],
                     creationDate: parseDate(currentResource["creationdate"]),
                     lastModified: parseDate(currentResource["lastmodified"]),
-                    etag: currentResource["etag"]
+                    etag: Self.normalizeEntityTag(currentResource["etag"])
                 )
                 resources.append(resource)
             } else { failure = 502 }
@@ -154,6 +157,21 @@ final class WebDAVXMLParser: NSObject, XMLParserDelegate {
         currentValue = ""
     }
     
+    /// 规范化 PROPFIND `<D:getetag>`：部分标准 WebDAV 服务（如 wsgidav）在 XML 中省略外层双引号；
+    /// 对非空、无引号、无空白/控制字符的裸 ETag 补齐双引号；弱 ETag（`W/`）原样保留，绝不伪造为强 ETag。
+    private static func normalizeEntityTag(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.hasPrefix("W/") || trimmed.hasPrefix("w/") { return trimmed }
+        if trimmed.first == "\"" && trimmed.last == "\"" && trimmed.count >= 2 { return trimmed }
+        guard !trimmed.contains("\""),
+              !trimmed.unicodeScalars.contains(where: { $0.value < 0x21 || $0.value == 0x7f }) else {
+            return trimmed
+        }
+        return "\"\(trimmed)\""
+    }
+
     private func parseDate(_ dateString: String?) -> Date? {
         guard let dateString = dateString else { return nil }
         

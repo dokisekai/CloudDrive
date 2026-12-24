@@ -1,0 +1,12 @@
+/* DRAFT ONLY — Gaeilge; athbhreithniú teanga agus comhthéacs de dhíth. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Chuaigh am na hoibríochta sioncronaithe in éag. Seiceáil CloudDrive sula mbainfidh tú triail eile as.";
+"Select one file in a CloudDrive mounted library." = "Roghnaigh comhad amháin i leabharlann atá feistithe le CloudDrive.";
+"No selected file URL." = "Níor sholáthair Finder URL an chomhaid roghnaithe.";
+"No selected file representation." = "Níor sholáthair Finder an comhad roghnaithe.";
+"Finder did not provide the original file location." = "Níor sholáthair Finder suíomh bunaidh an chomhaid.";
+"The selected item is not in a CloudDrive library." = "Níl an mhír roghnaithe i leabharlann CloudDrive.";
+"CloudDrive service unavailable." = "Níl seirbhís CloudDrive ar fáil.";
+"Provider connection interrupted." = "Cuireadh isteach ar an nasc le File Provider.";
+"Provider connection closed." = "Dúnadh an nasc le File Provider.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Chuaigh am an ghnímh sioncronaithe in éag. Seiceáil CloudDrive sula mbainfidh tú triail eile as.";
+"Toggle CloudDrive Sync" = "Scoránaigh eisiamh sioncronaithe CloudDrive";

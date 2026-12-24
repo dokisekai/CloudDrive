@@ -2,7 +2,7 @@
 //  CacheDiskStorage.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  物理磁盘存储实现
@@ -141,9 +141,9 @@ public final class CacheDiskStorage: CacheDiskStorageProtocol, @unchecked Sendab
         }
         let stagingURL = destDir.appendingPathComponent(".cache_\(UUID().uuidString)")
         defer { try? fileManager.removeItem(at: stagingURL) }
-        // A pruning process may unlink the pool entry; the immutable snapshot
-        // always remains available for fallback without reading the live source.
-        if copyfile(blobURL.path, stagingURL.path, nil, copyfile_flags_t(COPYFILE_CLONE)) != 0 {
+        // Publish from the immutable snapshot we hashed, not the mutable pool
+        // path that could be pruned or replaced between verification and clone.
+        if copyfile(snapshot.path, stagingURL.path, nil, copyfile_flags_t(COPYFILE_CLONE)) != 0 {
             try fileManager.copyItem(at: snapshot, to: stagingURL)
         }
 

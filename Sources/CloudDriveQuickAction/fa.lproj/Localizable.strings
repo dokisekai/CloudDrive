@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "عملیات همگام‌سازی به‌موقع پاسخ نداد. پیش از تلاش مجدد، CloudDrive را بررسی کنید.";
+"Select one file in a CloudDrive mounted library." = "یک فایل را از کتابخانهٔ متصل‌شده با CloudDrive انتخاب کنید.";
+"No selected file URL." = "نشانی فایل انتخاب‌شده در دسترس نیست.";
+"No selected file representation." = "اطلاعات فایل انتخاب‌شده در دسترس نیست.";
+"Finder did not provide the original file location." = "Finder محل اصلی فایل را ارائه نکرد.";
+"The selected item is not in a CloudDrive library." = "مورد انتخاب‌شده در کتابخانهٔ CloudDrive قرار ندارد.";
+"CloudDrive service unavailable." = "سرویس CloudDrive در دسترس نیست.";
+"Provider connection interrupted." = "ارتباط با ارائه‌دهنده قطع شد.";
+"Provider connection closed." = "ارتباط با ارائه‌دهنده بسته شد.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "فرمان همگام‌سازی به‌موقع پاسخ نداد. پیش از تلاش مجدد، CloudDrive را بررسی کنید.";
+"Toggle CloudDrive Sync" = "تغییر وضعیت شمول در همگام‌سازی CloudDrive";

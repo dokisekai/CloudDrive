@@ -1,0 +1,12 @@
+// Bulgarian contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Операцията за синхронизиране не върна отговор навреме. Проверете CloudDrive, преди да опитате отново.";
+"Select one file in a CloudDrive mounted library." = "Изберете един файл в библиотека, монтирана чрез CloudDrive.";
+"No selected file URL." = "URL адресът на избрания файл не е наличен.";
+"No selected file representation." = "Представянето на избрания файл не е налично.";
+"Finder did not provide the original file location." = "Finder не предостави първоначалното местоположение на файла.";
+"The selected item is not in a CloudDrive library." = "Избраният елемент не се намира в библиотека на CloudDrive.";
+"CloudDrive service unavailable." = "Услугата CloudDrive не е достъпна.";
+"Provider connection interrupted." = "Връзката с доставчика на файлове е прекъсната.";
+"Provider connection closed." = "Връзката с доставчика на файлове е затворена.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Действието за синхронизиране не върна отговор навреме. Проверете CloudDrive, преди да опитате отново.";
+"Toggle CloudDrive Sync" = "CloudDrive: изключи от или върни в синхронизирането";

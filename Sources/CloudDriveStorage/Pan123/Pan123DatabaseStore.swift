@@ -2,7 +2,7 @@
 //  Pan123DatabaseStore.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  123云盘持久化数据库支持：Token 30天持久化、每分钟/每天请求频率限制与每日流量统计
@@ -11,7 +11,6 @@
 import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
-import SQLite3
 import CloudDrivePersistence
 
 /// 123云盘今日使用统计模型

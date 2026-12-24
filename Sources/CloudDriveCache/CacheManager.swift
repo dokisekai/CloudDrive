@@ -2,7 +2,7 @@
 //  CacheManager.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  本地缓存管理器门面 - 向后兼容适配层
@@ -29,7 +29,7 @@ public class CacheManager: ConflictContentAccess {
             storage: CacheDiskStorage(cacheDirectory: root.appendingPathComponent("Files", isDirectory: true)),
             metadataStore: CacheMetadataStore(metadataURL: root.appendingPathComponent("metadata.json")),
             notifier: CacheNotificationService(vaultId: vaultId),
-            vaultId: vaultId
+            vaultId: vaultId, systemManagedStorage: true
         )
         let manager = CacheManager(service: service)
         scoped[vaultId] = manager
@@ -38,6 +38,7 @@ public class CacheManager: ConflictContentAccess {
     
     private let service: CacheService
     public var vaultId: String? { service.vaultId }
+    public var systemManagedStorage: Bool { service.systemManagedStorage }
     
     public typealias CachePolicy = CloudDriveCache.CachePolicy
     public typealias CacheMetadata = CloudDriveCache.CacheMetadata
@@ -68,14 +69,41 @@ public class CacheManager: ConflictContentAccess {
         service.isCached(fileId: fileId)
     }
     
-    public func cacheFile(fileId: String, data: Data, policy: CachePolicy = .automatic) throws {
-        try service.cacheFile(fileId: fileId, data: data, policy: policy)
+    public func cacheFile(fileId: String, data: Data, policy: CachePolicy = .automatic, confirmedETag: String? = nil) throws {
+        try service.cacheFile(fileId: fileId, data: data, policy: policy, confirmedETag: confirmedETag)
     }
     
     public func cacheFile(fileId: String, from sourceURL: URL, policy: CachePolicy = .automatic, confirmedETag: String? = nil) throws {
         try service.cacheFile(fileId: fileId, from: sourceURL, policy: policy, confirmedETag: confirmedETag)
     }
     
+    public func hasVerifiedLocalGeneration(fileId: String, expectedModifiedAt: Date?, expectedSize: Int64) -> Bool {
+        service.hasVerifiedLocalGeneration(fileId: fileId, expectedModifiedAt: expectedModifiedAt, expectedSize: expectedSize)
+    }
+
+    public func hasVerifiedLocalCache(fileId: String, confirmedETag: String?, expectedSize: Int64) -> Bool {
+        service.hasVerifiedLocalCache(fileId: fileId, confirmedETag: confirmedETag, expectedSize: expectedSize)
+    }
+
+    public func withVerifiedLocalCache<Result>(fileId: String, confirmedETag: String?, expectedSize: Int64,
+                                               _ body: (URL) throws -> Result) throws -> Result? {
+        try service.withVerifiedLocalCache(fileId: fileId, confirmedETag: confirmedETag, expectedSize: expectedSize, body)
+    }
+
+    public func withVerifiedLocalGeneration<Result>(fileId: String, expectedModifiedAt: Date?, expectedSize: Int64,
+                                                     _ body: (URL) throws -> Result) throws -> Result? {
+        try service.withVerifiedLocalGeneration(fileId: fileId, expectedModifiedAt: expectedModifiedAt, expectedSize: expectedSize, body)
+    }
+
+    public func releaseVerifiedCleanReplica(fileId: String, currentRemoteETag: String?, expectedSize: Int64, dryRun: Bool = true) throws -> Bool {
+        try service.releaseVerifiedCleanReplica(fileId: fileId, currentRemoteETag: currentRemoteETag,
+                                                expectedSize: expectedSize, dryRun: dryRun)
+    }
+
+    public func promoteVerifiedCache(fileId: String, confirmedETag: String?, uploadedSHA256: String, expectedSize: Int64) -> Bool {
+        service.promoteVerifiedCache(fileId: fileId, confirmedETag: confirmedETag, uploadedSHA256: uploadedSHA256, expectedSize: expectedSize)
+    }
+
     public func matchingConfirmedSource(for incomingFileId: String) -> (fileId: String, etag: String)? {
         service.matchingConfirmedSource(for: incomingFileId)
     }
@@ -90,6 +118,10 @@ public class CacheManager: ConflictContentAccess {
     public func evictFile(fileId: String) throws {
         try service.evictFile(fileId: fileId)
     }
+
+    public func secureEvictFile(fileId: String) throws {
+        try service.secureEvictFile(fileId: fileId)
+    }
     
     public func updateLastAccessed(fileId: String) {
         service.updateLastAccessed(fileId: fileId)
@@ -103,12 +135,20 @@ public class CacheManager: ConflictContentAccess {
         service.getAllPinnedFileIds()
     }
     
-    public func pinFile(fileId: String) {
-        service.pinFile(fileId: fileId)
+    @discardableResult public func pinFile(fileId: String, publishPresentation: Bool = true) -> Bool {
+        service.pinFile(fileId: fileId, publishPresentation: publishPresentation)
     }
     
-    public func unpinFile(fileId: String) {
-        service.unpinFile(fileId: fileId)
+    @discardableResult public func unpinFile(fileId: String, publishPresentation: Bool = true) -> Bool {
+        service.unpinFile(fileId: fileId, publishPresentation: publishPresentation)
+    }
+
+    public func refreshRetentionPresentation(fileId: String) {
+        service.refreshRetentionPresentation(fileId: fileId)
+    }
+
+    public func isDirectlyPinnedPersistent(fileId: String) throws -> Bool {
+        try service.isDirectlyPinnedPersistent(fileId: fileId)
     }
     
     public func getCacheMetadata(fileId: String) -> CacheMetadata? {
@@ -189,6 +229,12 @@ public class CacheManager: ConflictContentAccess {
     
     public func removeCachedFile(fileId: String) throws {
         try service.removeCachedFile(fileId: fileId)
+    }
+
+    /// Explicit-delete counterpart of removeCachedFile. The acceptance closure
+    /// runs under all exact content leases and before any cached byte is removed.
+    public func removeCachedFilesForExplicitDelete(fileIds: [String], acceptingDeletion: () throws -> Void) throws {
+        try service.removeCachedFilesForExplicitDelete(fileIds: fileIds, acceptingDeletion: acceptingDeletion)
     }
     
     public func moveCache(from oldFileId: String, to newFileId: String) throws {

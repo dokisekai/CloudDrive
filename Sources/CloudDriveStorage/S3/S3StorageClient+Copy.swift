@@ -1,31 +1,32 @@
 import Foundation
 import CloudDriveContracts
-import CloudDriveSupport
-import CryptoKit
-import UniformTypeIdentifiers
 
 extension S3StorageClient {
     public func copy(from sourcePath: String, to destinationPath: String) async throws {
-        let srcKey = resolveKey(sourcePath)
-        let dstKey = resolveKey(destinationPath)
-        if srcKey == dstKey { return }
-        
-        if try await exists(path: destinationPath) {
-            throw StorageError.serverError(statusCode: 412, message: "Target already exists")
+        _ = try await copy(from: sourcePath, to: destinationPath, expectedETag: nil)
+    }
+    public func copy(from sourcePath: String, to destinationPath: String, expectedETag: String?) async throws -> String? {
+        guard sourcePath != destinationPath else { throw StorageError.invalidOperation }
+        // Exact source probe + pinned download + conditional destination write.
+        guard let source = try await remoteFileProbe(path: sourcePath), let etag = source.etag else {
+            guard expectedETag == nil, try await exists(path: sourcePath) else { throw StorageError.notFound }
+            try await copyPrefix(from: sourcePath, to: destinationPath)
+            return nil
         }
-        
-        let (dstURL, dstHost) = try buildURL(key: dstKey)
-        var copyReq = URLRequest(url: dstURL)
-        copyReq.httpMethod = "PUT"
-        let encodedSrc = "/\(config.bucket)/\(srcKey)".addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "/\(config.bucket)/\(srcKey)"
-        copyReq.setValue(encodedSrc, forHTTPHeaderField: "x-amz-copy-source")
-        let empty = Data()
-        signRequest(&copyReq, host: dstHost, payloadData: empty)
-        copyReq.httpBody = empty
-        let (data, resp) = try await session.data(for: copyReq)
-        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            let msg = String(data: data, encoding: .utf8) ?? "S3 copy failed"
-            throw StorageError.serverError(statusCode: (resp as? HTTPURLResponse)?.statusCode ?? 500, message: msg)
+        return try await copyPinnedObject(from: sourcePath, to: destinationPath, revision: etag,
+                                          size: source.size, mode: expectedETag.map { .replace(expectedETag: $0) } ?? .createIfAbsent)
+    }
+
+    func copyPinnedObject(from source: String, to destination: String, revision: String, size: Int64, mode: StorageWriteMode) async throws -> String? {
+        let staged = FileManager.default.temporaryDirectory.appendingPathComponent("s3-copy-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: staged) }
+        guard try await downloadFile(path: source, to: staged, expectedETag: revision, maximumBytes: size, progress: {_ in}) == revision else {
+            throw StorageError.serverError(statusCode: 412, message: "S3 source changed")
         }
+        let tag = try await uploadFile(localURL: staged, to: destination, mode: mode, progress: {_ in})
+        guard let verified = try await verifyUploadedContent(localURL: staged, remotePath: destination), verified == tag else {
+            throw StorageError.indeterminateMutation("S3 destination copy unverified")
+        }
+        return verified
     }
 }

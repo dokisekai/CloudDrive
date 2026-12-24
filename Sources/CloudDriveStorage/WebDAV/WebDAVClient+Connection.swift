@@ -6,8 +6,7 @@ extension WebDAVClient {
     public func testConnection() async throws -> Bool {
         let baseURL = try buildURL(for: "/")
         
-        print("🔍 WebDAV: Testing connection...")
-        print("📡 WebDAV: Server host: \(baseURL.host ?? "")")
+        logDebug(.webdav, "Testing connection")
         
         // 使用 PROPFIND 测试根目录访问
         var request = URLRequest(url: baseURL)
@@ -23,31 +22,31 @@ extension WebDAVClient {
             let (_, response) = try await WebDAVRetryPolicy.perform { try await boundedResponse(for: request) }
             
             guard let httpResponse = response as? HTTPURLResponse else {
-                print("❌ WebDAV: Invalid response")
+                logWarning(.webdav, "Connection test invalid response")
                 throw WebDAVError.invalidResponse
             }
             
-            print("📡 WebDAV: Response status code: \(httpResponse.statusCode)")
+            logDebug(.webdav, "Connection test HTTP \(httpResponse.statusCode)")
             
             // 检查状态码
             switch httpResponse.statusCode {
             case 200...299:
-                print("✅ WebDAV: Connection successful!")
+                logDebug(.webdav, "Connection test succeeded")
                 return true
             case 401, 403:
-                print("❌ WebDAV: Authentication failed (status code: \(httpResponse.statusCode))")
+                logWarning(.webdav, "Connection test authentication failed: HTTP \(httpResponse.statusCode)")
                 throw WebDAVError.authenticationFailed
             case 404:
-                print("❌ WebDAV: Server address not found (404)")
+                logWarning(.webdav, "Connection test endpoint not found (404)")
                 throw WebDAVError.serverError(404)
             default:
-                print("❌ WebDAV: Server error (status code: \(httpResponse.statusCode))")
+                logWarning(.webdav, "Connection test server error: HTTP \(httpResponse.statusCode)")
                 throw WebDAVError.serverError(httpResponse.statusCode)
             }
         } catch let error as WebDAVError {
             throw error
         } catch {
-            print("❌ WebDAV: Connection failed: \(error.localizedDescription)")
+            logWarning(.webdav, "Connection test failed: \((error as NSError).domain) code=\((error as NSError).code)")
             throw WebDAVError.serverError(-1)
         }
     }

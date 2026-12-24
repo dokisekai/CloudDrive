@@ -1,0 +1,13 @@
+{
+  "locale": "ga",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual AI-assisted language-specific translation and glossary review, 1399 shared, 51 native, 12 CLDR plural families. Exact actual file parity checked. Human native editorial and real GUI acceptance remain pending.",
+  "security_review": "Verified explicit local data deletion irreversibility/cloud preservation, unmount vs removal, new password/masterkey/local Keychain, direct encrypted vault mount prohibition, show completed transfers, Ignore/Resume differentiation and exclusion toggle.",
+  "identical_strings_review": "Reviewed legitimate brands/protocols/technical names, no English-template activation.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

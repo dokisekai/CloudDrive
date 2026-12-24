@@ -2,7 +2,7 @@
 //  LogManagementView.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  日志管理视图 - 统一现代 macOS 模块面板 (支持多语言)
@@ -11,6 +11,7 @@
 import SwiftUI
 import AppKit
 import CloudDriveCore
+import CloudDriveSupport
 
 struct LogManagementView: View {
     var showsHeader: Bool = true
@@ -22,19 +23,8 @@ struct LogManagementView: View {
             // 顶栏操作区
             HStack {
                 if showsHeader {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("log_mgmt_title"))
-                            .font(.headline)
-                        Text(L("log_mgmt_subtitle"))
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                } else {
-                    Text(L("log_mgmt_subtitle"))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    CDPageHeading(title: L("ui.diagnostic_logs.5a425381b9"), subtitle: "", icon: "doc.text.magnifyingglass", tint: .teal)
                 }
-                
                 Spacer()
                 
                 Button {
@@ -43,7 +33,7 @@ struct LogManagementView: View {
                     Label(L("log_btn_browse_dir"), systemImage: "folder")
                 }
                 .buttonStyle(.bordered)
-                .controlSize(.small)
+                .controlSize(.regular)
                 
                 if !windowController.openWindows.isEmpty {
                     Button(role: .destructive) {
@@ -52,30 +42,23 @@ struct LogManagementView: View {
                         Label(L("log_btn_close_all"), systemImage: "xmark.circle")
                     }
                     .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .controlSize(.regular)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(Color(NSColor.controlBackgroundColor))
-            
-            Divider()
+            .padding(.horizontal, 18).padding(.top, 12).padding(.bottom, 2)
             
             // 模块卡片列表
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    ForEach(Logger.Category.allCases, id: \.self) { category in
-                        LogCategoryCard(
-                            category: category,
-                            isOpen: isWindowOpen(for: category),
-                            onToggle: {
-                                toggleLogWindow(for: category)
-                            }
-                        )
+            CDSettingsScroll {
+                CDSettingsSection {
+                    ForEach(Array(Logger.Category.allCases.enumerated()), id: \.element) { index, category in
+                        if index > 0 { Divider().opacity(0.6) }
+                        LogCategoryCard(category: category, isOpen: isWindowOpen(for: category)) {
+                            toggleLogWindow(for: category)
+                        }
                     }
-                }
-                .padding(16)
+                } header: { Text(L("ui.log_modules.85b592cbab")) }
             }
+
         }
     }
     
@@ -85,24 +68,18 @@ struct LogManagementView: View {
     
     private func toggleLogWindow(for category: Logger.Category) {
         if isWindowOpen(for: category) {
-            let title = "\(categoryDisplayName(category)) \(L("tab_logs"))"
-            let window = NSApp.windows.first { $0.title == title || $0.frameAutosaveName == "LogWindow-\(category.rawValue)" }
-            window?.close()
+            windowController.closeWindow(for: category)
         } else {
             windowController.openLogWindow(for: category)
         }
     }
     
     private func closeAllWindows() {
-        windowController.openWindows.forEach { windowInfo in
-            NSApp.windows.first { $0.frameAutosaveName == "LogWindow-\(windowInfo.category.rawValue)" || $0.title == windowInfo.title }?.close()
-        }
+        windowController.closeAllWindows()
     }
     
     private func openLogDirectory() {
-        let logDir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".CloudDrive")
-            .appendingPathComponent("Logs")
+        let logDir = CloudDrivePaths.sharedDirectory.appendingPathComponent("Logs", isDirectory: true)
         NSWorkspace.shared.open(logDir)
     }
     
@@ -127,23 +104,16 @@ struct LogCategoryCard: View {
     @State private var isHovered = false
     
     var body: some View {
-        HStack(spacing: 12) {
-            // 图标
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(category.color.opacity(0.15))
-                    .frame(width: 40, height: 40)
-                
-                Image(systemName: category.icon)
-                    .font(.system(size: 20))
-                    .foregroundColor(category.color)
-            }
-            
+        HStack(spacing: 9) {
+            Image(systemName: category.icon)
+                .font(.system(size: 13, weight: .regular))
+                .foregroundStyle(.secondary)
+                .frame(width: 18)
             // 说明
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(categoryDisplayName(category))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.callout.weight(.medium))
                     
                     if isOpen {
                         Text(L("log_status_running"))
@@ -156,10 +126,7 @@ struct LogCategoryCard: View {
                     }
                 }
                 
-                Text(categoryDescription(category))
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
+
             }
             
             Spacer(minLength: 4)
@@ -168,24 +135,16 @@ struct LogCategoryCard: View {
             if isOpen {
                 Button(L("log_btn_close"), action: onToggle)
                     .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .controlSize(.regular)
             } else {
                 Button(L("log_btn_open"), action: onToggle)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
+                    .buttonStyle(.bordered)
+                    .controlSize(.regular)
             }
         }
-        .padding(12)
-        .background(Color(NSColor.textBackgroundColor))
-        .cornerRadius(10)
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(isHovered ? category.color.opacity(0.4) : Color(NSColor.separatorColor).opacity(0.3), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(isHovered ? 0.05 : 0.01), radius: 3, x: 0, y: 1)
-        .onHover { hovering in
-            isHovered = hovering
-        }
+        .padding(.vertical, 3)
+        .help(categoryDescription(category))
+
     }
     
     private func categoryDisplayName(_ cat: Logger.Category) -> String {

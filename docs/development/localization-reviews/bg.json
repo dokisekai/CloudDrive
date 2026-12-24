@@ -1,0 +1,13 @@
+{
+  "locale": "bg",
+  "approved_for_candidate": true,
+  "translation_review": "Independent contextual AI-assisted translation with regional technical terminology, source key/format checks and complete 1399 shared, 51 native, 12 plural families. Not a native human or real GUI release certification.",
+  "security_review": "Five clarified safety messages checked: unmount vs local removal, irreversible local state without deleting cloud files, new password with local Keychain, encrypted vault cannot mount directly, completed transfer history visibility. Native Ignore Sync / Resume Sync separate actions and Quick Action sync exclusion toggle correctly distinct. Native and actual GUI acceptance pending.",
+  "identical_strings_review": "Brand, protocol, file/path identifiers and idiomatic technical loanwords reviewed; no blanket unchanged template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

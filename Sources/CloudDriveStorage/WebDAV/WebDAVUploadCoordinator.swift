@@ -7,6 +7,13 @@ final class WebDAVUploadCoordinator: NSObject, URLSessionDataDelegate, @unchecke
     private static let responseLimit: Int64 = 1024 * 1024
     private let lock = NSLock()
     private var states: [Int: State] = [:]
+    private var responseObserverForTesting: ((HTTPURLResponse) -> Void)?
+
+    /// An internal regression hook observes the exact delegate receipt boundary.
+    /// Tests must not assume URLProtocol delivery has reached URLSession.
+    func setResponseObserverForTesting(_ observer: ((HTTPURLResponse) -> Void)?) {
+        lock.withLock { responseObserverForTesting = observer }
+    }
 
     private final class Handle: @unchecked Sendable {
         private let lock = NSLock()
@@ -29,6 +36,7 @@ final class WebDAVUploadCoordinator: NSObject, URLSessionDataDelegate, @unchecke
         let handle: Handle
         var responseBytes: Int64 = 0
         var failure: Error?
+        var definitiveRejection: HTTPURLResponse?
         init(continuation: CheckedContinuation<HTTPURLResponse, Error>, progress: @escaping (Double) -> Void, handle: Handle) {
             self.continuation = continuation
             self.progress = progress
@@ -55,12 +63,19 @@ final class WebDAVUploadCoordinator: NSObject, URLSessionDataDelegate, @unchecke
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let excessive = response.expectedContentLength > Self.responseLimit
-        if excessive {
-            lock.withLock {
-                states[dataTask.taskIdentifier]?.failure = StorageError.serverError(statusCode: 502, message: "WebDAV PUT response exceeded its size limit")
+        let http = response as? HTTPURLResponse
+        let observer = lock.withLock { () -> ((HTTPURLResponse) -> Void)? in
+            guard let state = states[dataTask.taskIdentifier] else { return nil }
+            // Retain a definitive rejection at the actual delegate boundary:
+            // URLSession can clear task.response during cancellation later.
+            if let http, (400...499).contains(http.statusCode) { state.definitiveRejection = http }
+            if excessive {
+                state.failure = StorageError.serverError(statusCode: 502, message: "WebDAV PUT response exceeded its size limit")
             }
+            return responseObserverForTesting
         }
         completionHandler(excessive ? .cancel : .allow)
+        if let http { observer?(http) }
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
@@ -81,12 +96,22 @@ final class WebDAVUploadCoordinator: NSObject, URLSessionDataDelegate, @unchecke
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         guard totalBytesExpectedToSend > 0 else { return }
         let progress = lock.withLock { states[task.taskIdentifier]?.progress }
-        progress?(min(1, max(0, Double(totalBytesSent) / Double(totalBytesExpectedToSend))))
+        // Sending the body is not a commit receipt. Drivers report 100% only on accepted success.
+        progress?(min(0.99, max(0, Double(totalBytesSent) / Double(totalBytesExpectedToSend))))
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let state = lock.withLock({ states.removeValue(forKey: task.taskIdentifier) }) else { return }
-        if state.handle.isCancelled { state.continuation.resume(throwing: CancellationError()) }
+        // URLSession may report cancellation together with an already received
+        // definitive response. Preserve a 4xx (especially 412) for conflict/auth
+        // classification; successful responses still pass through cancellation
+        // checks in the upload caller and therefore remain proof-required.
+        if let response = state.definitiveRejection {
+            state.continuation.resume(returning: response)
+        } else if let response = task.response as? HTTPURLResponse, (400...499).contains(response.statusCode) {
+            state.continuation.resume(returning: response)
+        }
+        else if state.handle.isCancelled { state.continuation.resume(throwing: CancellationError()) }
         else if let failure = state.failure { state.continuation.resume(throwing: failure) }
         else if let error { state.continuation.resume(throwing: error) }
         else if let response = task.response as? HTTPURLResponse { state.continuation.resume(returning: response) }

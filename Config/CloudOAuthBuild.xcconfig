@@ -1,0 +1,4 @@
+// Public build configuration; developer credentials live in an ignored plist.
+CLOUDDRIVE_OAUTH_PROFILE = qualification
+CLOUDDRIVE_OAUTH_LOCAL_CONFIG = $(SRCROOT)/Config/CloudOAuth.empty.plist
+#include? "CloudOAuth.local.xcconfig"

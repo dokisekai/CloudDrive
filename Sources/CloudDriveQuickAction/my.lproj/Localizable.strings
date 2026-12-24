@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ထပ်တူပြုမှု လုပ်ဆောင်ချက်က သတ်မှတ်ချိန်အတွင်း တုံ့ပြန်ခြင်းမရှိပါ။ ထပ်ကြိုးစားမီ CloudDrive ကို စစ်ဆေးပါ။";
+"Select one file in a CloudDrive mounted library." = "CloudDrive ဖြင့် ချိတ်ဆက်ထားသော သိုလှောင်ရာတွင် ဖိုင်တစ်ခု ရွေးပါ။";
+"No selected file URL." = "ရွေးထားသော ဖိုင် URL မရှိပါ။";
+"No selected file representation." = "ရွေးထားသော ဖိုင်၏ ကိုယ်စားပြုဒေတာ မရှိပါ။";
+"Finder did not provide the original file location." = "Finder မှ မူရင်းဖိုင်တည်နေရာ မပေးပါ။";
+"The selected item is not in a CloudDrive library." = "ရွေးထားသောအရာသည် CloudDrive သိုလှောင်ရာထဲတွင် မရှိပါ။";
+"CloudDrive service unavailable." = "CloudDrive ဝန်ဆောင်မှုကို မရနိုင်ပါ။";
+"Provider connection interrupted." = "ဝန်ဆောင်မှုပေးသူ ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်။";
+"Provider connection closed." = "ဝန်ဆောင်မှုပေးသူ ချိတ်ဆက်မှု ပိတ်သွားပါသည်။";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ထပ်တူပြုမှု အမိန့်က သတ်မှတ်ချိန်အတွင်း တုံ့ပြန်ခြင်းမရှိပါ။ ထပ်ကြိုးစားမီ CloudDrive ကို စစ်ဆေးပါ။";
+"Toggle CloudDrive Sync" = "CloudDrive ထပ်တူပြုမှု ချန်လှပ်/ပြန်ထည့်ရန်";

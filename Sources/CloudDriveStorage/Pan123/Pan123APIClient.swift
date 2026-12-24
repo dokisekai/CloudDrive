@@ -2,7 +2,7 @@
 //  Pan123APIClient.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  123云盘开放平台底层 HTTP 客户端封装

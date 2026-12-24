@@ -30,6 +30,7 @@ extension VirtualFileSystem {
         // 2. 创建根目录映射（直接映射到 WebDAV 根目录）
         // 检查根目录是否已存在
         print("📁 [VFS] Checking root directory mapping...")
+        // DEF-112: 远端为准自愈——根目录存在性判定失败 nil→走 else 新建分支，不影响远端语义（§6.2(b) 组7 存在性）
         if let existingRoot = try? database.getDirectory(id: rootId) {
             print("✅ [VFS] Root directory mapping already exists, skipping creation")
             print("   Existing path: \(existingRoot.remotePath)")

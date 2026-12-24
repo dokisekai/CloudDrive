@@ -2,7 +2,7 @@
 //  StatusBarManager.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  系统状态栏图标与托盘控制台管理 (实时挂载状态、快速挂载/卸载、Finder 直达)
@@ -14,6 +14,7 @@ import Combine
 import FileProvider
 import CloudDriveCore
 import CloudDriveSystem
+import CloudDriveSync
 
 @MainActor
 class StatusBarManager: ObservableObject {
@@ -46,7 +47,7 @@ class StatusBarManager: ObservableObject {
         if statusItem == nil {
             statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             if let button = statusItem?.button {
-                button.image = NSImage(systemSymbolName: "cloud.fill", accessibilityDescription: "CloudDrive")
+                updateStatusIcon()
                 button.imagePosition = .imageOnly
                 button.target = self
                 button.action = #selector(togglePopover)
@@ -56,7 +57,7 @@ class StatusBarManager: ObservableObject {
         if popover == nil {
             popover = NSPopover()
             popover?.behavior = .transient
-            popover?.contentSize = NSSize(width: 320, height: 380)
+            popover?.contentSize = NSSize(width: 340, height: 420)
         }
         
         updatePopoverContent()
@@ -79,32 +80,59 @@ class StatusBarManager: ObservableObject {
         }
     }
     
+    /// Native vector symbols stay sharp at menu-bar scale and follow system appearance.
+    /// Keep a compatible fallback for older supported macOS versions.
+    private func statusImage(_ symbol: String, fallback: String, description: String) -> NSImage? {
+        guard let base = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
+            ?? NSImage(systemSymbolName: fallback, accessibilityDescription: description) else { return nil }
+        let image = base.withSymbolConfiguration(.init(pointSize: 16, weight: .regular, scale: .medium)) ?? base
+        image.isTemplate = true
+        image.accessibilityDescription = description
+        return image
+    }
+
+    /// REQ001-A.1.4（AD-35 R-3）：掉线图标优先级高于传输/挂载两路。
+    /// isBaiduOffline=true → exclamationmark.icloud（警示态），菜单栏为系统通知的冗余通道（B-5）。
+    /// REQ001-F.2.1（AD-75 R-4）：限流退避图标优先级 掉线>限流>传输——hourglass.arrow.circle（沙漏+循环，语义=等待重试）。
     func updateStatusIcon() {
         guard let button = statusItem?.button else { return }
-        
-        let activeCount = FileProgressPublisher.shared.getActiveTransfers().count
+
+        // 掉线态最高优先级（AD-35 R-3）
+        if let appState = appState, appState.isBaiduOffline {
+            button.image = statusImage("exclamationmark.icloud", fallback: "exclamationmark.triangle", description: L("popover_baidu_offline_banner"))
+            return
+        }
+
+        // 限流退避态第二优先级（AD-75 R-4，掉线>限流>传输）
+        if let appState = appState, let retryAt = appState.rateLimitRetryAt, retryAt > Date() {
+            button.image = statusImage("clock.arrow.circlepath", fallback: "hourglass", description: L("ui.rate_limited.4d214914e2"))
+            return
+        }
+
+        let activeCount = LiveTransferStore.shared.getActiveTransfers().count
         if activeCount > 0 {
-            button.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: "Syncing")
+            button.image = statusImage("arrow.triangle.2.circlepath.icloud", fallback: "arrow.triangle.2.circlepath", description: L("status_syncing"))
             return
         }
         
         if let appState = appState {
             let mountedCount = appState.vaults.filter(\.isMounted).count
             if mountedCount > 0 {
-                button.image = NSImage(systemSymbolName: "icloud.fill", accessibilityDescription: "CloudDrive")
+                button.image = statusImage("lock.icloud", fallback: "icloud.fill", description: "CloudDrive")
             } else {
-                button.image = NSImage(systemSymbolName: "icloud", accessibilityDescription: "CloudDrive")
+                button.image = statusImage("icloud", fallback: "cloud", description: "CloudDrive")
             }
         } else {
-            button.image = NSImage(systemSymbolName: "icloud", accessibilityDescription: "CloudDrive")
+            button.image = statusImage("icloud", fallback: "cloud", description: "CloudDrive")
         }
     }
     
-    private func updatePopoverContent() {
+    /// REQ001-A.1.4：改为 internal（跨文件调用，SE-0169 private 限制）。
+    func updatePopoverContent() {
         guard let popover = popover else { return }
         let contentView = StatusBarPopoverView(statusBarManager: self)
             .environmentObject(LocalizationManager.shared)
-        let hostingController = NSHostingController(rootView: contentView)
+        let hostingController = NSHostingController(rootView: LocalizedHost(content: contentView))
         popover.contentViewController = hostingController
     }
     
@@ -115,6 +143,12 @@ class StatusBarManager: ObservableObject {
         } else {
             updatePopoverContent()
             updateStatusIcon()
+            // REQ001-F.3.1（R-4A pull 最小案）：popover 打开时刷新冲突聚合（复刻 :132-134 打开即更新模式）。
+            if let appState = appState {
+                Task { @MainActor in
+                    ConflictCenterStore.shared.refreshConflictState(vaults: appState.vaults)
+                }
+            }
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }
@@ -129,7 +163,12 @@ class StatusBarManager: ObservableObject {
 struct StatusBarPopoverView: View {
     @ObservedObject var statusBarManager: StatusBarManager
     @ObservedObject private var localization = LocalizationManager.shared
-    @State private var activeTransfers: [ActiveTransferInfo] = FileProgressPublisher.shared.getActiveTransfers()
+    /// REQ001-F.3.1：观察冲突中心聚合状态，横幅计数随 refreshConflictState 翻转刷新。
+    @ObservedObject private var conflictStore = ConflictCenterStore.shared
+    @State private var activeTransfers: [ActiveTransferInfo] = LiveTransferStore.shared.getActiveTransfers()
+    /// REQ001-F.2.1（AD-75 R-3）：popover 打开时秒级倒计时刷新计时器（关闭即停，零后台轮询）。
+    /// rateLimitTick 变化触发 SwiftUI 重算倒计时文本（retryAt.timeIntervalSinceNow 每秒不同）。
+    @State private var rateLimitTick = 0
     
     private var appState: AppState? {
         statusBarManager.appState
@@ -139,14 +178,9 @@ struct StatusBarPopoverView: View {
         VStack(spacing: 0) {
             // 1. 顶部 Header
             HStack(spacing: 10) {
-                ZStack {
-                    Circle()
-                        .fill(Color.blue.opacity(0.12))
-                        .frame(width: 32, height: 32)
-                    Image(systemName: "icloud.fill")
-                        .foregroundColor(.blue)
-                        .font(.system(size: 16))
-                }
+                Image("Logo")
+                    .resizable().scaledToFit().frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("app_name"))
@@ -167,9 +201,8 @@ struct StatusBarPopoverView: View {
                 Button {
                     openMainWindow()
                 } label: {
-                    Image(systemName: "arrow.up.forward.app")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                    Label(L("log_btn_open"), systemImage: "arrow.up.forward.app")
+                        .font(.callout.weight(.medium))
                 }
                 .buttonStyle(.plain)
                 .help(L("menu_open_main_window"))
@@ -180,11 +213,141 @@ struct StatusBarPopoverView: View {
             
             Divider()
             
-            // 2. 状态管理面板 (参考 iCloud: 传输中展示实时进度列表，空闲时展示“已全部同步/最新状态”)
+            // REQ001-A.1.4（AD-35 R-3）：掉线横幅区——Header 之后、传输列表之前
+            //（系统通知单通道不可靠 B-5，菜单栏横幅为冗余通道；优先级高于传输/挂载展示）
+            if let appState = appState, appState.isBaiduOffline {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.orange)
+                        .font(.system(size: 13))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("popover_baidu_offline_banner"))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.orange)
+                        Text(L("notify_baidu_offline"))
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Button(L("popover_baidu_reauth_button")) {
+                        statusBarManager.closePopover()
+                        AppRouter.shared.activeSheet = .addDrive
+                    }
+                    .font(.system(size: 10, weight: .semibold))
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.orange.opacity(0.08))
+
+                Divider()
+            }
+
+            // REQ001-F.2.1（AD-75 R-3/R-4/R-5）：限流退避横幅区——掉线横幅后、传输列表前。
+            // 仅 !isBaiduOffline 且 rateLimitRetryAt>now 时显示（掉线优先级高，AD-75 R-5 errno=-6 禁用语义
+            // 由横幅显隐兜底——掉线时 token 失效，WAL 鉴权失败行 phase='blocked' 不计入 nextRetryDateWAL，
+            // 且 isBaiduOffline=true 时横幅不显示→按钮不存在=禁用）。
+            // 倒计时由 rateLimitTick（Timer 1s）驱动重算（R-3，popover 关闭即停）。
+            if let appState = appState, !appState.isBaiduOffline,
+               let retryAt = appState.rateLimitRetryAt, retryAt > Date() {
+                let remainingSeconds = max(0, Int(retryAt.timeIntervalSinceNow))
+                HStack(spacing: 8) {
+                    Image(systemName: "hourglass.arrow.circle")
+                        .foregroundColor(.yellow)
+                        .font(.system(size: 13))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("popover_rate_limit_banner"))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.yellow)
+                        Text(appState.rateLimitInfo?.errorCode != nil
+                             ? L("ui.retry_manually_in_finder_after_1_s.af83f368a5", "\(remainingSeconds)")
+                             : L("popover_rate_limit_retry_in", remainingSeconds))
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    Button(L("popover_rate_limit_retry_now")) {
+                        // REQ001-F.2.1 R-5：立即重试——清退避并唤醒调度（SyncManager.retryNow 双路径）。
+                        // DEF-163：聚合 MIN 来源可能非首个 baidupan vault——仅清首个会导致 MIN 来源 vault
+                        // 退避未清、横幅倒计时不变（用户感知「点了没反应」）；遍历全部 baidupan vault 调
+                        // retryNow() 保证贡献 MIN 的 vault 退避一并清零（对称 refreshRateLimitState 聚合范式）。
+                        for vault in appState.vaults where vault.storageType == .baidupan && vault.isStorageEnabled {
+                            SyncManager.forVault(vault.id).retryNow()
+                        }
+                        // 立即刷新状态（退避清零后 rateLimitRetryAt 应翻转为 nil）
+                        appState.refreshRateLimitState()
+                    }
+                    .font(.system(size: 10, weight: .semibold))
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(appState.rateLimitInfo?.errorCode != nil && retryAt > Date())
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.yellow.opacity(0.08))
+
+                Divider()
+            }
+
+            if let appState, let incident = appState.finderDownloadIncident {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("ui.last_finder_download_failed.061d15851a"))
+                        .font(.system(size: 11, weight: .semibold))
+                    Text(incident.localizedUserHint(cooldownActive: appState.rateLimitInfo?.errorCode != nil && appState.rateLimitInfo?.isActive == true))
+                        .font(.system(size: 9))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.orange.opacity(0.08))
+                Divider()
+            }
+
+            // REQ001-F.3.1（G-C.2 / R-4A）：冲突待决议横幅区——限流横幅后、传输列表前。
+            // 仅 conflictCount > 0 时显示；点击打开冲突中心（conflict_center_title 键引用+点击打开 conflictCenter 锚双连，T-10）。
+            if let appState = appState, conflictStore.conflictCount > 0 {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.orange)
+                        .font(.system(size: 13))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("conflict_banner_title"))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.orange)
+                        Text(L("conflict_banner_subtitle", conflictStore.conflictCount))
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    Button(L("conflict_banner_open")) {
+                        statusBarManager.closePopover()
+                        AppRouter.shared.activeSheet = .conflictCenter
+                    }
+                    .font(.system(size: 10, weight: .semibold))
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.orange.opacity(0.08))
+
+                Divider()
+            }
+
+            let isRateLimited = appState.map {
+                !$0.isBaiduOffline && ($0.rateLimitRetryAt.map { $0 > Date() } ?? false)
+            } ?? false
+            let hasBlockingBanner = (appState?.isBaiduOffline ?? false) || isRateLimited || conflictStore.conflictCount > 0
+
+            // 2. 状态管理面板 (参考 iCloud: 传输中展示实时进度列表，空闲且无掉线/限流/冲突横幅时展示“已全部同步/最新状态”)
             if !activeTransfers.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label(L("popover_syncing_title"), systemImage: "arrow.triangle.2.circlepath")
+                        Label(L("popover_syncing_title", activeTransfers.count), systemImage: "arrow.triangle.2.circlepath")
                             .font(.caption)
                             .fontWeight(.semibold)
                             .foregroundColor(.secondary)
@@ -214,13 +377,13 @@ struct StatusBarPopoverView: View {
                     
                     Divider()
                 }
-            } else if let appState = appState, appState.vaults.contains(where: \.isMounted) {
+            } else if let appState = appState, !hasBlockingBanner, appState.vaults.contains(where: \.isMounted) {
                 // iCloud 风格：所有文件已同步完成的轻量状态提示
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.green)
                         .font(.system(size: 13))
-                    Text(L("status_all_synced_desc"))
+                    Text(L("ui.no_live_file_transfers.b1ed7f11e3"))
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                     Spacer()
@@ -257,90 +420,49 @@ struct StatusBarPopoverView: View {
             
             Divider()
             
-            // 4. 底部功能按钮组
-            VStack(spacing: 4) {
-                Button {
-                    openMainWindow()
-                } label: {
-                    Label(L("popover_open_main"), systemImage: "macwindow")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-                
-                Button {
-                    openCloudStorageInFinder()
-                } label: {
+            HStack(spacing: 12) {
+                Button { openCloudStorageInFinder() } label: {
                     Label(L("popover_open_finder"), systemImage: "folder")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-                
-                Button {
-                    openPreferences()
-                } label: {
-                    Label(L("popover_preferences"), systemImage: "gearshape")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-                
-                Divider()
-                    .padding(.vertical, 2)
-                
-                Button(role: .destructive) {
-                    NSApplication.shared.terminate(nil)
-                } label: {
+                Spacer()
+                Button { NSApplication.shared.terminate(nil) } label: {
                     Label(L("popover_quit"), systemImage: "power")
-                        .foregroundColor(.red)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
             }
-            .font(.system(size: 12))
-            .padding(.vertical, 4)
-            .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
+            .buttonStyle(.borderless)
+            .font(.callout)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
         }
-        .frame(width: 330)
+        .frame(width: 350)
         .onReceive(NotificationCenter.default.publisher(for: FileProgressPublisher.transferDidUpdateNotification)) { _ in
-            activeTransfers = FileProgressPublisher.shared.getActiveTransfers()
+            activeTransfers = LiveTransferStore.shared.getActiveTransfers()
         }
         .onReceive(NotificationCenter.default.publisher(for: FileProgressPublisher.transferDidCompleteNotification)) { _ in
-            activeTransfers = FileProgressPublisher.shared.getActiveTransfers()
+            activeTransfers = LiveTransferStore.shared.getActiveTransfers()
         }
         .onAppear {
-            activeTransfers = FileProgressPublisher.shared.getActiveTransfers()
+            activeTransfers = LiveTransferStore.shared.getActiveTransfers()
+        }
+        // REQ001-F.2.1（AD-75 R-3）：popover 打开时秒级倒计时刷新（rateLimitTick 变化触发倒计时文本重算）。
+        // DEF-165 注释求实：.transient 关闭仅隐藏弹窗、不销毁视图——contentViewController（:123 新建 NSHostingController）
+        // 由 popover 持有，autoconnect Timer 在 popover 存活期持续 1Hz 跳动，关闭后并非零后台轮询。
+        // 真实停表点仅有二：①下次 updatePopoverContent 替换 hostingController 释放旧视图树；②removeStatusBar() 置 popover=nil 释放整条持有链。
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            rateLimitTick += 1
         }
     }
     
     private func openMainWindow() {
         statusBarManager.closePopover()
-        NSApp.activate(ignoringOtherApps: true)
-        if let window = NSApp.windows.first(where: { $0.title.contains("CloudDrive") || $0.canBecomeMain }) {
-            window.makeKeyAndOrderFront(nil)
-        }
+        AppRouter.shared.bringMainWindowToFront()
     }
     
     private func openCloudStorageInFinder() {
         statusBarManager.closePopover()
-        NSWorkspace.shared.open(CloudDrivePaths.cloudStorageDirectory)
+        VaultCardView.revealFolderInFinder(CloudDrivePaths.cloudStorageDirectory)
     }
     
-    private func openPreferences() {
-        statusBarManager.closePopover()
-        NSApp.activate(ignoringOtherApps: true)
-        NotificationCenter.default.post(name: Notification.Name("OpenSettingsModal"), object: nil)
-    }
 }
 
 // MARK: - 状态栏保险库行卡片
@@ -377,16 +499,7 @@ struct StatusBarVaultRow: View {
                         .font(.system(size: 9))
                         .foregroundColor(vault.isMounted ? .green : .secondary)
                     
-                    if vault.isMounted {
-                        let cacheMB = CacheManager.forVault(vault.id).currentCacheSize() / (1024 * 1024)
-                        let maxGB = CacheManager.forVault(vault.id).maxCacheSize / (1024 * 1024 * 1024)
-                        Text("•")
-                            .font(.system(size: 8))
-                            .foregroundColor(.secondary.opacity(0.5))
-                        Text("缓存 \(cacheMB)M/\(maxGB)G")
-                            .font(.system(size: 9))
-                            .foregroundColor(.secondary)
-                    }
+
                 }
             }
             
@@ -444,32 +557,20 @@ struct StatusBarVaultRow: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .background(Color(NSColor.textBackgroundColor))
-        .cornerRadius(6)
+        .background(CDColor.Surface.card, in: RoundedRectangle(cornerRadius: CDRadius.md))
+        .overlay(RoundedRectangle(cornerRadius: CDRadius.md).strokeBorder(CDColor.Border.subtle))
+
     }
     
     private func doMount() {
-        if vault.isEncrypted && appState.getVaultPassword(for: vault.id) == nil {
-            appState.selectedVaultForUnlock = vault
-            appState.showUnlockVault = true
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
+        // 无解锁 UI：密码始终持久化于加密 db，直接静默挂载；
+        // 密码缺失属于异常态，错误仅记录日志。
         isProcessing = true
         Task {
             do {
                 try await appState.remountVault(vault)
             } catch {
-                let nsError = error as NSError
-                if vault.isEncrypted && (nsError.localizedDescription.contains("无法获取保险库加密密码") ||
-                                         nsError.localizedDescription.contains("Unable to obtain vault encryption password") ||
-                                         nsError.localizedDescription == L("err_cannot_get_password")) {
-                    await MainActor.run {
-                        appState.selectedVaultForUnlock = vault
-                        appState.showUnlockVault = true
-                        NSApp.activate(ignoringOtherApps: true)
-                    }
-                }
+                NSLog("⚠️ StatusBarManager: mount failed for \(vault.name): \(error.localizedDescription)")
             }
             await MainActor.run {
                 isProcessing = false
@@ -478,32 +579,9 @@ struct StatusBarVaultRow: View {
     }
     
     private func openInFinder(vault: VaultInfo) {
-        if let manager = FileProviderDomainService.shared.getManager(for: vault) {
-            manager.getUserVisibleURL(for: NSFileProviderItemIdentifier.rootContainer) { url, _ in
-                DispatchQueue.main.async {
-                    if let url = url {
-                        NSWorkspace.shared.open(url)
-                    } else {
-                        let cloudStorageURL = CloudDrivePaths.cloudStorageDirectory
-                        let candidate = cloudStorageURL.appendingPathComponent("CloudDrive-\(vault.name)")
-                        if FileManager.default.fileExists(atPath: candidate.path) {
-                            NSWorkspace.shared.open(candidate)
-                        } else {
-                            NSWorkspace.shared.open(cloudStorageURL)
-                        }
-                    }
-                }
-            }
-        } else {
-            let cloudStorageURL = CloudDrivePaths.cloudStorageDirectory
-            let candidate = cloudStorageURL.appendingPathComponent("CloudDrive-\(vault.name)")
-            if FileManager.default.fileExists(atPath: candidate.path) {
-                NSWorkspace.shared.open(candidate)
-            } else {
-                NSWorkspace.shared.open(cloudStorageURL)
-            }
-        }
+        VaultCardView.openRegisteredVaultInFinder(vault)
     }
+
 }
 
 // MARK: - 状态栏传输任务行卡片
@@ -517,13 +595,13 @@ struct StatusBarTransferRow: View {
             return L("transfer_paused")
         }
         guard transfer.speedBytesPerSec > 0 else { return "-- KB/s" }
-        return ByteCountFormatter.string(fromByteCount: transfer.speedBytesPerSec, countStyle: .file) + "/s"
+        return localizedFileSize(transfer.speedBytesPerSec) + "/s"
     }
     
     private var progressText: String {
-        let completed = ByteCountFormatter.string(fromByteCount: transfer.completedBytes, countStyle: .file)
+        let completed = localizedFileSize(transfer.completedBytes)
         if transfer.totalBytes > 0 {
-            let total = ByteCountFormatter.string(fromByteCount: transfer.totalBytes, countStyle: .file)
+            let total = localizedFileSize(transfer.totalBytes)
             return "\(completed) / \(total)"
         } else {
             return completed
@@ -561,7 +639,7 @@ struct StatusBarTransferRow: View {
                 
                 Spacer()
                 
-                Text("\(Int(transfer.progressFraction * 100))%")
+                Text(localizedPercent((transfer.progressFraction * 100).rounded(.towardZero) / 100, digits: 0))
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                     .monospacedDigit()
@@ -581,6 +659,7 @@ extension StorageType {
         case .baidupan: return .blue
         case .smb: return .purple
         case .ftp: return .yellow
+        case .nfs: return .teal
         case .pan123: return .cyan
         case .local: return .green
         }

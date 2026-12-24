@@ -9,6 +9,8 @@ internal final class AsyncUploadProgressDelegate: NSObject, URLSessionTaskDelega
         self.onProgress = onProgress
     }
     
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
+
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         if totalBytesExpectedToSend > 0 {
             let pct = Double(totalBytesSent) / Double(totalBytesExpectedToSend)

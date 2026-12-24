@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Čas za sinhronizacijo je potekel. Pred ponovnim poskusom preverite CloudDrive.";
+"Select one file in a CloudDrive mounted library." = "Izberite eno datoteko v priklopljeni knjižnici CloudDrive.";
+"No selected file URL." = "Finder ni posredoval URL-ja izbrane datoteke.";
+"No selected file representation." = "Finder ni posredoval izbrane datoteke.";
+"Finder did not provide the original file location." = "Finder ni posredoval izvirne lokacije datoteke.";
+"The selected item is not in a CloudDrive library." = "Izbrani element ni v knjižnici CloudDrive.";
+"CloudDrive service unavailable." = "Storitev CloudDrive ni na voljo.";
+"Provider connection interrupted." = "Povezava s ponudnikom datotek je bila prekinjena.";
+"Provider connection closed." = "Povezava s ponudnikom datotek je zaprta.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Čas za dejanje sinhronizacije je potekel. Pred ponovnim poskusom preverite CloudDrive.";
+"Toggle CloudDrive Sync" = "Preklopi izključitev iz sinhronizacije CloudDrive";

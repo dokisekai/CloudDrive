@@ -1,0 +1,12 @@
+// Japanese contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "同期処理がタイムアウトしました。再試行する前にCloudDriveの状態を確認してください。";
+"Select one file in a CloudDrive mounted library." = "CloudDriveでマウントしたライブラリ内のファイルを1つ選択してください。";
+"No selected file URL." = "選択したファイルのURLを取得できませんでした。";
+"No selected file representation." = "選択したファイルの情報を取得できませんでした。";
+"Finder did not provide the original file location." = "Finderから元のファイルの場所を取得できませんでした。";
+"The selected item is not in a CloudDrive library." = "選択した項目はCloudDriveのライブラリ内にありません。";
+"CloudDrive service unavailable." = "CloudDriveサービスを利用できません。";
+"Provider connection interrupted." = "ファイルプロバイダとの接続が中断されました。";
+"Provider connection closed." = "ファイルプロバイダとの接続が終了しました。";
+"Sync action did not return in time. Check CloudDrive before retrying." = "同期操作がタイムアウトしました。再試行する前にCloudDriveの状態を確認してください。";
+"Toggle CloudDrive Sync" = "CloudDriveの同期対象／対象外を切り替える";

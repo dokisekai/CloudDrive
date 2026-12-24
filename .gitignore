@@ -26,21 +26,24 @@ Icon
 *.disabled
 *.log
 
-# Private data and local release artifacts
+# Secrets & local runtime artifacts
 .env
 .env.*
 !.env.example
 *.p12
-*.pfx
 *.pem
 *.key
-*.p8
 *.mobileprovision
-*.provisionprofile
 *.db
 *.db-wal
 *.db-shm
 *.sqlite
+*.ips
 *.xcarchive
 *.zip
 opencode.jsonc
+
+# Developer-only OAuth desktop credentials (never track).
+/Config/CloudOAuth.local.plist
+/Config/.CloudOAuth.local.plist.tmp
+/Config/CloudOAuth.local.xcconfig

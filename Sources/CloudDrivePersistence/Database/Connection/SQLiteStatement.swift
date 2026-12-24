@@ -4,7 +4,7 @@ import CloudDriveSupport
 //  SQLiteStatement.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  SQLite 预编译语句与参数安全绑定包装
@@ -97,10 +97,26 @@ public final class SQLiteStatement {
     }
     
     // MARK: - 执行与单步步进
+
+    public static let rowCode: Int32 = SQLITE_ROW
+    public static let doneCode: Int32 = SQLITE_DONE
     
+    public enum StepResult: Equatable {
+        case row
+        case done
+        case error(Int32)
+    }
+
     public func step() -> Int32 {
         guard let s = stmt else { return SQLITE_ERROR }
         return sqlite3_step(s)
+    }
+
+    public func stepResult() -> StepResult {
+        let code = step()
+        if code == SQLITE_ROW { return .row }
+        if code == SQLITE_DONE { return .done }
+        return .error(code)
     }
     
     // MARK: - 结果读取

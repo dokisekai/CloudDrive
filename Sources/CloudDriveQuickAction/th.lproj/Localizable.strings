@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ไม่ได้รับผลการซิงค์ภายในเวลาที่กำหนด ตรวจสอบ CloudDrive ก่อนลองอีกครั้ง";
+"Select one file in a CloudDrive mounted library." = "เลือกไฟล์หนึ่งไฟล์ในคลังที่เมานท์ผ่าน CloudDrive";
+"No selected file URL." = "ไม่มี URL ของไฟล์ที่เลือก";
+"No selected file representation." = "ไม่สามารถรับข้อมูลของไฟล์ที่เลือกได้";
+"Finder did not provide the original file location." = "Finder ไม่ได้ระบุตำแหน่งเดิมของไฟล์";
+"The selected item is not in a CloudDrive library." = "รายการที่เลือกไม่ได้อยู่ในคลัง CloudDrive";
+"CloudDrive service unavailable." = "บริการ CloudDrive ไม่พร้อมใช้งาน";
+"Provider connection interrupted." = "การเชื่อมต่อกับผู้ให้บริการไฟล์หยุดชะงัก";
+"Provider connection closed." = "การเชื่อมต่อกับผู้ให้บริการไฟล์ปิดแล้ว";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ไม่ได้รับผลการซิงค์ภายในเวลาที่กำหนด ตรวจสอบ CloudDrive ก่อนลองอีกครั้ง";
+"Toggle CloudDrive Sync" = "สลับสถานะไม่ซิงค์ใน CloudDrive";

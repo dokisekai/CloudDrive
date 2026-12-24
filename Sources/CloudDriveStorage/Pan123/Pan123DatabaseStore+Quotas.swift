@@ -1,7 +1,6 @@
 import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
-import SQLite3
 import CloudDrivePersistence
 
 extension Pan123DatabaseStore {
@@ -91,7 +90,7 @@ extension Pan123DatabaseStore {
         let dayStmt = try SQLiteStatement(db: db, sql: daySQL)
         dayStmt.bindText(cleanID, at: 1)
         dayStmt.bindText(dayKey, at: 2)
-        if dayStmt.step() == SQLITE_ROW {
+        if dayStmt.step() == SQLiteStatement.rowCode {
             dayRequests = Int(dayStmt.columnInt64(at: 0))
             dayDownloads = dayStmt.columnInt64(at: 1)
         }
@@ -102,7 +101,7 @@ extension Pan123DatabaseStore {
         let minStmt = try SQLiteStatement(db: db, sql: minSQL)
         minStmt.bindText(cleanID, at: 1)
         minStmt.bindText(minuteKey, at: 2)
-        if minStmt.step() == SQLITE_ROW {
+        if minStmt.step() == SQLiteStatement.rowCode {
             minuteRequests = Int(minStmt.columnInt64(at: 0))
         }
         

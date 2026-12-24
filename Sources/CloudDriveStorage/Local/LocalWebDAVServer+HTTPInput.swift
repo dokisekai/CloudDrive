@@ -4,73 +4,60 @@ import CloudDriveSupport
 import Network
 
 extension LocalWebDAVServer {
-    // MARK: - 连接与 HTTP 解析
-    
+    private var maxHeader: Int { 64 * 1024 }
+    private var maxBody: Int { 64 * 1024 * 1024 } // test-only bridge, bounded in memory
     func handleConnection(_ connection: NWConnection) {
         connection.start(queue: serverQueue)
         readRequest(connection: connection, accumulated: Data())
     }
-    
+    private func invalid(_ c:NWConnection, status:String="400 Bad Request") {
+        sendResponse(connection:c,status:status,headers:["Content-Length":"0"],body:nil)
+    }
     func readRequest(connection: NWConnection, accumulated: Data) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] content, _, isComplete, error in
-            guard let self = self else { return }
-            var data = accumulated
-            if let content = content {
-                data.append(content)
-            }
-            
-            // 查找 HTTP 头部结束符 "\r\n\r\n"
-            if let headerEndRange = data.range(of: "\r\n\r\n".data(using: .utf8)!) {
-                let headerData = data.subdata(in: 0..<headerEndRange.lowerBound)
-                let bodyData = data.subdata(in: headerEndRange.upperBound..<data.count)
-                
-                if let headerStr = String(data: headerData, encoding: .utf8) {
-                    let headers = self.parseHeaders(headerStr)
-                    let contentLength = Int(headers["content-length"] ?? "0") ?? 0
-                    
-                    // 如果 Body 数据未读全，继续读取
-                    if bodyData.count < contentLength && !isComplete && error == nil {
-                        self.readRemainingBody(connection: connection, headerStr: headerStr, body: bodyData, targetLength: contentLength)
-                        return
-                    }
-                    
-                    self.processRequest(headerStr: headerStr, headers: headers, body: bodyData, connection: connection)
-                    return
-                }
-            }
-            
-            if !isComplete && error == nil {
-                self.readRequest(connection: connection, accumulated: data)
+        connection.receive(minimumIncompleteLength:1,maximumLength:65536) { [weak self] content, _, complete, error in
+            guard let self else { connection.cancel();return }
+            var data=accumulated; if let content { data.append(content) }
+            guard error == nil else { connection.cancel();return }
+            if let end=data.range(of:Data("\r\n\r\n".utf8)) {
+                guard end.lowerBound <= maxHeader, let header=String(data:data[..<end.lowerBound],encoding:.utf8),
+                      let headers=parseHeaders(header), headers["transfer-encoding"] == nil else { invalid(connection);return }
+                let length: Int
+                if let value=headers["content-length"] {
+                    guard let parsed=Int(value),parsed>=0 else { invalid(connection);return };length=parsed
+                } else { length=0 }
+                guard length <= maxBody else { invalid(connection,status:"413 Payload Too Large");return }
+                let body=Data(data[end.upperBound...])
+                guard body.count <= length else { invalid(connection);return }
+                if body.count == length { processRequest(headerStr:header,headers:headers,body:body,connection:connection);return }
+                if complete { invalid(connection);return }
+                readRemainingBody(connection:connection,headerStr:header,body:body,targetLength:length)
             } else {
-                connection.cancel()
+                guard data.count<=maxHeader, !complete else { invalid(connection);return }
+                readRequest(connection:connection,accumulated:data)
             }
         }
     }
-    
     func readRemainingBody(connection: NWConnection, headerStr: String, body: Data, targetLength: Int) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] content, _, isComplete, error in
-            guard let self = self else { return }
-            var updatedBody = body
-            if let content = content {
-                updatedBody.append(content)
-            }
-            if updatedBody.count >= targetLength || isComplete || error != nil {
-                let headers = self.parseHeaders(headerStr)
-                self.processRequest(headerStr: headerStr, headers: headers, body: updatedBody, connection: connection)
-            } else {
-                self.readRemainingBody(connection: connection, headerStr: headerStr, body: updatedBody, targetLength: targetLength)
-            }
+        connection.receive(minimumIncompleteLength:1,maximumLength:65536) { [weak self] content,_,complete,error in
+            guard let self else { connection.cancel();return }
+            guard error == nil else { connection.cancel();return }
+            var updated=body;if let content {updated.append(content)}
+            guard updated.count<=targetLength else {invalid(connection);return}
+            if updated.count==targetLength {
+                guard let headers=parseHeaders(headerStr) else {invalid(connection);return}
+                processRequest(headerStr:headerStr,headers:headers,body:updated,connection:connection)
+            } else if complete {invalid(connection)}
+            else {readRemainingBody(connection:connection,headerStr:headerStr,body:updated,targetLength:targetLength)}
         }
     }
-    
-    func parseHeaders(_ headerStr: String) -> [String: String] {
-        var headers: [String: String] = [:]
-        let lines = headerStr.components(separatedBy: "\r\n")
-        for line in lines.dropFirst() {
-            let parts = line.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-            if parts.count == 2 {
-                headers[parts[0].lowercased()] = parts[1]
-            }
+    func parseHeaders(_ text:String)->[String:String]? {
+        var headers=[String:String]()
+        for line in text.components(separatedBy:"\r\n").dropFirst() {
+            let parts=line.split(separator:":",maxSplits:1,omittingEmptySubsequences:false).map{$0.trimmingCharacters(in:.whitespaces)}
+            guard parts.count==2,!parts[0].isEmpty else{return nil}
+            let key=parts[0].lowercased()
+            guard headers[key]==nil else{return nil}
+            headers[key]=parts[1]
         }
         return headers
     }

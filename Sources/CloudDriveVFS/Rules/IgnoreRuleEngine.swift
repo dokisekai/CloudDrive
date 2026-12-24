@@ -2,13 +2,16 @@
 //  IgnoreRuleEngine.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  三层协同忽略规则引擎（内置规则 + 软件全局规则 + 加密库级规则 + 访达排除）
 //
 
 import Foundation
+import CloudDriveContracts
+import CloudDrivePersistence
+import CloudDriveSupport
 
 public enum IgnoreRuleSource: String, Codable, Comparable, Sendable {
     case builtin   = "builtin"    // 内置系统元数据规则
@@ -47,6 +50,15 @@ public final class IgnoreRuleEngine {
     public static let shared = IgnoreRuleEngine()
     
     private let lock = NSLock()
+
+    // Finder may evaluate the same patterns thousands of times per enumeration.
+    // Cache immutable compiled expressions, not decisions: edits take effect
+    // immediately and memory stays bounded across vaults.
+    private let compiledPatterns: NSCache<NSString, NSRegularExpression> = {
+        let cache = NSCache<NSString, NSRegularExpression>()
+        cache.countLimit = 512
+        return cache
+    }()
     
     // MARK: - 0. 内置硬编码系统规则 (Builtin)
     
@@ -156,14 +168,34 @@ public final class IgnoreRuleEngine {
     // MARK: - 全局规则管理 (软件级别)
     
     public func setGlobalPatterns(_ patterns: [String]) {
+        assignGlobalRules(patterns)
+
+        // REQ001-D.6.1.1（AD-55 方案 A 进程内层）：锁释放后发射进程内事件。
+        // 载荷最小化（R-1①）：vaultId=nil（global scope）+ revision 时间戳。
+        postIgnoreRulesDidChange(vaultId: nil, scope: IgnoreRuleEvent.scopeGlobal)
+    }
+
+    /// REQ001-D.6.1.2（DEF-161 方案 B）：setGlobalPatterns 的锁段原样抽取——锁内 compactMap
+    /// 赋值 globalRules，不 post。供发射变体（setGlobalPatterns）与非发射变体
+    /// （applyGlobalRulesNonEmitting）共用，杜绝两份锁段漂移。
+    private func assignGlobalRules(_ patterns: [String]) {
         lock.lock()
-        defer { lock.unlock() }
-        
         self.globalRules = patterns.compactMap { line in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty, !trimmed.hasPrefix("#") else { return nil }
             return IgnoreRule(pattern: trimmed, source: .global)
         }
+        lock.unlock()
+    }
+
+    /// REQ001-D.6.1.2（DEF-161 方案 B）：全局规则非发射变体——仅更新内存规则，不 post 通知。
+    ///
+    /// 对称 applyVaultRulesNonEmitting（:209-215）范式。专供 appex 跨进程回灌路径
+    /// （FileProviderExtension observer L285）使用：回灌若调发射变体 → 进程内事件再触发 →
+    /// 与显式 notifyIgnoreRulesChanged 双调用（T-12 计数==2 双触发）。本方法=断裂点。
+    public func applyGlobalRulesNonEmitting(_ patterns: [String]) {
+        assignGlobalRules(patterns)
+        // 故意不 post：回灌路径的 notify 由调用方显式发起（FPExt L286 唯一触发点，T-12 计数==1）
     }
     
     public func getGlobalPatterns() -> [String] {
@@ -172,27 +204,60 @@ public final class IgnoreRuleEngine {
         return globalRules.map { $0.pattern }
     }
     
-    public func loadGlobalRulesFromSettings() {
+    /// REQ001-D.6.1.2（DEF-161 方案 B）：emitting 参数分流——true（默认）=发射变体
+    /// （private init() 走默认 true 零行为变更）；false=非发射变体（appex 回灌路径显式 notify 唯一触发点）。
+    public func loadGlobalRulesFromSettings(emitting: Bool = true) {
         let settingsFile = CloudDrivePaths.sharedDirectory.appendingPathComponent("settings.json")
         guard let data = try? Data(contentsOf: settingsFile),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let patterns = json["globalIgnorePatterns"] as? [String] else {
             // 若没有设置，默认注入基础开发者预设（如 node_modules/, target/, .git/ 等）
             let defaults = ["node_modules/", "target/", ".git/", ".idea/", ".vscode/", ".cache/", "*.log"]
-            setGlobalPatterns(defaults)
+            if emitting { setGlobalPatterns(defaults) } else { applyGlobalRulesNonEmitting(defaults) }
             return
         }
-        setGlobalPatterns(patterns)
+        if emitting { setGlobalPatterns(patterns) } else { applyGlobalRulesNonEmitting(patterns) }
     }
     
     // MARK: - 加密库规则管理 (库级别，来自 .clouddriveignore)
     
     public func setVaultRules(vaultId: String, content: String) {
         lock.lock()
-        defer { lock.unlock() }
-        
         let rules = parseIgnoreContent(content, source: .vault)
         self.vaultRules[vaultId] = rules
+        lock.unlock()
+
+        // REQ001-D.6.1.1（AD-55 方案 A 进程内层）：锁释放后发射进程内事件。
+        postIgnoreRulesDidChange(vaultId: vaultId, scope: IgnoreRuleEvent.scopeVault)
+    }
+
+    /// REQ001-D.6.1.1（AD-55 R-4 免回声）：非发射变体——仅更新内存规则，不 post 通知。
+    ///
+    /// 专供 appex 跨进程回灌路径（`VaultIgnoreManager.reloadRulesFromDatabase`）使用。
+    /// 回灌若调发射变体 → 进程内事件再触发 → 与显式 notifyIgnoreRulesChanged 双调用；
+    /// 且若 setter 直发跨进程通知则双进程无限乒乓（§3 缺口 4）。本方法=乒乓断裂点。
+    public func applyVaultRulesNonEmitting(vaultId: String, content: String) {
+        lock.lock()
+        let rules = parseIgnoreContent(content, source: .vault)
+        self.vaultRules[vaultId] = rules
+        lock.unlock()
+        // 故意不 post：回灌路径的 notifyIgnoreRulesChanged 由调用方显式发起
+    }
+
+    /// REQ001-D.6.1.1：进程内事件发射辅助（锁外调用，AD-55 R-1① 最小载荷）。
+    private func postIgnoreRulesDidChange(vaultId: String?, scope: String) {
+        var userInfo: [String: Any] = [
+            IgnoreRuleEvent.scopeKey: scope,
+            IgnoreRuleEvent.revisionKey: Date().timeIntervalSince1970
+        ]
+        if let vaultId {
+            userInfo[IgnoreRuleEvent.vaultIdKey] = vaultId
+        }
+        NotificationCenter.default.post(
+            name: .ignoreRulesDidChange,
+            object: nil,
+            userInfo: userInfo
+        )
     }
     
     public func getVaultRules(vaultId: String) -> [IgnoreRule] {
@@ -209,6 +274,26 @@ public final class IgnoreRuleEngine {
         }
     }
     
+    /// Root-anchored literal rules are precise (not name-wide) and are stored
+    /// in the existing per-vault ignore document. Refuse ambiguous glob names
+    /// rather than excluding a different file or sibling.
+    public static func exactFileRule(path: String) -> String? {
+        guard !path.isEmpty, path == path.trimmingCharacters(in: .whitespacesAndNewlines),
+              !path.hasPrefix("/"), !path.hasSuffix("/"),
+              !path.contains(where: { $0.isNewline || "*?[]\\{}".contains($0) }),
+              path.split(separator: "/", omittingEmptySubsequences: false).allSatisfy({
+                  !$0.isEmpty && $0 != "." && $0 != ".."
+              }) else { return nil }
+        return "/" + path
+    }
+
+    public func hasExactFileExclusion(vaultId: String, path: String) -> Bool {
+        guard let rule = Self.exactFileRule(path: path) else { return false }
+        lock.lock()
+        defer { lock.unlock() }
+        return vaultRules[vaultId]?.last(where: { $0.cleanPattern == rule })?.isNegation == false
+    }
+
     // MARK: - 访达用户排除管理 (Level 3)
     
     public func setUserExcluded(vaultId: String, path: String, isExcluded: Bool) {
@@ -243,22 +328,75 @@ public final class IgnoreRuleEngine {
         return false
     }
     
-    public func loadUserExclusions(vaultId: String) {
-        let file = CloudDrivePaths.sharedDirectory.appendingPathComponent("ignore_exclusions_\(vaultId).json")
-        guard let data = try? Data(contentsOf: file),
-              let list = try? JSONDecoder().decode([String].self, from: data) else {
-            return
+    private lazy var exclusionsDB: SQLiteConnection? = {
+        let dbURL = CloudDrivePaths.sharedDirectory.appendingPathComponent("ignore_exclusions.db")
+        let conn = SQLiteConnection(dbPath: dbURL)
+        do {
+            try conn.execute(sql: """
+                CREATE TABLE IF NOT EXISTS user_exclusions (
+                    vault_id TEXT NOT NULL,
+                    path     TEXT NOT NULL,
+                    PRIMARY KEY (vault_id, path)
+                );
+                """)
+            return conn
+        } catch {
+            NSLog("⚠️ [IgnoreRuleEngine] Failed to initialize ignore_exclusions.db: %@", error.localizedDescription)
+            return nil
         }
+    }()
+
+    public func loadUserExclusions(vaultId: String) {
+        var loaded: Set<String> = []
+        if let conn = exclusionsDB, let handle = try? conn.getHandle() {
+            if let stmt = try? SQLiteStatement(db: handle, sql: "SELECT path FROM user_exclusions WHERE vault_id = ?;") {
+                stmt.bindText(vaultId, at: 1)
+                while stmt.step() == SQLiteStatement.rowCode {
+                    loaded.insert(normalizePath(stmt.columnText(at: 0)))
+                }
+            }
+        }
+
+        // 兼容迁移旧版 ignore_exclusions_<vaultId>.json -> SQLite
+        let legacyFile = CloudDrivePaths.sharedDirectory.appendingPathComponent("ignore_exclusions_\(vaultId).json")
+        if loaded.isEmpty,
+           let data = try? Data(contentsOf: legacyFile),
+           let list = try? JSONDecoder().decode([String].self, from: data) {
+            let migrated = Set(list.map { normalizePath($0) })
+            loaded = migrated
+            persistExclusionsToSQLite(vaultId: vaultId, paths: migrated)
+            let backup = legacyFile.appendingPathExtension("bak.\(Int(Date().timeIntervalSince1970))")
+            try? FileManager.default.moveItem(at: legacyFile, to: backup)
+        }
+
+        guard !loaded.isEmpty else { return }
         lock.lock()
-        userExclusions[vaultId] = Set(list.map { normalizePath($0) })
+        userExclusions[vaultId] = loaded
         lock.unlock()
     }
     
     private func saveUserExclusions(vaultId: String) {
         let set = userExclusions[vaultId] ?? []
-        let file = CloudDrivePaths.sharedDirectory.appendingPathComponent("ignore_exclusions_\(vaultId).json")
-        if let data = try? JSONEncoder().encode(Array(set)) {
-            try? data.write(to: file, options: .atomic)
+        persistExclusionsToSQLite(vaultId: vaultId, paths: set)
+    }
+
+    private func persistExclusionsToSQLite(vaultId: String, paths: Set<String>) {
+        guard let conn = exclusionsDB else { return }
+        do {
+            try conn.withTransaction {
+                let handle = try conn.getHandle()
+                let del = try SQLiteStatement(db: handle, sql: "DELETE FROM user_exclusions WHERE vault_id = ?;")
+                del.bindText(vaultId, at: 1)
+                _ = del.step()
+                for path in paths {
+                    let ins = try SQLiteStatement(db: handle, sql: "INSERT OR IGNORE INTO user_exclusions (vault_id, path) VALUES (?, ?);")
+                    ins.bindText(vaultId, at: 1)
+                    ins.bindText(normalizePath(path), at: 2)
+                    _ = ins.step()
+                }
+            }
+        } catch {
+            NSLog("⚠️ [IgnoreRuleEngine] Failed to persist user exclusions to SQLite: %@", error.localizedDescription)
         }
     }
     
@@ -271,18 +409,40 @@ public final class IgnoreRuleEngine {
     ///   - isDirectory: 是否为文件夹
     ///   - vaultId: 所属 Vault ID
     public func shouldIgnore(path: String, name: String, isDirectory: Bool, vaultId: String) -> Bool {
+        evaluateIgnore(path: path, name: name, isDirectory: isDirectory, vaultId: vaultId)
+    }
+
+    /// Preview removing an exact positive file rule without changing the engine
+    /// or cloud document. Other ignore sources remain authoritative.
+    public func wouldIgnoreAfterRemovingExactFileRule(path: String, name: String, vaultId: String,
+                                                        vaultRuleContent: String? = nil) -> Bool {
+        guard let exact = Self.exactFileRule(path: path) else { return true }
+        return evaluateIgnore(path: path, name: name, isDirectory: false, vaultId: vaultId,
+                              vaultOverride: vaultRuleContent.map { parseIgnoreContent($0, source: .vault) },
+                              removingExactRule: exact)
+    }
+
+    private func evaluateIgnore(path: String, name: String, isDirectory: Bool, vaultId: String,
+                                vaultOverride: [IgnoreRule]? = nil, removingExactRule: String? = nil) -> Bool {
         // 规则文件自身从不被忽略（保证可读取和更新）
         if name == ".clouddriveignore" {
             return false
         }
         
-        // 目录级缩略图清单包在访达中默认隐身，不干扰用户正常视图
-        if name == ".thumbnails.catalog" {
-            return true
-        }
-        
+        // System-generated metadata and the retired CloudDrive thumbnail
+        // catalog stay local regardless of optional user ignore rules.
+        // Historical remote files are never removed automatically by this check.
         let normPath = normalizePath(path)
-        
+        let components = normPath.split(separator: "/").map(String.init) + [name]
+        let systemNames: Set<String> = [
+            ".ds_store", ".appledouble", ".trashes", ".spotlight-v100", ".fseventsd",
+            "thumbs.db", "desktop.ini", "ehthumbs.db", "$recycle.bin", ".thumbnails.catalog"
+        ]
+        if components.contains(where: { value in
+            let folded = value.lowercased()
+            return systemNames.contains(folded) || folded.hasPrefix("._")
+        }) { return true }
+
         // 1. 用户手动排除（最高优先级，直接忽略）
         if isUserExcluded(vaultId: vaultId, path: normPath) {
             return true
@@ -294,8 +454,12 @@ public final class IgnoreRuleEngine {
             rulesToEvaluate.append(contentsOf: Self.builtinRules)
         }
         rulesToEvaluate.append(contentsOf: globalRules)
-        if let vRules = vaultRules[vaultId] {
-            rulesToEvaluate.append(contentsOf: vRules)
+        if let vRules = vaultOverride ?? vaultRules[vaultId] {
+            if let removingExactRule {
+                rulesToEvaluate.append(contentsOf: vRules.filter { $0.isNegation || $0.cleanPattern != removingExactRule })
+            } else {
+                rulesToEvaluate.append(contentsOf: vRules)
+            }
         }
         lock.unlock()
         
@@ -348,6 +512,9 @@ public final class IgnoreRuleEngine {
         // 3. 如果 pattern 以 / 开头，表示从根路径起匹配
         if pattern.hasPrefix("/") {
             let rootPattern = String(pattern.dropFirst())
+            if Self.exactFileRule(path: rootPattern) == pattern {
+                return rootPattern == path
+            }
             return fnmatch(pattern: rootPattern, text: path)
         }
         
@@ -375,6 +542,22 @@ public final class IgnoreRuleEngine {
         if pattern == text { return true }
         if pattern == "*" && !text.isEmpty { return true }
         
+        let key = pattern as NSString
+        let regex: NSRegularExpression
+        if let cached = compiledPatterns.object(forKey: key) {
+            regex = cached
+        } else {
+            guard let compiled = compileGlob(pattern) else {
+                return pattern.lowercased() == text.lowercased()
+            }
+            compiledPatterns.setObject(compiled, forKey: key)
+            regex = compiled
+        }
+        let range = NSRange(location: 0, length: (text as NSString).length)
+        return regex.firstMatch(in: text, options: [], range: range) != nil
+    }
+
+    private func compileGlob(_ pattern: String) -> NSRegularExpression? {
         // 转义正则表达式特殊字符，保留 * 与 ?
         var regexStr = "^"
         var i = pattern.startIndex
@@ -405,14 +588,9 @@ public final class IgnoreRuleEngine {
         }
         regexStr += "$"
         
-        guard let regex = try? NSRegularExpression(pattern: regexStr, options: [.caseInsensitive]) else {
-            return pattern.lowercased() == text.lowercased()
-        }
-        
-        let range = NSRange(location: 0, length: (text as NSString).length)
-        return regex.firstMatch(in: text, options: [], range: range) != nil
+        return try? NSRegularExpression(pattern: regexStr, options: [.caseInsensitive])
     }
-    
+
     private func normalizePath(_ path: String) -> String {
         var p = path.trimmingCharacters(in: .whitespacesAndNewlines)
         while p.hasPrefix("/") { p = String(p.dropFirst()) }

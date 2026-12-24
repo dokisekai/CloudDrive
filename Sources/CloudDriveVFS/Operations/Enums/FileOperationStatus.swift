@@ -2,7 +2,7 @@
 //  FileOperationStatus.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  文件操作状态枚举
@@ -45,6 +45,18 @@ public enum FileOperationStatus: String, Codable, Sendable {
             return "red"
         case .cancelled:
             return "gray"
+        }
+    }
+}
+
+extension FileOperationStatus {
+    public var logName: String {
+        switch self {
+        case .pending: return "PENDING"
+        case .inProgress: return "IN_PROGRESS"
+        case .completed: return "COMPLETED"
+        case .failed: return "FAILED"
+        case .cancelled: return "CANCELLED"
         }
     }
 }

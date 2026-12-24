@@ -1,0 +1,12 @@
+// Kazakh contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Синхрондау әрекетінен уақытында жауап келмеді. Қайталап көрмес бұрын CloudDrive күйін тексеріңіз.";
+"Select one file in a CloudDrive mounted library." = "CloudDrive арқылы тіркелген кітапханадан бір файл таңдаңыз.";
+"No selected file URL." = "Таңдалған файлдың URL мекенжайы алынбады.";
+"No selected file representation." = "Таңдалған файлдың көрінісі алынбады.";
+"Finder did not provide the original file location." = "Finder файлдың бастапқы орналасқан жерін бермеді.";
+"The selected item is not in a CloudDrive library." = "Таңдалған элемент CloudDrive кітапханасында емес.";
+"CloudDrive service unavailable." = "CloudDrive қызметі қолжетімсіз.";
+"Provider connection interrupted." = "Файл қызметін ұсынушымен байланыс үзілді.";
+"Provider connection closed." = "Файл қызметін ұсынушымен байланыс жабылды.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Синхрондау әрекетінен уақытында жауап келмеді. Қайталап көрмес бұрын CloudDrive күйін тексеріңіз.";
+"Toggle CloudDrive Sync" = "CloudDrive синхрондауына қосу немесе одан шығару";

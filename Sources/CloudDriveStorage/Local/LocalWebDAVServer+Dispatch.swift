@@ -29,7 +29,7 @@ extension LocalWebDAVServer {
         }
         
         lock.lock()
-        let localBaseURL = registeredVaults[vaultId] ?? registeredVaults.values.first
+        let localBaseURL = registeredVaults[vaultId]
         lock.unlock()
         
         guard let baseURL = localBaseURL else {
@@ -46,17 +46,16 @@ extension LocalWebDAVServer {
         }
         
         let targetLocalURL: URL
-        if subPath.isEmpty || subPath == "/" {
-            targetLocalURL = baseURL
-        } else {
-            let cleanSub = subPath.hasPrefix("/") ? String(subPath.dropFirst()) : subPath
-            var url = baseURL
-            for comp in cleanSub.split(separator: "/") {
-                url = url.appendingPathComponent(String(comp))
-            }
-            targetLocalURL = url
+        do { targetLocalURL = try checkedLocalURL(base: baseURL, subPath: subPath) }
+        catch {
+            sendResponse(connection: connection, status: "403 Forbidden", headers: ["Content-Length": "0"], body: nil)
+            return
         }
-        
+        if subPath == "/", ["PUT","DELETE","MOVE","COPY"].contains(method) {
+            sendResponse(connection: connection, status: "403 Forbidden", headers: ["Content-Length": "0"], body: nil)
+            return
+        }
+
         let fm = FileManager.default
         let pathStr = targetLocalURL.path
         
@@ -77,7 +76,10 @@ extension LocalWebDAVServer {
                 return
             }
             
-            let xml = buildPropfindXML(baseURLPath: rawPath, localURL: targetLocalURL, isDirectory: isDir.boolValue, depth: depth)
+            guard let xml = try? buildPropfindXML(baseURLPath: rawPath, localURL: targetLocalURL, isDirectory: isDir.boolValue, depth: depth) else {
+                sendResponse(connection: connection, status: "503 Service Unavailable", headers: ["Content-Length": "0"], body: nil)
+                return
+            }
             let xmlData = xml.data(using: .utf8) ?? Data()
             sendResponse(connection: connection, status: "207 Multi-Status", headers: [
                 "Content-Type": "application/xml; charset=utf-8",
@@ -91,10 +93,30 @@ extension LocalWebDAVServer {
             handleGet(localURL: targetLocalURL, headers: headers, isHead: true, connection: connection)
             
         case "PUT":
+            // If-Match 版本约束校验（目标不存在时携带具体 ETag 视为不满足）
+            var putIsDir: ObjCBool = false
+            let putTargetExists = fm.fileExists(atPath: pathStr, isDirectory: &putIsDir)
+            if headers["if-match"] != nil && !ifMatchSatisfied(headers["if-match"], for: targetLocalURL, isDirectory: putTargetExists && putIsDir.boolValue) {
+                logError(.system, "❌ LocalWebDAV PUT If-Match precondition failed: \(pathStr)")
+                sendPreconditionFailed(connection: connection)
+                return
+            }
+            // If-None-Match 校验（createIfAbsent 语义）：RFC 4918 §9.6.2 规定 If-Match 优先，
+            // 仅当未携带 If-Match 时才评估 If-None-Match。`If-None-Match: *` 要求目标不存在，
+            // 已存在 → 412（WebDAVStorageClient createIfAbsent 依赖此语义检测「目标已存在」）。
+            if headers["if-match"] == nil, !ifNoneMatchSatisfied(headers["if-none-match"], for: targetLocalURL, isDirectory: putTargetExists && putIsDir.boolValue) {
+                logError(.system, "❌ LocalWebDAV PUT If-None-Match precondition failed: \(pathStr)")
+                sendPreconditionFailed(connection: connection)
+                return
+            }
             do {
                 try fm.createDirectory(at: targetLocalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try body.write(to: targetLocalURL, options: .atomic)
-                sendResponse(connection: connection, status: "201 Created", headers: ["Content-Length": "0"], body: nil)
+                let etag = computeETag(for: targetLocalURL, isDirectory: false) ?? ""
+                sendResponse(connection: connection, status: "201 Created", headers: [
+                    "Content-Length": "0",
+                    "ETag": etag
+                ], body: nil)
             } catch {
                 logError(.system, "❌ LocalWebDAV PUT write failed: \(error)")
                 sendResponse(connection: connection, status: "500 Internal Server Error", headers: ["Content-Length": "0"], body: nil)
@@ -110,6 +132,14 @@ extension LocalWebDAVServer {
             }
             
         case "DELETE":
+            // If-Match 版本约束校验
+            var delIsDir: ObjCBool = false
+            let delTargetExists = fm.fileExists(atPath: pathStr, isDirectory: &delIsDir)
+            if headers["if-match"] != nil && !ifMatchSatisfied(headers["if-match"], for: targetLocalURL, isDirectory: delIsDir.boolValue) {
+                logError(.system, "❌ LocalWebDAV DELETE If-Match precondition failed: \(pathStr)")
+                sendPreconditionFailed(connection: connection)
+                return
+            }
             do {
                 if fm.fileExists(atPath: pathStr) {
                     try fm.removeItem(at: targetLocalURL)

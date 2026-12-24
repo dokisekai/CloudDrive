@@ -7,15 +7,18 @@ import Network
 extension AppState {
     func unlockVault(vaultId: String, password: String) async throws {
         guard let vault = vaults.first(where: { $0.id == vaultId }) else {
-            throw NSError(domain: "CloudDrive", code: -1, userInfo: [NSLocalizedDescriptionKey: L("err_vault_not_found")])
+            throw appPresentationError("err_vault_not_found")
         }
         
         guard vault.isStorageEnabled else {
             throw StorageError.notSupported("Only WebDAV is enabled")
         }
-        vfs.currentVaultId = vaultId
+        // DEF-226: currentVaultId 赋值已移至解锁/重挂载成功之后——入口提前写会在解锁失败路径残留
+        // （didSet 会抹 activeProvider/isEncryptedVault，提前写污染上一个健康 vault 会话；DEF-067 同型范式）
         print("🔓 AppState: Mounting vault: \(vault.name)")
         
+        // Never reconfigure the old vault's live VFS during a source switch.
+        let vfs = VirtualFileSystem()
         // 配置存储
         if let config = vault.storageConfig {
             if case .baidupan(let panConfig) = config {
@@ -37,8 +40,8 @@ extension AppState {
             }
             let storagePassword = vault.isEncrypted ? (getWebDAVPassword(for: vaultId) ?? "") : password
             let effectiveConfig = (config.secret ?? "").isEmpty && !storagePassword.isEmpty ? config.replacingSecret(storagePassword) : config
-            print("⚙️ AppState: Configuring storage for vault [\(effectiveConfig.type.displayName)]: \(effectiveConfig.summaryDescription)")
-            vfs.configureStorage(configuration: effectiveConfig)
+            print("⚙️ AppState: Configuring storage for vault [\(effectiveConfig.type.rawValue)]: \(effectiveConfig.summaryDescription)")
+            vfs.configureStorage(configuration: effectiveConfig, targetVaultId: vaultId)
         } else if let webdavURL = vault.webdavURL,
            let webdavUsername = vault.webdavUsername,
            let url = URL(string: webdavURL) {
@@ -53,24 +56,30 @@ extension AppState {
         
         if vault.isEncrypted {
             try await vfs.unlockVault(password: password, storagePath: effectiveStoragePath, vaultId: vaultId)
-            saveVaultPassword(password, for: vaultId)
+            saveVaultPassword(password, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         } else if vault.storagePath == "/" {
             try await vfs.remountDirectMappingVault(vaultId: vaultId, storagePath: vault.storagePath)
-            saveWebDAVPassword(password, for: vaultId)
+            saveWebDAVPassword(password, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         } else {
             try await vfs.mountVaultWithoutEncryption(storagePath: vault.storagePath, vaultId: vaultId)
-            saveWebDAVPassword(password, for: vaultId)
+            saveWebDAVPassword(password, for: vaultId) // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
         }
-        
+        // DEF-226: currentVaultId 仅在解锁/重挂载/无加密挂载三分支成功后赋值——失败路径零残留。
+        // didSet 有 oldValue != currentVaultId 守卫，同值再赋不触发 activeProvider 抹除（VFS 成功路径已先赋同值）。
+        vfs.currentVaultId = vaultId
+
+        self.vfs = vfs
         currentVault = vault
         isVaultUnlocked = true
         saveVaultConfigToSharedFile(vault)
-        saveCredentialsToAppGroup(
+        saveCredentialsToAppGroup( // DEF-130：经 AppState 包装器覆盖（失败→Logger.error→Logs 窗口）
             vaultId: vault.id,
             webdavPassword: vault.webdavUsername != nil ? getWebDAVPassword(for: vault.id) : nil,
             vaultPassword: vault.isEncrypted ? getVaultPassword(for: vault.id) : nil
         )
         
+        // Only report mounted after the operating system confirms the domain.
+        try await registerFileProviderDomain(for: vault)
         // 更新挂载与解锁状态
         if let index = vaults.firstIndex(where: { $0.id == vaultId }) {
             // 创建新的 VaultInfo 实例，触发 SwiftUI 更新
@@ -82,35 +91,23 @@ extension AppState {
             saveVaults()
         }
         
-        // 注册 FileProvider Domain 并刷新
-        do {
-            try await registerFileProviderDomain(for: vault)
-        } catch {
-            NSLog("⚠️ AppState: Domain registration failed during unlock: %@", error as NSError)
-        }
-        
+
         // 恢复并重跑同步队列，重置在途与鉴权失败任务
         SyncManager.forVault(vaultId).recoverQueueOnUnlock()
         
-        let sharedDefaults = UserDefaults(suiteName: "group.net.aabg.CloudDrive")
+        let sharedDefaults = UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive")
+        RegistryDB.shared.delete("lockedVaultId")
+        RegistryDB.shared.setString("unlockedVaultId", vaultId)
         sharedDefaults?.removeObject(forKey: "lockedVaultId")
         sharedDefaults?.set(vaultId, forKey: "unlockedVaultId")
-        sharedDefaults?.synchronize()
 
         // 广播保险库解锁通知
         FileProviderSync.shared.notifyVaultUnlocked(vaultId: vaultId)
-        var unlockUserInfo: [AnyHashable: Any] = ["vaultId": vaultId]
-        if let tokenStr = getBaiduTokenPayloadString(for: vaultId) {
-            unlockUserInfo["baiduToken"] = tokenStr
-        }
-        if vault.isEncrypted {
-            unlockUserInfo["vaultPassword"] = password
-        }
-        let sp = vault.isEncrypted ? getWebDAVPassword(for: vaultId) : password
-        if let sp = sp, !sp.isEmpty {
-            unlockUserInfo["storagePassword"] = sp
-            unlockUserInfo["webdavPassword"] = sp
-        }
+        // DEF-246（AD-307 ④ 同罪裁定）：通知通道降级 vaultId-only——baiduToken/vaultPassword/
+        // storagePassword/webdavPassword 明文注入块整体移除。DistributedNotificationCenter 无访问控制，
+        // 同用户任意进程可 addObserver 嗅探 userInfo（暴露面大于域 userInfo），明文投递=红线违反；
+        // appex 唤醒后由 DomainConfiguration.resolve → 组容器加密 db（CredentialsDB）自读凭据。
+        let unlockUserInfo: [AnyHashable: Any] = ["vaultId": vaultId]
         let center = DistributedNotificationCenter.default()
         center.postNotificationName(
             NSNotification.Name("net.aabg.CloudDrive.vaultUnlocked"),
@@ -123,51 +120,7 @@ extension AppState {
             await syncFilesToFileProvider(vaultId: vaultId)
         }
         
-        postSystemNotification(title: "CloudDrive", body: "保险库「\(vault.name)」已成功解锁")
+        postSystemNotification(title: "CloudDrive", body: L("ui.vault_1_unlocked_successfully.12402eda15", "\(vault.name)"))
         print("✅ AppState: Vault unlocked successfully")
-    }
-
-    func lockVault(_ vault: VaultInfo) {
-        print("🔒 AppState: Locking vault: \(vault.name) (retaining mount)")
-        
-        // 1. 暂停传输队列
-        SyncManager.forVault(vault.id).pauseSyncQueue()
-        
-        // 2. 保持 isMounted = true，仅将 isUnlocked 置为 false
-        if let index = vaults.firstIndex(where: { $0.id == vault.id }) {
-            var updatedVault = vaults[index]
-            updatedVault.isUnlocked = false
-            vaults[index] = updatedVault
-            saveVaults()
-        }
-        
-        if currentVault?.id == vault.id {
-            vfs.lock()
-            isVaultUnlocked = false
-        }
-        
-        let sharedDefaults = UserDefaults(suiteName: "group.net.aabg.CloudDrive")
-        sharedDefaults?.set(vault.id, forKey: "lockedVaultId")
-        sharedDefaults?.removeObject(forKey: "unlockedVaultId")
-        sharedDefaults?.synchronize()
-        
-        FileProviderSync.shared.notifyVaultLocked(vaultId: vault.id)
-        let center = DistributedNotificationCenter.default()
-        center.postNotificationName(
-            NSNotification.Name("net.aabg.CloudDrive.vaultLocked"),
-            object: nil,
-            userInfo: ["vaultId": vault.id],
-            deliverImmediately: true
-        )
-    }
-
-    func lockVault() {
-        if let currentVault = currentVault {
-            lockVault(currentVault)
-        } else {
-            for vault in vaults where vault.isMounted {
-                lockVault(vault)
-            }
-        }
     }
 }

@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Operácia synchronizácie neodpovedala včas. Pred ďalším pokusom skontrolujte CloudDrive.";
+"Select one file in a CloudDrive mounted library." = "Vyberte jeden súbor v knižnici pripojenej prostredníctvom CloudDrive.";
+"No selected file URL." = "Finder neposkytol URL vybratého súboru.";
+"No selected file representation." = "Finder neposkytol vybratý súbor.";
+"Finder did not provide the original file location." = "Finder neposkytol pôvodné umiestnenie súboru.";
+"The selected item is not in a CloudDrive library." = "Vybratá položka nie je v knižnici CloudDrive.";
+"CloudDrive service unavailable." = "Služba CloudDrive nie je dostupná.";
+"Provider connection interrupted." = "Pripojenie k poskytovateľovi súborov bolo prerušené.";
+"Provider connection closed." = "Pripojenie k poskytovateľovi súborov bolo ukončené.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Akcia synchronizácie neodpovedala včas. Pred ďalším pokusom skontrolujte CloudDrive.";
+"Toggle CloudDrive Sync" = "Prepnúť vylúčenie zo synchronizácie CloudDrive";

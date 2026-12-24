@@ -1,54 +1,32 @@
 import Foundation
 import CloudDriveContracts
-import CloudDriveSupport
-import Network
-import UniformTypeIdentifiers
 
 extension FTPStorageClient {
-    // MARK: - FTP Directory Listing Parser
-    
-    func parseFTPList(_ listText: String, basePath: String) -> [StorageResource] {
-        var results: [StorageResource] = []
-        let lines = listText.components(separatedBy: CharacterSet.newlines)
-        let cleanBase = basePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let prefix = cleanBase.isEmpty ? "" : "/\(cleanBase)"
-        
-        for line in lines {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("total") { continue }
-            
-            // UNIX 格式: drwxr-xr-x 2 user group 4096 Oct 02 12:00 myfolder
-            let isDir = trimmed.hasPrefix("d")
-            let parts = trimmed.components(separatedBy: CharacterSet.whitespaces).filter { !$0.isEmpty }
-            if parts.count >= 9 {
-                let name = parts[8...].joined(separator: " ")
-                if name == "." || name == ".." { continue }
-                let size = isDir ? 0 : (Int64(parts[4]) ?? 0)
-                let itemPath = "\(prefix)/\(name)"
-                
-                results.append(StorageResource(
-                    path: itemPath,
-                    displayName: name,
-                    isDirectory: isDir,
-                    contentLength: size,
-                    contentType: isDir ? nil : UTType(filenameExtension: (name as NSString).pathExtension)?.identifier
-                ))
-            } else if parts.count >= 4 {
-                // DOS 格式: 01-15-26 01:23PM <DIR> myfolder 或 01-15-26 01:23PM 1234 myfile.txt
-                let isDOSDir = parts.contains("<DIR>")
-                let name = parts.last ?? ""
-                if name.isEmpty || name == "." || name == ".." { continue }
-                let size = isDOSDir ? 0 : (Int64(parts[2]) ?? 0)
-                let itemPath = "\(prefix)/\(name)"
-                
-                results.append(StorageResource(
-                    path: itemPath,
-                    displayName: name,
-                    isDirectory: isDOSDir,
-                    contentLength: size,
-                    contentType: isDOSDir ? nil : UTType(filenameExtension: (name as NSString).pathExtension)?.identifier
-                ))
+    /// MLSD per RFC 3659. Never silently convert malformed LIST or errors to
+    /// an empty directory; symlinks/unknown types are rejected.
+    func parseMLSD(_ text: String, basePath: String) throws -> [StorageResource] {
+        let clean = basePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let prefix = clean.isEmpty ? "" : "/" + clean
+        var results: [StorageResource] = [], seen = Set<String>()
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\r"))
+            if line.isEmpty { continue }
+            guard let split = line.firstIndex(of: " ") else { throw StorageError.invalidOperation }
+            var facts: [String: String] = [:]
+            for pair in line[..<split].split(separator: ";") {
+                let kv = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                guard kv.count == 2 else { throw StorageError.invalidOperation }
+                facts[String(kv[0]).lowercased()] = String(kv[1])
             }
+            let name = String(line[line.index(after: split)...])
+            let type = facts["type"]?.lowercased()
+            if type == "cdir" || type == "pdir" || name == "." || name == ".." { continue }
+            guard !name.isEmpty, !name.contains("/"), !name.contains("\\"), !name.unicodeScalars.contains(where: {$0.value < 32 || $0.value == 127}),
+                  seen.insert(name).inserted, type == "file" || type == "dir" else { throw StorageError.invalidOperation }
+            let isDir = type == "dir"
+            guard isDir || (facts["size"].flatMap(Int64.init).map { $0 >= 0 } == true) else { throw StorageError.invalidOperation }
+            results.append(StorageResource(path: prefix + "/" + name, displayName: name, isDirectory: isDir,
+                                             contentLength: isDir ? 0 : Int64(facts["size"]!)!))
         }
         return results
     }

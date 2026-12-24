@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "لم تستجب عملية المزامنة في الوقت المحدد. تحقّق من CloudDrive قبل إعادة المحاولة.";
+"Select one file in a CloudDrive mounted library." = "حدّد ملفًا واحدًا في مكتبة CloudDrive مركّبة.";
+"No selected file URL." = "لا يتوفّر عنوان URL للملف المحدّد.";
+"No selected file representation." = "لم يقدّم Finder الملف المحدّد.";
+"Finder did not provide the original file location." = "لم يقدّم Finder الموقع الأصلي للملف.";
+"The selected item is not in a CloudDrive library." = "العنصر المحدّد ليس ضمن مكتبة CloudDrive.";
+"CloudDrive service unavailable." = "خدمة CloudDrive غير متاحة.";
+"Provider connection interrupted." = "انقطع الاتصال بموفّر الملفات.";
+"Provider connection closed." = "أُغلق الاتصال بموفّر الملفات.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "لم يستجب إجراء المزامنة في الوقت المحدد. تحقّق من CloudDrive قبل إعادة المحاولة.";
+"Toggle CloudDrive Sync" = "تبديل حالة الاستبعاد من مزامنة CloudDrive";

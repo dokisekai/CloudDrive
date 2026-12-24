@@ -2,7 +2,7 @@
 //  DiskSpaceHelper.swift
 //  CloudDriveSupport
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  Mac 本地磁盘容量与可用空间探测工具 (标准 Apple APFS / FileProvider 卷探测)

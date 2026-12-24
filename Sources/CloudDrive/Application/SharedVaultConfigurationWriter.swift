@@ -12,7 +12,7 @@ enum SharedVaultConfigurationWriter {
             print("✅ AppState: Config file written successfully, size: \(data.count) bytes")
             
             // 另外也尝试写入 UserDefaults (如果需要)
-            if let sharedDefaults = UserDefaults(suiteName: "group.net.aabg.CloudDrive") {
+            if let sharedDefaults = UserDefaults(suiteName: "5M96Q46T25.group.net.aabg.CloudDrive") {
                 sharedDefaults.set(data, forKey: "vault_config_\(vault.id)")
                 sharedDefaults.set(data, forKey: "vault_config")
                 sharedDefaults.set(data, forKey: "active_vault_config")

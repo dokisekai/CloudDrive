@@ -2,7 +2,7 @@
 //  ChangeVaultPasswordSheet.swift
 //  CloudDrive
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  修改加密保险库主密码弹窗 (安全重新加密云端 masterkey 文件并更新本地钥匙串)
@@ -26,104 +26,92 @@ struct ChangeVaultPasswordSheet: View {
     @State private var showingSuccessAlert: Bool = false
     
     var body: some View {
-        VStack(spacing: 0) {
-            // 顶栏
-            HStack(spacing: 12) {
-                Image(systemName: "key.horizontal.fill")
-                    .font(.title2)
-                    .foregroundColor(.accentColor)
-                
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("change_pwd_title"))
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                    Text(vault.name)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                
-                Spacer()
-                
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title3)
-                        .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-                .disabled(isSubmitting)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
-            
-            Divider()
-            
-            // 内容区域
+        SheetContainer(
+            title: L("change_pwd_title"),
+            subtitle: vault.name,
+            errorMessage: errorMessage,
+            onClose: { if !isSubmitting { dismiss() } }
+        ) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: CDSpacing.lg) {
                     // 原理解释卡片
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "lock.shield.fill")
                             .foregroundColor(.accentColor)
                             .font(.title3)
-                        Text(L("change_pwd_subtitle"))
+                        Text(L("ui.after_verifying_the_current_password_clouddrive_upda.d0e746b89b"))
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(12)
+                    .padding(CDSpacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.accentColor.opacity(0.08))
-                    .cornerRadius(8)
-                    
+                    .cornerRadius(CDRadius.md)
+
                     // 表单输入
                     VStack(alignment: .leading, spacing: 14) {
-                        // 1. 原密码
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("change_pwd_current"))
                                 .font(.caption)
                                 .fontWeight(.medium)
                                 .foregroundColor(.secondary)
-                            SecureField(L("change_pwd_current_placeholder"), text: $oldPassword)
-                                .textFieldStyle(.roundedBorder)
-                                .disabled(isSubmitting)
+                            SecureInputField(
+                                placeholder: L("change_pwd_current_placeholder"),
+                                text: $oldPassword,
+                                icon: "key.fill",
+                                disabled: isSubmitting
+                            )
                         }
-                        
+
                         Divider().padding(.vertical, 2)
-                        
-                        // 2. 新密码
+
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("change_pwd_new"))
                                 .font(.caption)
                                 .fontWeight(.medium)
                                 .foregroundColor(.secondary)
-                            SecureField(L("change_pwd_new_placeholder"), text: $newPassword)
-                                .textFieldStyle(.roundedBorder)
-                                .disabled(isSubmitting)
+                            SecureInputField(
+                                placeholder: L("change_pwd_new_placeholder"),
+                                text: $newPassword,
+                                icon: "lock.fill",
+                                disabled: isSubmitting
+                            )
+                            if !newPassword.isEmpty && newPassword.count < 8 {
+                                Text(L("change_pwd_err_length"))
+                                    .font(.caption2)
+                                    .foregroundColor(.orange)
+                            }
                         }
-                        
-                        // 3. 确认新密码
+
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L("change_pwd_confirm"))
                                 .font(.caption)
                                 .fontWeight(.medium)
                                 .foregroundColor(.secondary)
-                            SecureField(L("change_pwd_confirm_placeholder"), text: $confirmPassword)
-                                .textFieldStyle(.roundedBorder)
-                                .disabled(isSubmitting)
+                            SecureInputField(
+                                placeholder: L("change_pwd_confirm_placeholder"),
+                                text: $confirmPassword,
+                                icon: "lock.rotation",
+                                disabled: isSubmitting,
+                                onSubmit: { if !isSubmitting && isInputReady { performPasswordChange() } }
+                            )
+                            if !newPassword.isEmpty && !confirmPassword.isEmpty && newPassword != confirmPassword {
+                                Text(L("change_pwd_err_mismatch"))
+                                    .font(.caption2)
+                                    .foregroundColor(.red)
+                            }
                         }
                     }
-                    .padding(16)
-                    .background(Color(NSColor.controlBackgroundColor))
-                    .cornerRadius(10)
-                    
+                    .padding(CDSpacing.lg)
+                    .cdCard(cornerRadius: CDRadius.md, shadowOpacity: 0)
+
                     // 安全提示说明
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "lightbulb.fill")
                             .foregroundColor(.orange)
                             .font(.body)
-                        Text(L("change_pwd_notice"))
+                        Text(L("ui.after_a_successful_change_use_the_new_password_on_ot.c9004a3330"))
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -131,92 +119,70 @@ struct ChangeVaultPasswordSheet: View {
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.orange.opacity(0.07))
-                    .cornerRadius(8)
-                    
-                    // 错误信息提示
-                    if let err = errorMessage {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.red)
-                            Text(err)
-                                .font(.caption)
-                                .foregroundColor(.red)
-                        }
-                        .padding(.horizontal, 4)
-                    }
+                    .cornerRadius(CDRadius.sm + 2)
                 }
-                .padding(24)
+                .padding(CDSpacing.xl)
             }
-            
-            Divider()
-            
-            // 底部按钮栏
-            HStack {
-                Button(L("cancel")) {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
-                .disabled(isSubmitting)
-                
-                Spacer()
-                
-                Button {
-                    performPasswordChange()
-                } label: {
-                    if isSubmitting {
-                        HStack(spacing: 6) {
-                            ProgressView()
-                                .scaleEffect(0.6)
-                                .frame(width: 14, height: 14)
-                            Text(L("change_pwd_submitting"))
-                        }
-                    } else {
-                        Text(L("change_pwd_submit"))
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(isSubmitting || oldPassword.isEmpty || newPassword.isEmpty || confirmPassword.isEmpty)
+        } footerActions: {
+            Button(L("cancel")) {
+                dismiss()
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .disabled(isSubmitting)
+
+            Button {
+                performPasswordChange()
+            } label: {
+                if isSubmitting {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .scaleEffect(0.6)
+                            .frame(width: 14, height: 14)
+                        Text(L("change_pwd_submitting"))
+                    }
+                } else {
+                    Text(L("change_pwd_submit"))
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+            .disabled(isSubmitting || !isInputReady)
         }
-        .frame(minWidth: 460, maxWidth: 520, minHeight: 440, maxHeight: 520)
+        .frame(minWidth: 460, maxWidth: 520, minHeight: 460, maxHeight: 540)
         .alert(L("change_pwd_success"), isPresented: $showingSuccessAlert) {
-            Button(L("ok")) {
+            Button(L("confirm")) {
                 dismiss()
             }
         }
     }
-    
+
+    private var isInputReady: Bool {
+        !oldPassword.isEmpty && newPassword.count >= 8 && newPassword == confirmPassword
+    }
+
     private func performPasswordChange() {
-        let cleanOld = oldPassword.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanNew = newPassword.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanConfirm = confirmPassword.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        guard !cleanOld.isEmpty else {
+        guard !oldPassword.isEmpty else {
             errorMessage = L("change_pwd_current_placeholder")
             return
         }
-        guard cleanNew.count >= 8 else {
+        guard newPassword.count >= 8 else {
             errorMessage = L("change_pwd_err_length")
             return
         }
-        guard cleanNew == cleanConfirm else {
+        guard newPassword == confirmPassword else {
             errorMessage = L("change_pwd_err_mismatch")
             return
         }
-        guard cleanNew != cleanOld else {
+        guard newPassword != oldPassword else {
             errorMessage = L("change_pwd_err_same")
             return
         }
-        
+
         isSubmitting = true
         errorMessage = nil
-        
+
         Task {
             do {
-                try await appState.changeVaultPassword(vault: vault, oldPassword: cleanOld, newPassword: cleanNew)
+                try await appState.changeVaultPassword(vault: vault, oldPassword: oldPassword, newPassword: newPassword)
                 await MainActor.run {
                     isSubmitting = false
                     showingSuccessAlert = true
@@ -227,13 +193,13 @@ struct ChangeVaultPasswordSheet: View {
                     if case .invalidPassword = vfsError {
                         errorMessage = L("change_pwd_err_wrong_old")
                     } else {
-                        errorMessage = vfsError.localizedDescription
+                        errorMessage = UIError(vfsError)
                     }
                 }
             } catch {
                 await MainActor.run {
                     isSubmitting = false
-                    errorMessage = error.localizedDescription
+                    errorMessage = UIError(error)
                 }
             }
         }

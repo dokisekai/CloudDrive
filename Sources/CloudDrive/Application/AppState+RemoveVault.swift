@@ -1,50 +1,109 @@
 import SwiftUI
 import CloudDriveCore
+import CloudDriveCache
+import CloudDriveSupport
 import CloudDriveStorage
 import FileProvider
 import Network
 
 extension AppState {
     func deleteVault(_ vault: VaultInfo) {
-        print("🗑️ AppState: Deleting vault: \(vault.name)")
-        
-        // 如果当前处于挂载状态，先执行优雅卸载
-        if vault.isMounted {
-            unmountVault(vault)
+        guard !vault.isMounted else {
+            Logger.shared.warning(.system, "⚠️ AppState: Refused to delete mounted vault: \(vault.name)")
+            OperationAuditLog.record(
+                op: .delete,
+                file: vault.name,
+                path: "vault-\(vault.id)",
+                crypto: "-",
+                result: .fail,
+                detail: "deleteRejectedStillMounted"
+            )
+            return
         }
-        
-        // 清理相关资源 (Keychain密码、MasterKey、Domain与共享配置)
-        deleteVaultResources(vault: vault)
-        
-        // 从列表中移除
+
+        print("🗑️ AppState: Completely deleting local vault: \(vault.name)")
+
+        // 1. 从列表中移除并持久化（防止并发回调把该库重新写回）
         vaults.removeAll { $0.id == vault.id }
         saveVaults()
-        
+
         if currentVault?.id == vault.id {
-            lockVault()
+            vfs.lock()
+            isVaultUnlocked = false
+            currentVault = nil
         }
-        
-        print("✅ AppState: Vault deleted")
+
+        // 2. 彻底清理全部本地数据（凭据、主密钥、registry 配置、同步队列、缓存与整个库目录）
+        deleteVaultResources(vault: vault, removeDomain: false)
+
+        // 3. 防御性确保无残留 File Provider Domain
+        Task { @MainActor in
+            let removed = await removeFileProviderDomain(for: vault)
+            OperationAuditLog.record(
+                op: .delete,
+                file: vault.name,
+                path: "vault-\(vault.id)",
+                crypto: "-",
+                result: removed ? .ok : .fail,
+                detail: "deleteLocalVaultFullWipe domainRemoved=\(removed)"
+            )
+            if removed {
+                postSystemNotification(title: "CloudDrive", body: L("ui.local_vault_1_permanently_removed_remote_data_unaffe.7745cad1d2", "\(vault.name)"))
+            } else {
+                postSystemNotification(title: "CloudDrive", body: L("ui.local_vault_1_removed_but_finder_domain_cleanup_was_.96de89425c", "\(vault.name)"))
+            }
+        }
+
+        print("✅ AppState: Local vault completely deleted")
     }
 
-    func deleteVaultResources(vault: VaultInfo) {
-        print("🧹 AppState: Cleaning vault resources: \(vault.name)")
+    func deleteVaultResources(vault: VaultInfo, removeDomain: Bool = true) {
+        print("🧹 AppState: Completely wiping local vault resources: \(vault.name)")
         
-        // 1. 从 Keychain 中删除密码与主密钥
+        // 1. 从 Keychain/db 中删除密码与主密钥
         deleteWebDAVPassword(for: vault.id)
         deleteVaultPassword(for: vault.id)
-        try? CredentialStore.shared.deleteMasterKey(forVault: vault.id)
+        // DEF-239: 去 try? 改 catch + Logger 留痕不 rethrow（外层 UI 删除路径不中断，但零静默）。
+        // 对齐 DEF-063 lock.swift 修法：deleteMasterKey 失败留痕，不阻断后续 vault 资源清理。
+        // vault.id 是逻辑 ID 非机密，prefix(8) 脱敏与 CredentialStore 日志范式一致。
+        do {
+            try CredentialStore.shared.deleteMasterKey(forVault: vault.id)
+        } catch {
+            Logger.shared.error(.system, "⚠️ [AppState] Failed to delete legacy masterkey (vaultId=\(vault.id.prefix(8))…): \(error.localizedDescription)")
+        }
         
-        // 2. 清理共享文件
+        // 2. 删除 registry.db 中的单库配置键，防止孤儿被自愈重建复活
+        VaultRegistry.shared.removeVaultConfig(for: vault.id)
+        
+        // 3. 清理共享文件
         cleanupSharedFiles()
         
-        // 3. 停止同步队列与活跃进度
+        // 4. 停止同步队列与活跃进度
         SyncManager.forVault(vault.id).pauseSyncQueue()
         FileProgressPublisher.shared.cancelTransfers(for: vault.id)
+
+        // 5. 彻底清空本地缓存与整个 Vault 数据目录（vfs.db / WAL / SHM / Cache / 元数据）
+        do {
+            try CacheManager.forVault(vault.id).clearAllCache()
+        } catch {
+            Logger.shared.error(.system, "⚠️ [AppState] Failed to clear local cache (vaultId=\(vault.id.prefix(8))…): \(error.localizedDescription)")
+        }
+
+        let vaultDir = CloudDrivePaths.vaultDirectory(for: vault.id)
+        if FileManager.default.fileExists(atPath: vaultDir.path) {
+            do {
+                try FileManager.default.removeItem(at: vaultDir)
+                Logger.shared.info(.system, "✅ AppState: Removed local vault directory for vault-\(vault.id.prefix(8))…")
+            } catch {
+                Logger.shared.error(.system, "⚠️ [AppState] Failed to remove local vault directory (vaultId=\(vault.id.prefix(8))…): \(error.localizedDescription)")
+            }
+        }
         
-        // 4. 移除 File Provider Domain
-        Task {
-            await removeFileProviderDomain(for: vault)
+        // 6. 移除 File Provider Domain
+        if removeDomain {
+            Task {
+                await removeFileProviderDomain(for: vault)
+            }
         }
     }
 
@@ -52,12 +111,16 @@ extension AppState {
         VaultRegistry.shared.clearActiveVaultConfig()
     }
 
-    func removeFileProviderDomain(for vault: VaultInfo) async {
+    func removeFileProviderDomain(for vault: VaultInfo) async -> Bool {
         do {
             try await FileProviderDomainService.shared.unregisterDomain(for: vault)
-            print("✅ AppState: File Provider domain removed: vault-\(vault.id)")
+            Logger.shared.info(.system, "✅ AppState: File Provider domain removed: vault-\(vault.id)")
+            OperationAuditLog.record(op: .delete, file: vault.name, path: "vault-\(vault.id)", crypto: "-", result: .ok, detail: "unmountDomain")
+            return true
         } catch {
-            print("⚠️ AppState: Failed to remove File Provider domain: \(error.localizedDescription)")
+            Logger.shared.error(.system, "❌ AppState: Failed to remove File Provider domain vault-\(vault.id): \(error.localizedDescription)")
+            OperationAuditLog.record(op: .delete, file: vault.name, path: "vault-\(vault.id)", crypto: "-", result: .fail, detail: "unmountDomain err=\(error.localizedDescription)")
+            return false
         }
     }
     
@@ -70,11 +133,9 @@ extension AppState {
         // 2. 取消该保险库的所有活跃进度指示与系统圆环
         FileProgressPublisher.shared.cancelTransfers(for: vault.id)
         
+        // 3. 标记用户主动卸载（关闭 isAutoMount，防止 refreshMountedDomains 立刻又把域注册回来）
         if let index = vaults.firstIndex(where: { $0.id == vault.id }) {
-            // 创建新的 VaultInfo 实例，触发 SwiftUI 更新
             var updatedVault = vaults[index]
-            updatedVault.isMounted = false
-            updatedVault.isUnlocked = false
             updatedVault.isAutoMount = false
             vaults[index] = updatedVault
             saveVaults()
@@ -86,27 +147,22 @@ extension AppState {
             isVaultUnlocked = false
         }
         
-        // 关键：真正注销并移除系统 File Provider Domain，并在 Finder 侧边栏移除该挂载点
-        Task {
-            await removeFileProviderDomain(for: vault)
+        // 4. 真正等待系统 File Provider Domain 移除完成后再更新 UI 状态，避免假报成功
+        Task { @MainActor in
+            let removed = await removeFileProviderDomain(for: vault)
+            if removed {
+                if let index = vaults.firstIndex(where: { $0.id == vault.id }) {
+                    var updatedVault = vaults[index]
+                    updatedVault.isMounted = false
+                    updatedVault.isUnlocked = false
+                    vaults[index] = updatedVault
+                    saveVaults()
+                }
+                postSystemNotification(title: "CloudDrive", body: L("ui.storage_1_unmounted.60b9d5293b", "\(vault.name)"))
+            } else {
+                refreshMountedDomains()
+                postSystemNotification(title: "CloudDrive", body: L("ui.failed_to_unmount_1_see_logs.a92837caef", "\(vault.name)"))
+            }
         }
-        
-        // 向 FileProvider Extension 发送锁定通知，进入安全锁定状态
-        let sharedDefaults = UserDefaults(suiteName: "group.net.aabg.CloudDrive")
-        sharedDefaults?.set(vault.id, forKey: "lockedVaultId")
-        sharedDefaults?.removeObject(forKey: "unlockedVaultId")
-        sharedDefaults?.synchronize()
-        
-        FileProviderSync.shared.notifyVaultLocked(vaultId: vault.id)
-        let center = DistributedNotificationCenter.default()
-        center.postNotificationName(
-            NSNotification.Name("net.aabg.CloudDrive.vaultLocked"),
-            object: nil,
-            userInfo: ["vaultId": vault.id],
-            deliverImmediately: true
-        )
-        
-        postSystemNotification(title: "CloudDrive", body: "存储库「\(vault.name)」已成功卸载")
-        print("✅ AppState: Vault unmounted (Domain removed)")
     }
 }

@@ -1,0 +1,12 @@
+/* DRAFT ONLY — latviešu valoda; nepieciešama konteksta un valodas pārbaude. */
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Sinhronizācijas operācijas atbilde nav saņemta laikus. Pirms atkārtota mēģinājuma pārbaudiet CloudDrive.";
+"Select one file in a CloudDrive mounted library." = "Atlasiet vienu failu CloudDrive montētā bibliotēkā.";
+"No selected file URL." = "Nav iegūts atlasītā faila URL.";
+"No selected file representation." = "Neizdevās iegūt atlasītā faila datus.";
+"Finder did not provide the original file location." = "Finder nenorādīja faila sākotnējo atrašanās vietu.";
+"The selected item is not in a CloudDrive library." = "Atlasītais vienums neatrodas CloudDrive bibliotēkā.";
+"CloudDrive service unavailable." = "CloudDrive pakalpojums nav pieejams.";
+"Provider connection interrupted." = "Savienojums ar failu nodrošinātāju pārtrūka.";
+"Provider connection closed." = "Savienojums ar failu nodrošinātāju ir aizvērts.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Sinhronizācijas darbības atbilde nav saņemta laikus. Pirms atkārtota mēģinājuma pārbaudiet CloudDrive.";
+"Toggle CloudDrive Sync" = "Mainīt CloudDrive sinhronizācijas izņēmumu";

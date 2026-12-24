@@ -1,0 +1,20 @@
+// Malay contextual localization draft. Not release-approved.
+"Keep Downloaded" = "Simpan Muat Turun";
+"Stop Keeping Downloaded" = "Berhenti Menyimpan Muat Turun";
+"Excluded from Sync" = "Dikecualikan daripada Penyegerakan";
+"Warning" = "Amaran";
+"Waiting to Upload" = "Menunggu Muat Naik";
+"Move in progress" = "Pemindahan sedang berlangsung";
+"Wait for remote confirmation before making changes." = "Tunggu pengesahan pada storan jauh sebelum membuat perubahan.";
+"Protected vault file" = "Fail peti besi yang dilindungi";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Item ini merupakan sebahagian daripada struktur peti besi Cryptomator dan tidak boleh dipadam dalam Finder.";
+"Close" = "Tutup";
+"Use the Ignore Sync action" = "Gunakan tindakan “Kecualikan daripada Penyegerakan”";
+"Exclusion must not delete the remote file." = "Jangan padam fail jauh untuk mengecualikannya daripada penyegerakan.";
+"Permanently delete cloud files" = "Padam fail awan secara kekal";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive memadam fail ini secara kekal; fail tidak boleh dipulihkan daripada Tong Sampah.";
+"Delete Permanently" = "Padam Secara Kekal";
+"Cancel" = "Batal";
+"Ignore Sync" = "Kecualikan daripada Penyegerakan";
+"Resume Sync" = "Sertakan Semula dalam Penyegerakan";
+"quick_sync_toggle_unavailable" = "Pengecualian penyegerakan bagi item ini tidak dapat diubah buat masa ini. Semak peraturan pengecualian global dan status pemindahan, atau gunakan tindakan “%1$@” atau “%2$@” dalam Finder.";

@@ -2,7 +2,7 @@
 //  FileOperationTracker.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  文件操作进度与历史跟踪器
@@ -17,7 +17,6 @@ public class FileOperationTracker: ObservableObject {
     
     @Published public var operations: [FileOperationItem] = []
     private let maxOperations = 100
-    private let lock = NSLock()
     private var lastProgressUpdateTimes: [String: TimeInterval] = [:]
     private var lastProgressUpdateValues: [String: Double] = [:]
     private let progressThrottleLock = NSLock()
@@ -57,7 +56,7 @@ public class FileOperationTracker: ObservableObject {
                     }
                 }
                 
-                self.logOperation(self.operations[index], message: "Status update: \(status.rawValue)")
+                self.logOperation(self.operations[index], message: "Status update: \(status.logName)")
             }
         }
     }
@@ -117,7 +116,7 @@ public class FileOperationTracker: ObservableObject {
                 default:
                     self.operations[index].status = .inProgress
                 }
-                self.logOperation(self.operations[index], message: "Phase: \(phase.description)")
+                self.logOperation(self.operations[index], message: "Phase: \(phase.logDescription)")
             }
         }
     }
@@ -149,21 +148,24 @@ public class FileOperationTracker: ObservableObject {
     
     /// 获取进行中的操作
     public var inProgressOperations: [FileOperationItem] {
-        operations.filter { $0.status == .inProgress }
+        dispatchPrecondition(condition: .onQueue(.main))
+        return operations.filter { $0.status == .inProgress }
     }
-    
+
     /// 获取等待中的操作
     public var pendingOperations: [FileOperationItem] {
-        operations.filter { $0.status == .pending }
+        dispatchPrecondition(condition: .onQueue(.main))
+        return operations.filter { $0.status == .pending }
     }
-    
+
     /// 获取失败的操作
     public var failedOperations: [FileOperationItem] {
-        operations.filter { $0.status == .failed }
+        dispatchPrecondition(condition: .onQueue(.main))
+        return operations.filter { $0.status == .failed }
     }
     
     private func logOperation(_ operation: FileOperationItem, message: String) {
-        let logMessage = "[\(operation.type.rawValue)] \(operation.fileName) - \(message)"
+        let logMessage = "[\(operation.type.logName)] \(operation.fileName) - \(message)"
         
         switch operation.status {
         case .pending:

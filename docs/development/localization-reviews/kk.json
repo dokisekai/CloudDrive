@@ -1,0 +1,13 @@
+{
+  "locale": "kk",
+  "approved_for_candidate": true,
+  "translation_review": "Contextual Kazakh Cyrillic translation and glossary review, 1399 shared keys, 51 native, 12 CLDR plural families. Native human/actual UI certification pending.",
+  "security_review": "Clarified local removal and irreversible local state/cloud data preserved, encrypted vault cannot mount directly, new password/local Keychain, completed transfers display, Ignore/Resume distinct and QuickAction exclusion toggle.",
+  "identical_strings_review": "Reviewed technical identifiers/brand/protocol literals; no untranslated template.",
+  "status": "candidate_structural_review_only",
+  "human_native_review": false,
+  "installed_gui_review": false,
+  "source_shared_keys": 1399,
+  "native_keys": 51,
+  "plural_families": 12
+}

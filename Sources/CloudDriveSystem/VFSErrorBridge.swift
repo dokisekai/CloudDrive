@@ -5,7 +5,7 @@ import CloudDriveSecurity
 //  VFSErrorBridge.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  VFS 错误桥接 - 将 VFSError 转换为 Foundation 错误
@@ -17,7 +17,12 @@ import Foundation
 public class VFSErrorBridge {
     
     /// 将 VFSError 转换为 NSError（使用 NSCocoaErrorDomain）
-    public static func convertToNSError(_ vfsError: VFSError) -> NSError {
+    public static func convertToNSError(_ vfsError: VFSError, preferredLanguages: [String] = Locale.preferredLanguages) -> NSError {
+        // Foundation errors exposed to the host follow its system language. Keep domains and codes stable.
+        let language = LocalizationCatalog.shared.systemLanguage(preferredLanguages)
+        func localized(_ key: String, _ arguments: CVarArg...) -> String {
+            LocalizationCatalog.shared.text(key, language: language, arguments: arguments)
+        }
         let domain = NSCocoaErrorDomain
         let code: Int
         let userInfo: [String: Any]
@@ -26,113 +31,113 @@ public class VFSErrorBridge {
         case .vaultLocked:
             code = NSFileReadNoPermissionError
             userInfo = [
-                NSLocalizedDescriptionKey: "保险库已锁定",
-                NSLocalizedFailureReasonErrorKey: "需要解锁保险库才能访问"
+                NSLocalizedDescriptionKey: localized("ui.vault_is_locked.e1d749bff1"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.unlock_the_vault_before_accessing_it.a8129a7f5d")
             ]
             
         case .parentNotFound:
             code = NSFileNoSuchFileError
             userInfo = [
-                NSLocalizedDescriptionKey: "父目录不存在",
-                NSLocalizedFailureReasonErrorKey: "无法找到指定的父目录"
+                NSLocalizedDescriptionKey: localized("ui.parent_folder_not_found.04f125b111"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_find_the_specified_parent_folder.1111b32208")
             ]
             
         case .fileNotFound:
             code = NSFileNoSuchFileError
             userInfo = [
-                NSLocalizedDescriptionKey: "文件不存在",
-                NSLocalizedFailureReasonErrorKey: "无法找到指定的文件"
+                NSLocalizedDescriptionKey: localized("ui.file_not_found.d6da8b056c"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_find_the_specified_file.5a9f3c2571")
             ]
             
         case .itemNotFound:
             code = NSFileNoSuchFileError
             userInfo = [
-                NSLocalizedDescriptionKey: "项目不存在",
-                NSLocalizedFailureReasonErrorKey: "无法找到指定的项目"
+                NSLocalizedDescriptionKey: localized("ui.item_not_found.76456cd112"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_find_the_specified_item.d6fea251d4")
             ]
             
         case .encryptionFailed:
             code = NSFileWriteUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "加密失败",
-                NSLocalizedFailureReasonErrorKey: "无法加密数据"
+                NSLocalizedDescriptionKey: localized("ui.encryption_failed.8250efb786"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_encrypt_data.afee04400b")
             ]
             
         case .decryptionFailed:
             code = NSFileReadUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "解密失败",
-                NSLocalizedFailureReasonErrorKey: "无法解密数据"
+                NSLocalizedDescriptionKey: localized("ui.decryption_failed.b79bb8d3c8"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_decrypt_data.1920d2cb21")
             ]
             
         case .invalidPassword:
             code = NSFileReadNoPermissionError
             userInfo = [
-                NSLocalizedDescriptionKey: "保险库密码错误，无法解锁",
-                NSLocalizedFailureReasonErrorKey: "输入的密码不正确"
+                NSLocalizedDescriptionKey: localized("ui.incorrect_vault_password.a536b91f2d"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.the_password_is_incorrect.add23ac879")
             ]
             
         case .vaultNotFound(let path):
             code = NSFileNoSuchFileError
             userInfo = [
-                NSLocalizedDescriptionKey: "未找到保险库文件",
-                NSLocalizedFailureReasonErrorKey: "未在路径 '\(path)' 找到有效的加密保险库文件 (masterkey.cryptomator 或 salt)"
+                NSLocalizedDescriptionKey: localized("ui.vault_files_not_found.a9bcea804d"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.no_valid_encrypted_vault_files_masterkey_cryptomator.81d2e57ede", "\(path)")
             ]
             
         case .databaseError(let detail):
             code = NSFileReadUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "数据库错误",
+                NSLocalizedDescriptionKey: localized("ui.database_error.1481c12294"),
                 NSLocalizedFailureReasonErrorKey: detail
             ]
             
         case .invalidPath:
             code = NSFileNoSuchFileError
             userInfo = [
-                NSLocalizedDescriptionKey: "无效的路径",
-                NSLocalizedFailureReasonErrorKey: "提供的路径格式不正确"
+                NSLocalizedDescriptionKey: localized("ui.invalid_path.6c2ae6378b"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.the_path_format_is_invalid.8094603631")
             ]
             
         case .networkError:
             code = NSURLErrorCannotConnectToHost
             userInfo = [
-                NSLocalizedDescriptionKey: "网络错误",
-                NSLocalizedFailureReasonErrorKey: "无法连接到远程服务器"
+                NSLocalizedDescriptionKey: localized("ui.network_error.32ea15cb46"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.could_not_reach_the_remote_server.285b67859d")
             ]
             
         case .authenticationFailed:
             code = NSURLErrorUserAuthenticationRequired
             userInfo = [
-                NSLocalizedDescriptionKey: "认证失败",
-                NSLocalizedFailureReasonErrorKey: "用户名或密码不正确"
+                NSLocalizedDescriptionKey: localized("ui.authentication_failed.e4df0f070d"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.incorrect_username_or_password.8a0eb571be")
             ]
             
         case .storageNotConfigured:
             code = NSFileReadUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "存储未配置",
-                NSLocalizedFailureReasonErrorKey: "需要先配置存储后端"
+                NSLocalizedDescriptionKey: localized("ui.storage_is_not_configured.402ced5dc8"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.configure_storage_first.413d593382")
             ]
             
         case .directoryCreationFailed(let detail):
             code = NSFileWriteUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "目录创建失败",
+                NSLocalizedDescriptionKey: localized("ui.directory_creation_failed.ac40bcceda"),
                 NSLocalizedFailureReasonErrorKey: detail
             ]
             
         case .fileOperationFailed(let detail):
             code = NSFileWriteUnknownError
             userInfo = [
-                NSLocalizedDescriptionKey: "文件操作失败",
+                NSLocalizedDescriptionKey: localized("ui.file_operation_failed.eed9fb9106"),
                 NSLocalizedFailureReasonErrorKey: detail
             ]
             
         case .vaultAlreadyExists(let path):
             code = NSFileWriteFileExistsError
             userInfo = [
-                NSLocalizedDescriptionKey: "保险库已存在",
-                NSLocalizedFailureReasonErrorKey: "路径 '\(path)' 已包含保险库或数据，无法重复初始化"
+                NSLocalizedDescriptionKey: localized("ui.vault_already_exists.220741e188"),
+                NSLocalizedFailureReasonErrorKey: localized("ui.path_1_already_contains_vault_files_or_data_refusing.0264b81a78", "\(path)")
             ]
         }
         

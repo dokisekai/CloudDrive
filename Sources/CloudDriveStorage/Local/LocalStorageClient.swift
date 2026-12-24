@@ -2,7 +2,7 @@
 //  LocalStorageClient.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  本地文件夹存储客户端 (支持 macOS 沙箱安全书签访问)

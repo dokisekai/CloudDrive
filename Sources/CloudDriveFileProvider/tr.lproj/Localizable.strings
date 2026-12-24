@@ -1,0 +1,20 @@
+// Turkish contextual localization draft. Not release-approved.
+"Keep Downloaded" = "İndirilmiş Olarak Tut";
+"Stop Keeping Downloaded" = "İndirilmiş Olarak Tutmayı Bırak";
+"Excluded from Sync" = "Eşzamanlama Dışı";
+"Warning" = "Uyarı";
+"Waiting to Upload" = "Yükleme bekleniyor";
+"Move in progress" = "Taşıma sürüyor";
+"Wait for remote confirmation before making changes." = "Değişiklik yapmadan önce uzak depolama onayını bekleyin.";
+"Protected vault file" = "Korunan kasa dosyası";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Bu öğe Cryptomator kasasının yapısının bir parçasıdır ve Finder’da silinemez.";
+"Close" = "Kapat";
+"Use the Ignore Sync action" = "“Eşzamanlama Dışında Bırak” seçeneğini kullanın.";
+"Exclusion must not delete the remote file." = "Eşzamanlama dışında bırakmak uzak dosyayı silmemelidir.";
+"Permanently delete cloud files" = "Bulut dosyalarını kalıcı olarak sil";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive bu dosyaları kalıcı olarak siler; geri yüklenebilecekleri bir Çöp Sepeti sunmaz.";
+"Delete Permanently" = "Kalıcı Olarak Sil";
+"Cancel" = "Vazgeç";
+"Ignore Sync" = "Eşzamanlama Dışında Bırak";
+"Resume Sync" = "Eşzamanlamayı Sürdür";
+"quick_sync_toggle_unavailable" = "Bu öğenin eşzamanlama dışında tutulma durumu şu anda değiştirilemiyor. Genel hariç tutma kurallarını ve aktarım durumunu denetleyin veya Finder’da “%1$@” ya da “%2$@” işlemini kullanın.";

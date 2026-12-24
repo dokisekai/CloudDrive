@@ -1,7 +1,6 @@
 import Foundation
 import CloudDriveContracts
 import CloudDriveSupport
-import SQLite3
 import CloudDrivePersistence
 
 extension Pan123DatabaseStore {
@@ -28,7 +27,7 @@ extension Pan123DatabaseStore {
         stmt.bindDouble(Date().timeIntervalSince1970, at: 4)
         
         let rc = stmt.step()
-        guard rc == SQLITE_DONE else {
+        guard rc == SQLiteStatement.doneCode else {
             throw DatabaseError.stepFailed(sql: sql, code: rc, message: "Failed to persist 123pan token")
         }
     }
@@ -43,7 +42,7 @@ extension Pan123DatabaseStore {
         let stmt = try SQLiteStatement(db: db, sql: sql)
         stmt.bindText(clientID, at: 1)
         
-        if stmt.step() == SQLITE_ROW {
+        if stmt.step() == SQLiteStatement.rowCode {
             let token = stmt.columnText(at: 0)
             let expiredAtTimestamp = stmt.columnDouble(at: 1)
             let expiredAt = Date(timeIntervalSince1970: expiredAtTimestamp)

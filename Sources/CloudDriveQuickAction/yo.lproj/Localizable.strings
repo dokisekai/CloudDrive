@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Ìṣe ìbámu kò dáhùn lákòókò. Ṣàyẹ̀wò CloudDrive kí o tó tún gbìyànjú.";
+"Select one file in a CloudDrive mounted library." = "Yan fáìlì kan nínú ilé ìkàwé CloudDrive tí a so mọ́ Finder.";
+"No selected file URL." = "Finder kò pèsè URL fáìlì tí a yàn.";
+"No selected file representation." = "Finder kò pèsè fáìlì tí a yàn.";
+"Finder did not provide the original file location." = "Finder kò pèsè ibi ìpilẹ̀ fáìlì náà.";
+"The selected item is not in a CloudDrive library." = "Ohun tí a yàn kò sí nínú ilé ìkàwé CloudDrive.";
+"CloudDrive service unavailable." = "Iṣẹ́ CloudDrive kò wà.";
+"Provider connection interrupted." = "Ìsopọ̀ mọ́ olupèsè fáìlì dá dúró.";
+"Provider connection closed." = "A ti ti ìsopọ̀ mọ́ olupèsè fáìlì pa.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Ìṣe ìbámu kò dáhùn lákòókò. Ṣàyẹ̀wò CloudDrive kí o tó tún gbìyànjú.";
+"Toggle CloudDrive Sync" = "Yí ipò ìyọkúrò nínú ìbámu CloudDrive padà";

@@ -7,23 +7,29 @@ extension LocalWebDAVServer {
     // MARK: - 辅助处理
     
     func resolveVaultRouting(path: String) -> (vaultId: String, subPath: String)? {
-        let clean = path.removingPercentEncoding ?? path
-        
-        // 格式 1: /v/<vaultId>/...
-        if clean.hasPrefix("/v/") {
-            let afterV = clean.dropFirst(3)
-            let components = afterV.split(separator: "/", maxSplits: 1)
-            if let first = components.first {
-                let vId = String(first)
-                let sub = components.count > 1 ? "/" + String(components[1]) : "/"
-                return (vId, sub)
-            }
+        // HTTP request target or absolute Destination must be decoded exactly once.
+        guard let c = URLComponents(string: path), c.query == nil, c.fragment == nil,
+              !c.percentEncodedPath.lowercased().contains("%2f"), !c.percentEncodedPath.lowercased().contains("%5c"),
+              let clean = c.percentEncodedPath.removingPercentEncoding,
+              clean.hasPrefix("/"), !clean.contains("\\"),
+              !clean.unicodeScalars.contains(where: {$0.value < 32 || $0.value == 127}),
+              !clean.split(separator: "/").contains(where: {$0 == "." || $0 == ".."}) else { return nil }
+        guard clean.hasPrefix("/v/") else { return nil }
+        let components = clean.dropFirst(3).split(separator: "/", maxSplits: 2)
+        guard components.count >= 2, String(components[1]) == accessToken else { return nil }
+        let id=String(components[0])
+        lock.lock(); let known=registeredVaults[id] != nil; lock.unlock()
+        guard known else { return nil }
+        return (id, components.count == 3 ? "/" + String(components[2]) : "/")
+    }
+
+    func checkedLocalURL(base: URL, subPath: String) throws -> URL {
+        var target = base.standardizedFileURL.resolvingSymlinksInPath()
+        for comp in subPath.split(separator: "/") {
+            guard comp != ".", comp != ".." else { throw StorageError.permissionDenied }
+            target = target.appendingPathComponent(String(comp))
+            _ = try NASFileTransaction.statItem(target)
         }
-        
-        // 格式 2: 回退默认
-        lock.lock()
-        let defaultId = registeredVaults.keys.first ?? "default"
-        lock.unlock()
-        return (defaultId, clean)
+        return target
     }
 }

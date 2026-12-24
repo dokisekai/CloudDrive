@@ -5,7 +5,7 @@ import CloudDriveSecurity
 //  EnumeratorSignaler.swift
 //  CloudDriveCore
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  FileProvider 信号防抖执行器 (120ms 防抖，避免并发洪峰冲击系统 enumerator)
@@ -89,6 +89,16 @@ public actor EnumeratorSignaler {
             } catch {
                 // 忽略无活跃观察者时的正常错误
             }
+        }
+    }
+
+    /// 保险库解锁/恢复认证后通知 fileproviderd 立即解除 domain:auth 退避（避免启动瞬间命中 vaultLocked 后被挂起数十分钟）。
+    public func signalAuthResolved(for domain: NSFileProviderDomain) async {
+        guard let manager = NSFileProviderManager(for: domain) else { return }
+        do {
+            try await manager.signalErrorResolved(NSFileProviderError(.notAuthenticated))
+        } catch {
+            // 无对应挂起认证错误时系统可能返回无操作/忽略错误
         }
     }
 }

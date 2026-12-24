@@ -1,0 +1,12 @@
+// Lithuanian contextual localization draft. Not release-approved.
+"The sync operation did not return in time. Check CloudDrive before retrying." = "Sinchronizavimo operacijos atsakymas laiku negautas. Prieš bandydami dar kartą patikrinkite „CloudDrive“.";
+"Select one file in a CloudDrive mounted library." = "Pasirinkite vieną failą „CloudDrive“ prijungtoje bibliotekoje.";
+"No selected file URL." = "Pasirinkto failo URL negautas.";
+"No selected file representation." = "Nepavyko gauti pasirinkto failo duomenų.";
+"Finder did not provide the original file location." = "„Finder“ nepateikė pradinės failo vietos.";
+"The selected item is not in a CloudDrive library." = "Pasirinktas elementas nėra „CloudDrive“ bibliotekoje.";
+"CloudDrive service unavailable." = "„CloudDrive“ paslauga nepasiekiama.";
+"Provider connection interrupted." = "Ryšys su failų teikėju nutrūko.";
+"Provider connection closed." = "Ryšys su failų teikėju uždarytas.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "Sinchronizavimo veiksmo atsakymas laiku negautas. Prieš bandydami dar kartą patikrinkite „CloudDrive“.";
+"Toggle CloudDrive Sync" = "„CloudDrive“: keisti sinchronizavimo išimtį";

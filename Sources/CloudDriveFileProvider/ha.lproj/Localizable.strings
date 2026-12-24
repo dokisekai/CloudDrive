@@ -1,0 +1,20 @@
+/* DRAFT ONLY — Hausa; ana buƙatar binciken harshe da yanayin amfani. */
+"Keep Downloaded" = "Riƙe fayil ɗin da aka sauke";
+"Stop Keeping Downloaded" = "Daina riƙe fayil ɗin da aka sauke";
+"Excluded from Sync" = "An keɓance daga daidaitawa";
+"Warning" = "Gargaɗi";
+"Waiting to Upload" = "Ana jiran lodawa";
+"Move in progress" = "Ana matsarwa";
+"Wait for remote confirmation before making changes." = "Jira tabbaci daga ma’ajiyar nesa kafin yin sauye-sauye.";
+"Protected vault file" = "Fayil na rumbun sirri mai kariya";
+"This item is part of the Cryptomator vault structure and cannot be deleted in Finder." = "Wannan abu sashe ne na tsarin rumbun Cryptomator; ba za a iya goge shi a Finder ba.";
+"Close" = "Rufe";
+"Use the Ignore Sync action" = "Yi amfani da aikin “Keɓance daga daidaitawa”.";
+"Exclusion must not delete the remote file." = "Keɓancewa daga daidaitawa ba za ta goge fayil na nesa ba.";
+"Permanently delete cloud files" = "Goge fayilolin girgije har abada";
+"CloudDrive permanently deletes these files instead of providing a recoverable Trash." = "CloudDrive yana goge waɗannan fayilolin har abada maimakon saka su a kwandon shara da za a iya dawo da su daga ciki.";
+"Delete Permanently" = "Goge har abada";
+"Cancel" = "Soke";
+"Ignore Sync" = "Keɓance daga daidaitawa";
+"Resume Sync" = "Ci gaba da daidaitawa";
+"quick_sync_toggle_unavailable" = "Ba za a iya canza matsayin cire wannan abu daga daidaitawa a yanzu ba. Duba ƙa'idodin keɓewa na kowa da matsayin canja wuri, ko amfani da aikin “%1$@” ko “%2$@” a Finder.";

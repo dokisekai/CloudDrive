@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "A szinkronizálási művelet nem válaszolt időben. Újrapróbálkozás előtt ellenőrizze a CloudDrive alkalmazást.";
+"Select one file in a CloudDrive mounted library." = "Válasszon ki egy fájlt egy csatolt CloudDrive-könyvtárban.";
+"No selected file URL." = "A Finder nem adta meg a kijelölt fájl URL-címét.";
+"No selected file representation." = "A Finder nem adta át a kijelölt fájlt.";
+"Finder did not provide the original file location." = "A Finder nem adta meg a fájl eredeti helyét.";
+"The selected item is not in a CloudDrive library." = "A kijelölt elem nincs CloudDrive-könyvtárban.";
+"CloudDrive service unavailable." = "A CloudDrive szolgáltatás nem érhető el.";
+"Provider connection interrupted." = "A fájlszolgáltatóval való kapcsolat megszakadt.";
+"Provider connection closed." = "A fájlszolgáltatóval való kapcsolat lezárult.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "A szinkronizálási művelet nem válaszolt időben. Újrapróbálkozás előtt ellenőrizze a CloudDrive alkalmazást.";
+"Toggle CloudDrive Sync" = "CloudDrive-szinkronizálási kizárás be- vagy kikapcsolása";

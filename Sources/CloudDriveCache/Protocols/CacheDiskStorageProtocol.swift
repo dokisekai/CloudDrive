@@ -2,7 +2,7 @@
 //  CacheDiskStorageProtocol.swift
 //  CloudDriveCache
 //
-//  Copyright (c) 2026 dokisekai
+//  Copyright (c) 2026 李彦军
 //  https://github.com/dokisekai/CloudDrive
 //
 //  缓存物理磁盘存储协议

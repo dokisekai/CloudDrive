@@ -1,0 +1,11 @@
+"The sync operation did not return in time. Check CloudDrive before retrying." = "ການຊິງຄ໌ບໍ່ສົ່ງຜົນຕອບທັນເວລາ. ກວດ CloudDrive ກ່ອນລອງໃໝ່.";
+"Select one file in a CloudDrive mounted library." = "ເລືອກໜຶ່ງໄຟລ໌ໃນຄັງໄຟລ໌ CloudDrive ທີ່ເຊື່ອມແລ້ວ.";
+"No selected file URL." = "ບໍ່ມີ URL ໄຟລ໌ທີ່ເລືອກ.";
+"No selected file representation." = "ບໍ່ສາມາດຮັບຂໍ້ມູນໄຟລ໌ທີ່ເລືອກໄດ້.";
+"Finder did not provide the original file location." = "Finder ບໍ່ໄດ້ສົ່ງຕຳແໜ່ງໄຟລ໌ເດີມ.";
+"The selected item is not in a CloudDrive library." = "ລາຍການທີ່ເລືອກບໍ່ຢູ່ໃນຄັງໄຟລ໌ CloudDrive.";
+"CloudDrive service unavailable." = "ບໍລິການ CloudDrive ບໍ່ພ້ອມໃຊ້.";
+"Provider connection interrupted." = "ການເຊື່ອມຜູ້ໃຫ້ບໍລິການຖືກຂັດຂວາງ.";
+"Provider connection closed." = "ການເຊື່ອມຜູ້ໃຫ້ບໍລິການຖືກປິດ.";
+"Sync action did not return in time. Check CloudDrive before retrying." = "ຄຳສັ່ງຊິງຄ໌ບໍ່ສົ່ງຜົນຕອບທັນເວລາ. ກວດ CloudDrive ກ່ອນລອງໃໝ່.";
+"Toggle CloudDrive Sync" = "ສະຫຼັບການຍົກເວັ້ນຊິງຄ໌ CloudDrive";
