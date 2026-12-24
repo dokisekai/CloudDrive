@@ -1,6 +1,6 @@
 # CloudDrive
 
-[English](README.md) · [官网](https://clouddrive.aabg.net) · [版本下载](https://github.com/dokisekai/CloudDrive/releases) · [文档中心](docs/README.md)
+[English](README.md) · [官网](https://clouddrive.aabg.net) · [版本下载](https://github.com/dokisekai/CloudDrive/releases) · [文档中心](docs/README.md) · [语言支持](docs/guides/languages.md)
 
 **面向 Cryptomator 与通用网盘的原生 macOS File Provider。** 通过「访达」浏览、按需读取及管理加密库和非加密直连库，无需内核扩展或第三方 FUSE。
 
@@ -96,6 +96,12 @@ bash activate.sh --upgrade
 | scripts/ | 编译、测试、打包、激活、升级和迁移 |
 | docs/ | 使用、架构、开发、测试、发布与历史资料 |
 | website/ | 静态官网 |
+
+## 语言支持
+
+CloudDrive 包含 **82 套本地化资源**（80 个语言／地区变体及两个兼容目录），覆盖英语、简繁中文、日语、韩语、西班牙语、葡萄牙语、德语、法语、阿拉伯语、印地语、俄语等。
+
+查看[完整支持语言列表](docs/guides/languages.md)，在设置 → 通用中切换应用显示语言。
 
 ## 许可证
 

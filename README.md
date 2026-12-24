@@ -1,6 +1,6 @@
 # CloudDrive
 
-[简体中文](README_CN.md) · [Website](https://clouddrive.aabg.net) · [Releases](https://github.com/dokisekai/CloudDrive/releases) · [Documentation](docs/README.md)
+[简体中文](README_CN.md) · [Website](https://clouddrive.aabg.net) · [Releases](https://github.com/dokisekai/CloudDrive/releases) · [Documentation](docs/README.md) · [Languages](docs/guides/languages.md)
 
 **Native macOS File Provider for cloud storage and Cryptomator vaults.** Browse and manage encrypted or direct-mounted remote files in Finder, without a kernel extension or third-party FUSE.
 
@@ -96,6 +96,12 @@ See [development and signing](docs/development/README.md), [test index](docs/tes
 | scripts/ | Build, test, package, activation, upgrade and migration tools |
 | docs/ | Current user, architecture, developer, testing and release documentation |
 | website/ | Public static website |
+
+## Language support
+
+CloudDrive includes **82 localization catalogs** (80 language/region variants plus two compatibility catalogs), including English, Simplified and Traditional Chinese, Japanese, Korean, Spanish, Portuguese, German, French, Arabic, Hindi, Russian and many more.
+
+See the [full supported-language list](docs/guides/languages.md) and choose a display language in Settings → General.
 
 ## License
 
