@@ -120,6 +120,15 @@ func runStandardProtocolProbe() async throws {
         print("DIRECTORY MOVE COMPLETE: \(clients.count) protocols, zero failures")
         return
     }
+    if env["CD_TEST_FINDER_NAMESPACE_ONLY"] == "1" {
+        for (name, client) in clients {
+            fails += await runStandardFinderNamespaceProbe(name: name, writerClient: client,
+                readerClient: try independentClient(name), localRoot: base)
+        }
+        guard fails == 0 else { throw VFSError.fileOperationFailed("Finder namespace stages failed: \(fails)") }
+        print("FINDER NAMESPACE COMPLETE: \(clients.count) protocols, zero failures")
+        return
+    }
     if env["CD_TEST_STRESS_ONLY"] == "1" {
         try await runStandardProtocolConcurrentStress(clients: clients, base: base)
         return
