@@ -416,7 +416,7 @@ public extension CryptomatorFormat {
         defer { try? FileManager.default.removeItem(at: temporary) }
         try bytes.write(to: temporary)
         try Task.checkCancellation()
-        let returned = try await managedMoveProofStorage.uploadFile(localURL: temporary, to: path, mode: .createIfAbsent, progress: { _ in })
+        let returned = try await managedMoveProofStorage.publishNewFileWithStrongRevision(localURL: temporary, to: path)
         guard let tag = directoryMoveTag(returned),
               try await readDirectoryMovePlain(path: path, expectedTag: tag, maximum: maximum) == bytes else { throw directoryMoveFailure() }
         return tag

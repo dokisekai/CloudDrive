@@ -29,12 +29,11 @@ public extension StorageClient {
             // arbitrary file data. Only a pinned, byte-equal plan may be reused.
             guard (error as? StorageError)?.isPreconditionFailure == true || StorageContentVerification.mayHaveCommitted(error) else { throw error }
         }
-        guard let found = try await currentResource(path: path), !found.isDirectory,
-              let tag = ContentRevision.canonicalStrongETag(found.etag),
-              try await verifyManagedFileMovePlan(path: path, contents: contents, expectedETag: tag) else {
+        guard let revision = try await settledStrongRevision(path: path)?.revision,
+              try await verifyManagedFileMovePlan(path: path, contents: contents, expectedETag: revision) else {
             throw StorageError.indeterminateMutation("Managed move external plan ownership unverified")
         }
-        return tag
+        return revision
     }
     func verifyManagedFileMovePlan(path: String, contents: Data, expectedETag: String) async throws -> Bool {
         guard supportsManagedFileMovePhases, let found = try await currentResource(path: path), !found.isDirectory,
@@ -260,5 +259,34 @@ public extension StorageClient {
     /// In particular, synthesized ETags and size-only probes must not be promoted to proof.
     func verifyUploadedContent(localURL: URL, remotePath: String) async throws -> String? {
         return nil
+    }
+
+    /// The file at `path` once the server reports a strong revision for it.
+    /// Apache mod_dav omits ETag from PUT responses and reports a weak one until
+    /// the file's mtime is old enough. A weak ETag is never promoted; an absent
+    /// file or a revision still weak after `limit` yields nil. This does not
+    /// prove whose bytes the revision names.
+    func settledStrongRevision(path: String, settlingFor limit: Duration = .seconds(5)) async throws
+        -> (resource: StorageResource, revision: String)? {
+        let deadline = ContinuousClock.now.advanced(by: limit)
+        while true {
+            guard let found = try await currentResource(path: path), !found.isDirectory else { return nil }
+            if let revision = ContentRevision.canonicalStrongETag(found.etag) { return (found, revision) }
+            guard ContinuousClock.now < deadline else { return nil }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+    }
+
+    /// Create a new object and return the strong revision of exactly its bytes.
+    /// A missing receipt is settled by byte-equal readback; the PUT is never repeated.
+    func publishNewFileWithStrongRevision(localURL: URL, to remotePath: String) async throws -> String {
+        let returned = try await uploadFile(localURL: localURL, to: remotePath, mode: .createIfAbsent, progress: { _ in })
+        if let revision = ContentRevision.canonicalStrongETag(returned) { return revision }
+        guard try await settledStrongRevision(path: remotePath) != nil,
+              let proven = try await verifyUploadedContent(localURL: localURL, remotePath: remotePath),
+              let revision = ContentRevision.canonicalStrongETag(proven) else {
+            throw StorageError.indeterminateMutation("New object acknowledged without a verifiable strong revision")
+        }
+        return revision
     }
 }

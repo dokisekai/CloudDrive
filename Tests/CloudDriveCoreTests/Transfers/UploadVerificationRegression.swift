@@ -11,12 +11,31 @@ private final class UploadVerificationStorage: StorageClient {
     var loseNextReply = false
     var replaceBeforeVerification = false
     var verificationDownloads = 0
+    var downloadedPaths: [String] = []
     var rejectedUploads: [Data] = []
+    /// Behaves like Apache mod_dav while set: PUT omits its ETag and this many
+    /// following reads report a weak one.
+    var weakReadsAfterPut: Int?
+    var weakReadsLeft = 0
+    var onPut: ((String) -> Void)?
+    var rangeReads: [ClosedRange<Int64>] = []
+    let capabilities = StorageCapabilities(supportsResumableDownload: true)
+    private func observedTag(_ path: String) -> String? {
+        guard weakReadsLeft > 0, let tag = tags[path] else { return tags[path] }
+        weakReadsLeft -= 1
+        return "W/" + tag
+    }
+    func downloadRange(path: String, range: ClosedRange<Int64>, expectedETag: String?) async throws -> Data {
+        guard let bytes = files[path] else { throw StorageError.notFound }
+        guard expectedETag != nil, tags[path] == expectedETag else { throw StorageError.serverError(statusCode: 412, message: "Revision changed") }
+        rangeReads.append(range)
+        return bytes.subdata(in: Int(range.lowerBound)..<min(bytes.count, Int(range.upperBound) + 1))
+    }
     func listDirectory(path: String) async throws -> [StorageResource] {
         let prefix = path.hasSuffix("/") ? path : path + "/"
         return files.compactMap { key, bytes in
             guard key.hasPrefix(prefix), !key.dropFirst(prefix.count).contains("/") else { return nil }
-            return StorageResource(path: key, displayName: (key as NSString).lastPathComponent, isDirectory: false, contentLength: Int64(bytes.count), etag: tags[key])
+            return StorageResource(path: key, displayName: (key as NSString).lastPathComponent, isDirectory: false, contentLength: Int64(bytes.count), etag: observedTag(key))
         }
     }
     func downloadFile(path: String, to destinationURL: URL, progress: @escaping (Double) -> Void) async throws {
@@ -24,6 +43,7 @@ private final class UploadVerificationStorage: StorageClient {
     }
     func downloadFile(path: String, to destinationURL: URL, expectedETag: String?, progress: @escaping (Double) -> Void) async throws -> String? {
         verificationDownloads += 1
+        downloadedPaths.append(path)
         if replaceBeforeVerification {
             replaceBeforeVerification = false
             tags[path] = "\"other-device\""
@@ -49,6 +69,8 @@ private final class UploadVerificationStorage: StorageClient {
         files[remotePath] = try Data(contentsOf: localURL)
         tags[remotePath] = "\"committed\""
         if loseNextReply { loseNextReply = false; throw URLError(.networkConnectionLost) }
+        onPut?(remotePath)
+        if let weakReadsAfterPut { weakReadsLeft = weakReadsAfterPut; return nil }
         return tags[remotePath]
     }
     func createDirectory(path: String) async throws {}
@@ -153,5 +175,40 @@ func runUploadVerificationRegressionTests() async throws {
                 && longReplacement?.localPath == nil
                 && longReplacement?.syncStatus == .synced,
                 "Long-name proof must resolve the real .c9s contents.c9r path and original encrypted identity")
+
+    // A server that omits the PUT revision: settle the strong one, prove it by the
+    // unique ciphertext header, and never download the whole object again.
+    storage.downloadedPaths = []
+    storage.rangeReads = []
+    storage.weakReadsAfterPut = 2
+    for name in ["delayed.txt", longName + "delayed"] {
+        let delayed = try await format.uploadFile(localURL: local, name: name, parentDirId: Data(), mode: .createIfAbsent)
+        try require(delayed.etag == "\"committed\"", "A delayed strong revision must be recorded for the exact upload")
+        storage.tags[delayed.remotePath!] = "\"baseline\""
+        storage.weakReadsLeft = 0
+        let edited = try await format.uploadFile(localURL: local, name: name, parentDirId: Data(), mode: .replace(expectedETag: "\"baseline\""))
+        try require(edited.etag == "\"committed\"", "A replaced file must record its own new revision")
+    }
+    // Re-uploading a long name compares its small name.c9s sidecar, never the content.
+    try require(storage.downloadedPaths.allSatisfy { $0.hasSuffix("/name.c9s") } && storage.rangeReads.count == 4
+                && storage.rangeReads.allSatisfy { $0.lowerBound == 0 && $0.count < 128 },
+                "Settling a revision must read only the ciphertext header; downloads=\(storage.downloadedPaths)")
+    // Another writer with identical plaintext and size owns different ciphertext.
+    storage.onPut = { path in
+        guard var bytes = storage.files[path] else { return }
+        bytes[0] ^= 0xff
+        storage.files[path] = bytes
+        storage.tags[path] = "\"other-writer\""
+    }
+    let overtaken = try await format.uploadFile(localURL: local, name: "overtaken.txt", parentDirId: Data(), mode: .createIfAbsent)
+    try require(overtaken.etag == nil, "Another writer's revision must never be adopted")
+    storage.onPut = nil
+    storage.weakReadsAfterPut = .max
+    let started = ContinuousClock.now
+    let alwaysWeak = try await format.uploadFile(localURL: local, name: "weak.txt", parentDirId: Data(), mode: .createIfAbsent)
+    try require(alwaysWeak.etag == nil && ContinuousClock.now - started < .seconds(15),
+                "A permanently weak server keeps the unversioned receipt after a bounded wait")
+    storage.weakReadsAfterPut = nil
+    storage.weakReadsLeft = 0
     print("✅ Encrypted upload proof: direct API, randomized replay, all replacement fields, long names and fail-closed races passed")
 }

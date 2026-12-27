@@ -25,6 +25,15 @@ private final class LongMoveJournalBackend: StorageClient {
     var failBefore: String?
     var failAfter: String?
     var onCommit: ((String) -> Void)?
+    /// Paths behaving like Apache mod_dav: PUT returns no ETag and the first
+    /// reads report a weak one. Value is the number of weak reads left.
+    var weakReadsAfterPut: [String: Int] = [:]
+    private func observedTag(_ path: String) -> String? {
+        guard let tag = nodes[path]?.tag else { return nil }
+        guard let remaining = weakReadsAfterPut[path], remaining > 0 else { return tag }
+        weakReadsAfterPut[path] = remaining - 1
+        return "W/" + tag
+    }
     var supportsManagedFileMovePhases: Bool { true }
     var externalCleanupStageUnused: Bool { true }
     var requiresETagForUpdate: Bool { true }
@@ -44,7 +53,7 @@ private final class LongMoveJournalBackend: StorageClient {
         exactReads.append((path, nodes[path]?.tag))
         guard let node = nodes[path] else { return nil }
         return StorageResource(path: path, displayName: (path as NSString).lastPathComponent,
-            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: node.tag)
+            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: observedTag(path))
     }
     func listDirectory(path: String) async throws -> [StorageResource] {
         guard let node = nodes[path], node.data == nil else { throw StorageError.notFound }
@@ -59,7 +68,7 @@ private final class LongMoveJournalBackend: StorageClient {
     func downloadFile(path: String, to destinationURL: URL, expectedETag: String?, maximumBytes: Int64,
                       progress: @escaping (Double) -> Void) async throws -> String? {
         guard let node = nodes[path], let bytes = node.data, Int64(bytes.count) <= maximumBytes,
-              ContentRevision.sameStrongETag(node.tag, expectedETag) else {
+              ContentRevision.sameStrongETag(observedTag(path), expectedETag) else {
             throw StorageError.serverError(statusCode: 412, message: "Pinned read changed")
         }
         try bytes.write(to: destinationURL, options: .withoutOverwriting)
@@ -74,11 +83,11 @@ private final class LongMoveJournalBackend: StorageClient {
             guard nodes[remotePath] == nil else { throw StorageError.serverError(statusCode: 412, message: "Occupied fixture path") }
             file(remotePath, data: try Data(contentsOf: localURL))
         }
-        progress(1); return nodes[remotePath]?.tag
+        progress(1); return weakReadsAfterPut[remotePath] == nil ? nodes[remotePath]?.tag : nil
     }
     func verifyUploadedContent(localURL: URL, remotePath: String) async throws -> String? {
         guard let node = nodes[remotePath], let bytes = node.data, try Data(contentsOf: localURL) == bytes else { return nil }
-        return node.tag
+        return ContentRevision.canonicalStrongETag(observedTag(remotePath))
     }
     func createDirectory(path: String) async throws {
         if nodes[path] == nil { directory(path) }
@@ -202,7 +211,7 @@ func runManagedLongMoveJournalRegression() async throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("managed-long-move-journal-" + UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: root) }
-    let scenarios = ["healthy", "wrapper-lost", "name-lost", "target-absent", "target-lost",
+    let scenarios = ["healthy", "delayed-revision", "wrapper-lost", "name-lost", "target-absent", "target-lost",
                      "source-present", "source-lost", "source-sidecar-lost", "marker-finish-lost", "target-changed", "retained-changed"]
     for scenario in scenarios {
         let vaultId = "long-move-" + UUID().uuidString
@@ -250,6 +259,7 @@ func runManagedLongMoveJournalRegression() async throws {
         try s.metadataStore.updateMetadataPersistent(FileMetadata(fileId: objectId, name: target.name, parentId: "ROOT", isDirectory: false,
             syncStatus: .pendingMove, remotePath: target.contentPath, size: Int64(bytes.count), etag: sourceTag))
         switch scenario {
+        case "delayed-revision": backend.weakReadsAfterPut = [targetName: 2, target.contentPath: 2]
         case "wrapper-lost": backend.failAfter = "WRAPPER " + targetWrapper
         case "name-lost": backend.failAfter = "PUT " + targetName
         case "target-absent": backend.failBefore = "PUT " + target.contentPath
@@ -274,7 +284,7 @@ func runManagedLongMoveJournalRegression() async throws {
             "target-absent": "contentAttempted", "target-lost": "contentAttempted", "source-present": "sourceDeleteAttempted",
             "source-lost": "sourceDeleteAttempted", "source-sidecar-lost": "cleanupAttempted", "marker-finish-lost": "finishAttempted",
             "target-changed": "sourceDeleteAttempted", "retained-changed": "sourceDeleteAttempted"]
-        if scenario == "healthy" {
+        if scenario == "healthy" || scenario == "delayed-revision" {
             try check(result != nil && phase(s) == "finished", "healthy transport completes")
         } else {
             try check(result == nil && phase(s) == expectedPhase[scenario], "failure must persist attempted boundary")

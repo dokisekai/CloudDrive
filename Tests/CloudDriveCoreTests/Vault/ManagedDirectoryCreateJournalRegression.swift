@@ -23,6 +23,15 @@ private final class DirectoryCreateJournalBackend: StorageClient {
     var failBefore: String?
     var failAfter: String?
     var onCommit: ((String) -> Void)?
+    /// Paths behaving like Apache mod_dav: PUT returns no ETag and the first
+    /// reads report a weak one. Value is the number of weak reads left.
+    var weakReadsAfterPut: [String: Int] = [:]
+    private func observedTag(_ path: String) -> String? {
+        guard let tag = nodes[path]?.tag else { return nil }
+        guard let remaining = weakReadsAfterPut[path], remaining > 0 else { return tag }
+        weakReadsAfterPut[path] = remaining - 1
+        return "W/" + tag
+    }
     var supportsManagedFileMovePhases: Bool { true }
     var hasPathIndependentStrongContentRevision: Bool { true }
     var externalCleanupStageUnused: Bool { true }
@@ -42,7 +51,7 @@ private final class DirectoryCreateJournalBackend: StorageClient {
     func currentResource(path: String) async throws -> StorageResource? {
         guard let node = nodes[path] else { return nil }
         return StorageResource(path: path, displayName: (path as NSString).lastPathComponent,
-            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: node.tag)
+            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: observedTag(path))
     }
     func listDirectory(path: String) async throws -> [StorageResource] {
         guard let node = nodes[path], node.data == nil else { throw StorageError.notFound }
@@ -57,7 +66,7 @@ private final class DirectoryCreateJournalBackend: StorageClient {
     func downloadFile(path: String, to destinationURL: URL, expectedETag: String?, maximumBytes: Int64,
                       progress: @escaping (Double) -> Void) async throws -> String? {
         guard let node = nodes[path], let bytes = node.data, Int64(bytes.count) <= maximumBytes,
-              ContentRevision.sameStrongETag(node.tag, expectedETag) else {
+              ContentRevision.sameStrongETag(observedTag(path), expectedETag) else {
             throw StorageError.serverError(statusCode: 412, message: "Pinned read changed")
         }
         try bytes.write(to: destinationURL, options: .withoutOverwriting)
@@ -72,11 +81,11 @@ private final class DirectoryCreateJournalBackend: StorageClient {
             guard nodes[(remotePath as NSString).deletingLastPathComponent]?.data == nil, nodes[(remotePath as NSString).deletingLastPathComponent] != nil, nodes[remotePath] == nil else { throw StorageError.serverError(statusCode: 412, message: "Occupied fixture path") }
             file(remotePath, data: try Data(contentsOf: localURL))
         }
-        progress(1); return nodes[remotePath]?.tag
+        progress(1); return weakReadsAfterPut[remotePath] == nil ? nodes[remotePath]?.tag : nil
     }
     func verifyUploadedContent(localURL: URL, remotePath: String) async throws -> String? {
         guard let node = nodes[remotePath], let bytes = node.data, try Data(contentsOf: localURL) == bytes else { return nil }
-        return node.tag
+        return ContentRevision.canonicalStrongETag(observedTag(remotePath))
     }
     func createDirectory(path: String) async throws {
         if nodes[path] == nil { directory(path) }
@@ -137,6 +146,7 @@ private final class DirectoryCreateJournalVault: DirectoryTimelineVaultAccess {
     }
     func reserveDirectoryCreationContent(_ plan: DirectoryCreationPlan) async throws { try await format.reserveDirectoryCreationContent(plan) }
     func publishDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String { try await format.publishDirectoryCreationBackup(plan) }
+    func recoverDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String { try await format.recoverDirectoryCreationBackup(plan) }
     func reserveDirectoryCreationWrapper(_ plan: DirectoryCreationPlan) async throws { try await format.reserveDirectoryCreationWrapper(plan) }
     func publishDirectoryCreationName(_ plan: DirectoryCreationPlan) async throws -> String? { try await format.publishDirectoryCreationName(plan) }
     func publishDirectoryCreationPointer(_ plan: DirectoryCreationPlan, backupETag: String, nameETag: String?) async throws -> String {
@@ -171,7 +181,7 @@ func runManagedDirectoryCreateJournalRegression() async throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("managed-directory-create-" + UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: root) }
-    let scenarios = ["normal", "normal-shortened", "foreign-empty", "foreign-member", "foreign-pointer",
+    let scenarios = ["normal", "normal-shortened", "normal-delayed-revision", "backup-foreign-identity", "backup-foreign-member", "foreign-empty", "foreign-member", "foreign-pointer",
                      "content-response-lost", "backup-response-lost", "wrapper-response-lost", "name-response-lost", "wrapper-competing", "pointer-absent", "pointer-response-lost", "pointer-changed"]
     for scenario in scenarios {
         let vaultId = "mkdir-" + UUID().uuidString, stable = UUID().uuidString, object = UUID().uuidString
@@ -220,13 +230,23 @@ func runManagedDirectoryCreateJournalRegression() async throws {
         try committer.prepareDirectoryCreateAcceptance(m)
         try committer.activateDirectoryCreateAcceptance(m)
         try svc.metadataStore.updateMetadataPersistent(m.metadata)
+        // A valid backup of the same vault that names a different directory.
+        var foreignBackup = Data()
+        if scenario == "backup-foreign-identity" {
+            let other = try owner.makeDirectoryCreationPlan(name:name,parentId:"ROOT",directoryId:UUID().uuidString)
+            createFixtureParents((other.contentDirectoryPath as NSString).deletingLastPathComponent)
+            try await owner.reserveDirectoryCreationContent(other)
+            _ = try await owner.publishDirectoryCreationBackup(other)
+            foreignBackup = backend.nodes[other.backupPath]?.data ?? Data()
+        }
         switch scenario {
+        case "normal-delayed-revision": backend.weakReadsAfterPut=[backup:2,plan.namePath!:2,pointer:2]
         case "foreign-empty","foreign-member","foreign-pointer":
             backend.directory(entry)
             if scenario == "foreign-member" { backend.file(entry+"/foreign-member",data:Data("stranger".utf8)) }
             if scenario == "foreign-pointer" { backend.file(pointer,data:format.dirIdData(from:UUID().uuidString)) }
         case "content-response-lost": backend.failAfter="WRAPPER "+content
-        case "backup-response-lost": backend.failAfter="PUT "+backup
+        case "backup-response-lost","backup-foreign-identity","backup-foreign-member": backend.failAfter="PUT "+backup
         case "wrapper-response-lost": backend.failAfter="WRAPPER "+entry
         case "name-response-lost":
             guard let sidecar=plan.namePath else {throw StorageError.invalidOperation};backend.failAfter="PUT "+sidecar
@@ -248,7 +268,7 @@ func runManagedDirectoryCreateJournalRegression() async throws {
         catch { print("MANAGED MKDIR expected candidate fault \(scenario): \(error)") }
         let healthy=scenario.hasPrefix("normal")
         let attemptedPhase:[String:String] = ["foreign-empty":"prepared","foreign-member":"prepared","foreign-pointer":"prepared",
-            "content-response-lost":"contentAttempted","backup-response-lost":"backupAttempted","wrapper-response-lost":"wrapperAttempted",
+            "content-response-lost":"contentAttempted","backup-response-lost":"backupAttempted","backup-foreign-identity":"backupAttempted","backup-foreign-member":"backupAttempted","wrapper-response-lost":"wrapperAttempted",
             "name-response-lost":"nameAttempted","wrapper-competing":"backupReady","pointer-absent":"pointerAttempted",
             "pointer-response-lost":"pointerAttempted","pointer-changed":"pointerAttempted"]
         if healthy { try check(first != nil && phase(svc)=="finished","healthy exclusive create must return exact proof") }
@@ -257,6 +277,8 @@ func runManagedDirectoryCreateJournalRegression() async throws {
         if scenario=="pointer-changed" {
             backend.file(pointer,data:format.dirIdData(from:UUID().uuidString),tag:"\"foreign-pointer\"")
         }
+        if scenario=="backup-foreign-identity" { backend.file(backup,data:foreignBackup) }
+        if scenario=="backup-foreign-member" { backend.file(content+"/foreign-member",data:Data("stranger".utf8)) }
         let beforeReopen=backend.nodes
         let reopened=service()
         var final=first
@@ -265,18 +287,19 @@ func runManagedDirectoryCreateJournalRegression() async throws {
             catch is DirectoryCreateFixtureFailure { throw DirectoryCreateFixtureFailure(description:"Unsafe generic request after restart \(scenario)") }
             catch { print("MANAGED MKDIR expected restart candidate fault \(scenario): \(error)") }
         }
-        let canFinish=healthy || scenario=="pointer-response-lost" || scenario=="pointer-absent"
-        try check((final != nil)==canFinish,"only exclusive create or exact pointer proof can complete")
+        let canFinish=healthy || scenario=="backup-response-lost" || scenario=="pointer-response-lost" || scenario=="pointer-absent"
+        try check((final != nil)==canFinish,"only exclusive create or exact backup/pointer proof can complete")
         try check(backend.nodes[independent]==d,"independent D must remain unchanged")
         if scenario.hasPrefix("foreign") {
             try check(backend.nodes.filter{$0.key==entry || $0.key.hasPrefix(entry+"/")}==initialEntry,"foreign wrapper members preserved exactly")
             try check(count("PUT "+pointer)==0,"foreign wrapper must never acquire accepted UUID pointer")
         }
-        if ["content-response-lost","backup-response-lost","wrapper-response-lost","name-response-lost","wrapper-competing","pointer-changed"].contains(scenario) {
+        if ["content-response-lost","backup-foreign-identity","backup-foreign-member","wrapper-response-lost","name-response-lost","wrapper-competing","pointer-changed"].contains(scenario) {
             try check(backend.nodes==beforeReopen,"uncertain occupied path must not be mutated on restart")
         }
         try check(try phase(reopened)==(canFinish ? "finished":attemptedPhase[scenario]),"exact phase survives reopen")
-        if scenario=="backup-response-lost" {try check(count("PUT "+backup)==1 && backend.nodes[pointer]==nil,"unknown backup may not be adopted")}
+        if scenario=="backup-response-lost" {try check(count("PUT "+backup)==1,"authenticated own backup must be adopted, never rewritten")}
+        if ["backup-foreign-identity","backup-foreign-member"].contains(scenario) {try check(count("PUT "+backup)==1 && count("WRAPPER "+entry)==0 && backend.nodes[pointer]==nil,"foreign backup or occupant may not be adopted")}
         if scenario=="name-response-lost" {try check(count("PUT "+plan.namePath!)==1 && backend.nodes[pointer]==nil,"unknown sidecar may not be adopted")}
         if scenario=="wrapper-competing" {try check(backend.nodes[entry+"/foreign-member"]?.data==Data("competing D".utf8) && count("WRAPPER "+entry)==0 && count("PUT "+pointer)==0,"concurrent foreign wrapper retained")}
         if scenario == "content-response-lost" { try check(count("WRAPPER "+content)==1 && backend.nodes[pointer]==nil,"unknown content reservation never adopted") }
