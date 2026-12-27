@@ -23,6 +23,15 @@ private final class DirectoryMoveJournalBackend: StorageClient {
     var failBefore: String?
     var failAfter: String?
     var onCommit: ((String) -> Void)?
+    /// Paths behaving like Apache mod_dav: PUT returns no ETag and the first
+    /// reads report a weak one. Value is the number of weak reads left.
+    var weakReadsAfterPut: [String: Int] = [:]
+    private func observedTag(_ path: String) -> String? {
+        guard let tag = nodes[path]?.tag else { return nil }
+        guard let remaining = weakReadsAfterPut[path], remaining > 0 else { return tag }
+        weakReadsAfterPut[path] = remaining - 1
+        return "W/" + tag
+    }
     var supportsManagedFileMovePhases: Bool { true }
     var hasPathIndependentStrongContentRevision: Bool { true }
     var externalCleanupStageUnused: Bool { true }
@@ -42,7 +51,7 @@ private final class DirectoryMoveJournalBackend: StorageClient {
     func currentResource(path: String) async throws -> StorageResource? {
         guard let node = nodes[path] else { return nil }
         return StorageResource(path: path, displayName: (path as NSString).lastPathComponent,
-            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: node.tag)
+            isDirectory: node.data == nil, contentLength: Int64(node.data?.count ?? 0), etag: observedTag(path))
     }
     func listDirectory(path: String) async throws -> [StorageResource] {
         guard let node = nodes[path], node.data == nil else { throw StorageError.notFound }
@@ -57,7 +66,7 @@ private final class DirectoryMoveJournalBackend: StorageClient {
     func downloadFile(path: String, to destinationURL: URL, expectedETag: String?, maximumBytes: Int64,
                       progress: @escaping (Double) -> Void) async throws -> String? {
         guard let node = nodes[path], let bytes = node.data, Int64(bytes.count) <= maximumBytes,
-              ContentRevision.sameStrongETag(node.tag, expectedETag) else {
+              ContentRevision.sameStrongETag(observedTag(path), expectedETag) else {
             throw StorageError.serverError(statusCode: 412, message: "Pinned read changed")
         }
         try bytes.write(to: destinationURL, options: .withoutOverwriting)
@@ -72,11 +81,11 @@ private final class DirectoryMoveJournalBackend: StorageClient {
             guard nodes[(remotePath as NSString).deletingLastPathComponent]?.data == nil, nodes[(remotePath as NSString).deletingLastPathComponent] != nil, nodes[remotePath] == nil else { throw StorageError.serverError(statusCode: 412, message: "Occupied fixture path") }
             file(remotePath, data: try Data(contentsOf: localURL))
         }
-        progress(1); return nodes[remotePath]?.tag
+        progress(1); return weakReadsAfterPut[remotePath] == nil ? nodes[remotePath]?.tag : nil
     }
     func verifyUploadedContent(localURL: URL, remotePath: String) async throws -> String? {
         guard let node = nodes[remotePath], let bytes = node.data, try Data(contentsOf: localURL) == bytes else { return nil }
-        return node.tag
+        return ContentRevision.canonicalStrongETag(observedTag(remotePath))
     }
     func createDirectory(path: String) async throws {
         if nodes[path] == nil { directory(path) }
@@ -157,6 +166,7 @@ private final class DirectoryMoveJournalVault: DirectoryMoveVaultAccess {
     }
     func reserveDirectoryCreationContent(_ plan: DirectoryCreationPlan) async throws { try await format.reserveDirectoryCreationContent(plan) }
     func publishDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String { try await format.publishDirectoryCreationBackup(plan) }
+    func recoverDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String { try await format.recoverDirectoryCreationBackup(plan) }
     func reserveDirectoryCreationWrapper(_ plan: DirectoryCreationPlan) async throws { try await format.reserveDirectoryCreationWrapper(plan) }
     func publishDirectoryCreationName(_ plan: DirectoryCreationPlan) async throws -> String? { try await format.publishDirectoryCreationName(plan) }
     func publishDirectoryCreationPointer(_ plan: DirectoryCreationPlan, backupETag: String, nameETag: String?) async throws -> String {
@@ -193,7 +203,7 @@ func runManagedDirectoryMoveJournalRegression() async throws {
     let folder=FileManager.default.temporaryDirectory.appendingPathComponent("managed-directory-move-"+UUID().uuidString)
     try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
     defer {try? FileManager.default.removeItem(at:folder)}
-    let scenarios=["normal-short-short","normal-short-long","normal-long-short","normal-long-long","marker-lost","wrapper-lost",
+    let scenarios=["normal-short-short","normal-short-long","normal-long-short","normal-long-long","normal-delayed-revision","marker-lost","wrapper-lost",
                    "name-lost","target-absent","target-lost","source-present","source-lost","source-name-lost",
                    "source-wrapper-lost","finish-lost","target-changed","foreign-wrapper","child-edit","deferred-normal","deferred-source-replaced"]
     for scenario in scenarios {
@@ -274,6 +284,7 @@ func runManagedDirectoryMoveJournalRegression() async throws {
         updates.reset()
         try svc.metadataStore.updateMetadataPersistent(FileMetadata(fileId:object,name:targetName,parentId:parentId,isDirectory:true,syncStatus:.pendingMove,remotePath:target.entryPath))
         switch scenario {
+        case "normal-delayed-revision":backend.weakReadsAfterPut=[marker:2,target.namePath!:2,target.pointerPath:2]
         case "marker-lost":backend.failAfter="PUT "+marker
         case "wrapper-lost":backend.failAfter="WRAPPER "+target.entryPath
         case "name-lost":backend.failAfter="PUT "+target.namePath!

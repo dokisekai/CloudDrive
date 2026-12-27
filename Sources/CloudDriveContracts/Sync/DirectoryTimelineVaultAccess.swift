@@ -63,6 +63,7 @@ public protocol DirectoryTimelineVaultAccess: DirectorySnapshotVaultAccess {
     func makeDirectoryCreationPlan(name:String,parentId:String,directoryId:String) throws -> DirectoryCreationPlan
     func reserveDirectoryCreationContent(_ plan:DirectoryCreationPlan) async throws
     func publishDirectoryCreationBackup(_ plan:DirectoryCreationPlan) async throws -> String
+    func recoverDirectoryCreationBackup(_ plan:DirectoryCreationPlan) async throws -> String
     func reserveDirectoryCreationWrapper(_ plan:DirectoryCreationPlan) async throws
     func publishDirectoryCreationName(_ plan:DirectoryCreationPlan) async throws -> String?
     func publishDirectoryCreationPointer(_ plan:DirectoryCreationPlan,backupETag:String,nameETag:String?) async throws -> String

@@ -806,6 +806,9 @@ extension VirtualFileSystem: DirectoryMoveVaultAccess {
     public func publishDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String {
         try await shortenedDeletionFormat().publishDirectoryCreationBackup(plan)
     }
+    public func recoverDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String {
+        try await shortenedDeletionFormat().recoverDirectoryCreationBackup(plan)
+    }
     public func reserveDirectoryCreationWrapper(_ plan: DirectoryCreationPlan) async throws {
         try await shortenedDeletionFormat().reserveDirectoryCreationWrapper(plan)
     }

@@ -243,7 +243,7 @@ public extension CryptomatorFormat {
         let temp=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:temp) }
         try bytes.write(to:temp)
-        let result=try await storage.uploadFile(localURL:temp,to:path,mode:.createIfAbsent){_ in}
+        let result=try await storage.publishNewFileWithStrongRevision(localURL:temp,to:path)
         guard let tag=ContentRevision.canonicalStrongETag(result),
               try await verifyTargetSidecarOnly(target,tag:tag) else {
             throw StorageError.indeterminateMutation("Managed move target sidecar receipt unavailable")
@@ -310,7 +310,7 @@ public extension CryptomatorFormat {
             temp=url
         }
         defer {if retained==nil{try? FileManager.default.removeItem(at:temp)}}
-        let result=try await storage.uploadFile(localURL:temp,to:p.target.contentPath,mode:.createIfAbsent){_ in}
+        let result=try await storage.publishNewFileWithStrongRevision(localURL:temp,to:p.target.contentPath)
         if let retained,try !ManagedMovePayloadFile.verify(retained){throw StorageError.indeterminateMutation("Managed move retained payload changed during publication")}
         guard let receiptTag=ContentRevision.canonicalStrongETag(result),
               let verified=try await storage.verifyUploadedContent(localURL:temp,remotePath:p.target.contentPath),

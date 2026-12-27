@@ -102,11 +102,18 @@ extension SyncService {
                 try advance(.contentReady)
             }
             if state.phase == .contentReady || state.phase == .backupAttempted {
-                guard try await mkdirResource(backup,storage:storage)==nil else {
-                    throw StorageError.indeterminateMutation("Unknown directory ID backup publication; existing member retained")
+                let tag:String
+                if try await mkdirResource(backup,storage:storage) != nil {
+                    // Only a previously dispatched backup may be recovered, by
+                    // decrypting it to the accepted UUID. It is never rewritten.
+                    guard state.phase == .backupAttempted else {
+                        throw StorageError.indeterminateMutation("Unknown directory ID backup publication; existing member retained")
+                    }
+                    tag=try await vfs.recoverDirectoryCreationBackup(plan)
+                } else {
+                    if state.phase == .contentReady {try advance(.backupAttempted)}
+                    tag=try await vfs.publishDirectoryCreationBackup(plan)
                 }
-                if state.phase == .contentReady {try advance(.backupAttempted)}
-                let tag=try await vfs.publishDirectoryCreationBackup(plan)
                 guard ContentRevision.canonicalStrongETag(tag)==tag else {throw StorageError.indeterminateMutation("Directory backup strong receipt missing")}
                 try advance(.backupReady){$0.backupETag=tag}
             }

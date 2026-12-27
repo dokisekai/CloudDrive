@@ -803,7 +803,10 @@ public final class CryptomatorFormat {
         
         let committedETag: String?
         do {
-            committedETag = try await storageClient.uploadFile(localURL: ciphertextURL, to: fileC9rPath, mode: mode) { p in progress?(p) }
+            let returned = try await storageClient.uploadFile(localURL: ciphertextURL, to: fileC9rPath, mode: mode) { p in progress?(p) }
+            let hasStrongRevision = ContentRevision.canonicalStrongETag(returned) != nil
+            let settled = hasStrongRevision ? nil : try await settledUploadRevision(ciphertextURL: ciphertextURL, remotePath: fileC9rPath)
+            committedETag = settled ?? returned
         } catch {
             let attempt = error as? StorageUploadAttemptError
             let underlying = attempt?.underlying ?? error
@@ -855,6 +858,29 @@ public final class CryptomatorFormat {
             remotePath: fileC9rPath,
             etag: committedETag
         )
+    }
+
+    /// Strong revision of a ciphertext the server just accepted without one. Later
+    /// edits, moves and deletions are refused without it. Every encryption draws a
+    /// fresh random header, so an equal header and size under that revision identify
+    /// this very upload without downloading its content again. Nil means unproven;
+    /// only cancellation throws, because the upload itself has already committed.
+    private func settledUploadRevision(ciphertextURL: URL, remotePath: String) async throws -> String? {
+        guard storageClient.requiresETagForUpdate, storageClient.capabilities.supportsRandomAccessDownload else { return nil }
+        do {
+            guard let settled = try await storageClient.settledStrongRevision(path: remotePath),
+                  settled.resource.contentLength == Int64(try ciphertextURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? -1) else { return nil }
+            let handle = try FileHandle(forReadingFrom: ciphertextURL)
+            defer { try? handle.close() }
+            guard let header = try handle.read(upToCount: cryptor.fileHeaderSize), header.count == cryptor.fileHeaderSize else { return nil }
+            let remoteHeader = try await storageClient.downloadRange(path: remotePath, range: 0...Int64(header.count - 1),
+                                                                     expectedETag: settled.revision)
+            return remoteHeader == header ? settled.revision : nil
+        } catch {
+            try Task.checkCancellation()
+            Logger.shared.warning(.sync, "Uploaded revision could not be settled: \(error)")
+            return nil
+        }
     }
 
     /// Re-prove an accepted encrypted upload without encrypting another candidate.

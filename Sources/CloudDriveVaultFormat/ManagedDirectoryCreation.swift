@@ -66,7 +66,7 @@ public extension CryptomatorFormat {
 
     /// Only after a confirmed exclusive content reservation. An existing
     /// backup, even an identical-looking one, is not adopted by this fresh
-    /// publication phase; the acceptance journal must hold uncertain outcomes.
+    /// publication phase; see recoverDirectoryCreationBackup for lost outcomes.
     func publishDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String {
         try validateDirectoryCreationPlan(plan)
         try await requireDirectoryCreationParent(plan)
@@ -84,6 +84,19 @@ public extension CryptomatorFormat {
         _ = try await verifyDirectoryCreationMember(path: plan.backupPath, expectedTag: tag,
             expectedBytes: dirIdData(from: plan.directoryId), maximum: 8192, decrypted: true)
         return tag
+    }
+
+    /// Read-only recovery of a backup whose publication was dispatched but not
+    /// acknowledged. Only a member that this vault's key authenticates as the
+    /// accepted UUID, alone in the content directory reserved for that UUID,
+    /// with no entry published yet, is recognized as the lost outcome.
+    func recoverDirectoryCreationBackup(_ plan: DirectoryCreationPlan) async throws -> String {
+        try validateDirectoryCreationPlan(plan)
+        try await requireDirectoryCreationParent(plan)
+        try await requireDirectoryCreationAbsent(plan.entryPath)
+        try await requireDirectoryCreationShape(plan.contentDirectoryPath, expectedFiles: [plan.backupPath])
+        return try await verifyDirectoryCreationMember(path: plan.backupPath, expectedTag: nil,
+            expectedBytes: dirIdData(from: plan.directoryId), maximum: 8192, decrypted: true)
     }
 
     /// Reserve the canonical encrypted entry wrapper, exclusively. The caller
@@ -236,7 +249,7 @@ public extension CryptomatorFormat {
     private func publishNewDirectoryCreationMember(path: String, file: URL) async throws -> String {
         // Existence was explicitly checked by the caller, but an external
         // concurrent write between checks is still prevented by create-if-absent.
-        let result = try await managedMoveProofStorage.uploadFile(localURL: file, to: path, mode: .createIfAbsent, progress: { _ in })
+        let result = try await managedMoveProofStorage.publishNewFileWithStrongRevision(localURL: file, to: path)
         guard let tag = directoryCreationStrongTag(result) else {
             throw StorageError.indeterminateMutation("Directory creation member acknowledged without strong revision")
         }
